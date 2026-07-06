@@ -1,0 +1,107 @@
+# Current State
+
+Last updated: 2026-07-06
+
+## Status
+
+ORYN MVP 0.1 already exists as a frontend prototype.
+
+The next step is not to start from zero.
+
+The next step is to push the existing source code to GitHub, add structured project memory docs, deploy to Vercel, and prepare for testing.
+
+## Current implementation
+
+Implemented:
+
+- Next.js app
+- React components
+- TypeScript types
+- Tailwind styling
+- mobile-first app shell
+- landing screen
+- onboarding screen
+- Radar tab
+- Cards tab
+- Money tab
+- People tab
+- Archive tab
+- Capture bottom sheet
+- simple local parser
+- mock data
+- localStorage persistence
+- local reset flow
+- phone testing command
+
+Not implemented:
+
+- backend
+- auth
+- Supabase
+- OpenAI API
+- real AI extraction
+- database
+- file/image parsing
+- notifications
+- calendar sync
+- WhatsApp/Telegram/email integration
+- payments
+
+## Current design direction
+
+Use soft premium mobile-first design.
+
+Preserve:
+
+- white/cream base
+- pastel fills
+- rounded UI
+- gradient progress bars
+- black Record button with white inner dot and gradient ring
+- minimal Radar
+- Money details hidden by default
+- People as avatar rows
+- Cards with status/calendar views
+
+Avoid:
+
+- dark cyber dashboard
+- generic CRM look
+- finance/accounting feel
+- dense stats on first screen
+- too many numbers in Radar
+
+## Current code map
+
+Main files:
+
+- app/page.tsx — renders OrynPrototype
+- app/globals.css — global Tailwind and base visual style
+- components/oryn-prototype.tsx — main state and app orchestration
+- components/app-shell.tsx — mobile frame, header, bottom navigation, Record button
+- components/screens.tsx — landing, onboarding, Radar, Cards, Money, People, Archive screens
+- components/capture-sheet.tsx — capture modal / bottom sheet
+- components/ui.tsx — shared UI components
+- lib/types.ts — TypeScript product types
+- lib/mock-data.ts — demo data
+- lib/capture-parser.ts — local prototype parser
+
+## Immediate next step
+
+Create a GitHub repo named:
+
+oryn-mvp
+
+Push the current prototype source code and project memory docs.
+
+Then deploy to Vercel.
+
+## Next Codex task
+
+After the repo exists, Codex should do B-001 from the backlog:
+
+Repo hygiene and project memory setup.
+
+It should not redesign the app.
+It should not add backend.
+It should not rewrite the current prototype.
