@@ -11,7 +11,8 @@ import {
   FolderPlus,
   Landmark,
   Plus,
-  UserRoundCheck
+  UserRoundCheck,
+  X
 } from "lucide-react";
 import { agencyAssignments, modeOptions, userProfile } from "@/lib/mock-data";
 import type {
@@ -48,6 +49,14 @@ import {
 
 const statusOrder: WorkStatus[] = ["New", "Waiting", "Option", "Confirmed", "Done", "Paid"];
 const paymentStatusOptions: PaymentStatus[] = ["Expected", "Pending", "Overdue", "Paid"];
+const shortModeLabel: Record<ModeKey, string> = {
+  model: "Model",
+  creator: "Creator",
+  photographer: "Photo",
+  stylist: "Stylist",
+  freelancer: "Freelance",
+  team: "Team"
+};
 
 function formatRadarDate() {
   return new Intl.DateTimeFormat("en-US", {
@@ -200,63 +209,158 @@ function LandingProductScene() {
 }
 
 export function OnboardingScreen({
-  mode,
-  onSelect
+  onContinue,
+  onSetPrimaryMode,
+  onToggleMode,
+  primaryMode,
+  selectedModes
 }: {
-  mode: ModeKey;
-  onSelect: (mode: ModeKey) => void;
+  onContinue: () => void;
+  onSetPrimaryMode: (mode: ModeKey) => void;
+  onToggleMode: (mode: ModeKey) => void;
+  primaryMode: ModeKey;
+  selectedModes: ModeKey[];
 }) {
   return (
-    <main className="min-h-[100svh] bg-paper px-5 py-6 text-ink md:flex md:items-center md:justify-center md:bg-mist">
+    <main className="min-h-[100svh] bg-paper px-4 py-5 text-ink md:flex md:items-center md:justify-center md:bg-mist">
       <section className="mx-auto w-full max-w-[430px] bg-paper md:rounded-[40px] md:p-5 md:shadow-[0_24px_70px_rgba(70,48,28,0.10)]">
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-5 flex items-center justify-between">
           <p className="font-serif text-3xl leading-none">Oryn</p>
           <StatusLabel>Setup</StatusLabel>
         </div>
-        <h1 className="font-serif text-4xl leading-tight">What work do you receive in messages?</h1>
-        <p className="mt-4 text-sm leading-6 text-muted">
-          Oryn adjusts cards, missing fields and follow-ups to match your workflow.
+        <h1 className="font-serif text-3xl leading-tight">What work do you receive?</h1>
+        <p className="mt-3 text-sm leading-6 text-muted">
+          Pick one or more modes. Oryn will keep cards and reminders focused.
         </p>
 
-        <div className="mt-7 space-y-3">
-          {modeOptions.map((option) => {
-            const selected = mode === option.id;
+        <ModeTileGrid
+          onSetPrimaryMode={onSetPrimaryMode}
+          onToggleMode={onToggleMode}
+          primaryMode={primaryMode}
+          selectedModes={selectedModes}
+        />
 
-            return (
-              <button
-                key={option.id}
-                onClick={() => onSelect(option.id)}
-                className={cn(
-                  "w-full rounded-[26px] p-4 text-left transition active:scale-[0.99]",
-                  selected ? "bg-cream" : "bg-mist"
-                )}
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-base font-semibold text-ink">{option.title}</p>
-                    <p className="mt-2 text-sm leading-6 text-muted">{option.sampleLine}</p>
-                  </div>
-                  {selected ? <Check size={18} strokeWidth={1.75} /> : null}
-                </div>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {option.labels.map((label) => (
-                    <StatusLabel key={label} tone="open">
-                      {label}
-                    </StatusLabel>
-                  ))}
-                </div>
-              </button>
-            );
-          })}
-        </div>
+        <PrimaryButton onClick={onContinue} disabled={!selectedModes.length} className="mt-5 w-full">
+          Continue
+        </PrimaryButton>
       </section>
     </main>
+  );
+}
+
+export function ModeSwitcher({
+  onClose,
+  onSetPrimaryMode,
+  onToggleMode,
+  primaryMode,
+  selectedModes
+}: {
+  onClose: () => void;
+  onSetPrimaryMode: (mode: ModeKey) => void;
+  onToggleMode: (mode: ModeKey) => void;
+  primaryMode: ModeKey;
+  selectedModes: ModeKey[];
+}) {
+  return (
+    <div className="absolute inset-0 z-40 flex items-start justify-center bg-ink/18 px-4 pt-[max(78px,env(safe-area-inset-top))] backdrop-blur-sm">
+      <section className="w-full rounded-[30px] bg-paper p-4 shadow-[0_24px_70px_rgba(70,48,28,0.18)]">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase text-muted">Work modes</p>
+            <h2 className="mt-1 text-xl font-semibold text-ink">Tune your setup</h2>
+          </div>
+          <button
+            onClick={onClose}
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-mist active:scale-[0.98]"
+            aria-label="Close mode switcher"
+          >
+            <X size={18} strokeWidth={1.75} />
+          </button>
+        </div>
+        <ModeTileGrid
+          compact
+          onSetPrimaryMode={onSetPrimaryMode}
+          onToggleMode={onToggleMode}
+          primaryMode={primaryMode}
+          selectedModes={selectedModes}
+        />
+        <PrimaryButton onClick={onClose} disabled={!selectedModes.length} className="mt-4 w-full">
+          Done
+        </PrimaryButton>
+      </section>
+    </div>
+  );
+}
+
+function ModeTileGrid({
+  compact = false,
+  onSetPrimaryMode,
+  onToggleMode,
+  primaryMode,
+  selectedModes
+}: {
+  compact?: boolean;
+  onSetPrimaryMode: (mode: ModeKey) => void;
+  onToggleMode: (mode: ModeKey) => void;
+  primaryMode: ModeKey;
+  selectedModes: ModeKey[];
+}) {
+  return (
+    <div className={cn("grid grid-cols-2 gap-2", compact ? "mt-4" : "mt-5")}>
+      {modeOptions.map((option) => {
+        const selected = selectedModes.includes(option.id);
+        const primary = primaryMode === option.id;
+
+        return (
+          <button
+            key={option.id}
+            onClick={() => onToggleMode(option.id)}
+            className={cn(
+              "min-h-28 rounded-[22px] p-3 text-left transition active:scale-[0.99]",
+              selected ? "bg-cream shadow-[0_10px_24px_rgba(70,48,28,0.08)]" : "bg-mist"
+            )}
+          >
+            <span className="flex items-start justify-between gap-2">
+              <span>
+                <span className="block text-sm font-semibold text-ink">{shortModeLabel[option.id]}</span>
+                <span className="mt-1 block text-[11px] leading-4 text-muted">{option.labels.slice(0, 2).join(" · ")}</span>
+              </span>
+              <span
+                className={cn(
+                  "flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
+                  selected ? "bg-ink text-paper" : "bg-white/72 text-muted"
+                )}
+              >
+                {selected ? <Check size={14} strokeWidth={1.75} /> : null}
+              </span>
+            </span>
+            {selected ? (
+              <span className="mt-3 flex items-center justify-between gap-2">
+                <span className="text-[10px] font-semibold uppercase text-muted">{primary ? "Primary" : "Selected"}</span>
+                {!primary ? (
+                  <span
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onSetPrimaryMode(option.id);
+                    }}
+                    className="rounded-full bg-white/72 px-2 py-1 text-[10px] font-medium text-ink"
+                  >
+                    Make primary
+                  </span>
+                ) : null}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
 export function TodayScreen({
   followUps,
   mode,
+  onOpenArchive,
   onOpenWork,
   onResetData,
   onStartMvpTest,
@@ -264,6 +368,7 @@ export function TodayScreen({
 }: {
   followUps: FollowUp[];
   mode: ModeKey;
+  onOpenArchive: () => void;
   onOpenWork: (workId: string) => void;
   onResetData: () => void;
   onStartMvpTest: () => void;
@@ -304,6 +409,12 @@ export function TodayScreen({
                 className="rounded-full bg-white/62 px-3 text-xs font-medium text-muted active:scale-[0.98]"
               >
                 Reset
+              </button>
+              <button
+                onClick={onOpenArchive}
+                className="rounded-full bg-white/62 px-3 text-xs font-medium text-muted active:scale-[0.98]"
+              >
+                Archive
               </button>
             </div>
           </div>

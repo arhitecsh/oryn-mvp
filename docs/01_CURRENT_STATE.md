@@ -21,12 +21,14 @@ Implemented:
 - mobile-first app shell
 - landing screen
 - onboarding screen
+- bottom navigation with Radar, Cards, centered Capture, Money, People
 - Radar tab
 - Cards tab
 - Money tab
 - People tab
-- Archive tab
+- Archive screen reachable from a secondary Radar action
 - Capture bottom sheet
+- compact multi-select onboarding and work-mode switcher
 - simple local parser
 - improved Capture date and missing-field parsing for English/Russian tester examples
 - duplicate prevention for repeated Capture card confirmation
@@ -81,8 +83,8 @@ Main files:
 - app/page.tsx — renders OrynPrototype
 - app/globals.css — global Tailwind and base visual style
 - components/oryn-prototype.tsx — main state and app orchestration
-- components/app-shell.tsx — mobile frame, header, bottom navigation, Record button
-- components/screens.tsx — landing, onboarding, Radar, Cards, Money, People, Archive screens
+- components/app-shell.tsx — mobile frame, header, bottom navigation, centered Capture button
+- components/screens.tsx — landing, onboarding, Radar, Cards, Money, People, Archive screens, compact mode switcher
 - components/capture-sheet.tsx — capture modal / bottom sheet
 - components/ui.tsx — shared UI components
 - lib/types.ts — TypeScript product types

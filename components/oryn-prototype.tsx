@@ -7,6 +7,7 @@ import {
   AgencyPreviewScreen,
   BoardScreen,
   LandingScreen,
+  ModeSwitcher,
   MoneyScreen,
   OnboardingScreen,
   PeopleScreen,
@@ -60,7 +61,9 @@ interface StoredState {
   money: MoneySnapshot;
   moneyRecords: MoneyRecord[];
   metrics: MvpMetrics;
+  mode?: ModeKey;
   portfolioItems: PortfolioItem[];
+  selectedModes?: ModeKey[];
   workItems: WorkItem[];
 }
 
@@ -77,9 +80,39 @@ function duplicateKeyForWork(item: Pick<WorkItem, "client" | "gross" | "sourceSn
   ].join("|");
 }
 
+const modeLabel: Record<ModeKey, string> = {
+  model: "Model",
+  creator: "Creator",
+  photographer: "Photo",
+  stylist: "Stylist",
+  freelancer: "Freelance",
+  team: "Team"
+};
+
+const validModes: ModeKey[] = ["model", "creator", "photographer", "stylist", "freelancer", "team"];
+
+function normalizeStoredModes(value?: ModeKey[]): ModeKey[] {
+  const modes = (value || []).filter((item): item is ModeKey => validModes.includes(item));
+  return modes.length ? Array.from(new Set(modes)) : ["model"];
+}
+
+function buildModeSummary(selectedModes: ModeKey[], primaryMode: ModeKey) {
+  const modes = selectedModes.length ? selectedModes : [primaryMode];
+  const ordered = [primaryMode, ...modes.filter((item) => item !== primaryMode)];
+  if (ordered.length === 1) {
+    return "Work modes";
+  }
+  const first = ordered[0] || primaryMode;
+  const second = ordered[1];
+  return ordered.length === 2
+    ? `${modeLabel[first]} + ${second ? modeLabel[second] : "Work"}`
+    : `${modeLabel[first]} + ${ordered.length - 1}`;
+}
+
 export function OrynPrototype() {
   const [stage, setStage] = useState<Stage>("landing");
   const [mode, setMode] = useState<ModeKey>("model");
+  const [selectedModes, setSelectedModes] = useState<ModeKey[]>(["model"]);
   const [activeTab, setActiveTab] = useState<TabKey>("today");
   const [showAgency, setShowAgency] = useState(false);
   const [workItems, setWorkItems] = useState<WorkItem[]>(initialWorkItems);
@@ -94,6 +127,7 @@ export function OrynPrototype() {
   const [captureContext, setCaptureContext] = useState<CaptureContext>("general");
   const [captureInitialTab, setCaptureInitialTab] = useState<CaptureTab>("Speak");
   const [captureSeedText, setCaptureSeedText] = useState("");
+  const [modeSwitcherOpen, setModeSwitcherOpen] = useState(false);
   const [selectedWorkId, setSelectedWorkId] = useState<string | null>(null);
   const [selectedPersonId, setSelectedPersonId] = useState<string | null>(null);
 
@@ -126,6 +160,13 @@ export function OrynPrototype() {
         if (parsed.metrics) {
           setMetrics({ ...defaultMetrics, ...parsed.metrics });
         }
+        const storedModes = normalizeStoredModes(parsed.selectedModes);
+        setSelectedModes(storedModes);
+        if (parsed.mode && storedModes.includes(parsed.mode)) {
+          setMode(parsed.mode);
+        } else {
+          setMode(storedModes[0]);
+        }
       }
     } catch {
       // Local prototype storage is best-effort; broken saved data should not block the app.
@@ -144,11 +185,13 @@ export function OrynPrototype() {
       money,
       moneyRecords,
       metrics,
+      mode,
       portfolioItems,
+      selectedModes,
       workItems
     };
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }, [followUps, money, moneyRecords, metrics, portfolioItems, storageReady, workItems]);
+  }, [followUps, mode, money, moneyRecords, metrics, portfolioItems, selectedModes, storageReady, workItems]);
 
   function openCapture(context: CaptureContext = "general", tab: CaptureTab = "Speak", seedText = "") {
     setCaptureContext(context);
@@ -164,10 +207,33 @@ export function OrynPrototype() {
     setSelectedPersonId(null);
   }
 
-  function handleModeSelect(nextMode: ModeKey) {
-    setMode(nextMode);
+  function continueFromOnboarding() {
     setStage("app");
     setShowAgency(false);
+  }
+
+  function toggleMode(nextMode: ModeKey) {
+    setSelectedModes((current) => {
+      if (current.includes(nextMode)) {
+        if (current.length === 1) {
+          return current;
+        }
+
+        const nextModes = current.filter((item) => item !== nextMode);
+        if (mode === nextMode) {
+          setMode(nextModes[0]);
+        }
+        return nextModes;
+      }
+
+      setMode((currentMode) => (current.length ? currentMode : nextMode));
+      return [...current, nextMode];
+    });
+  }
+
+  function setPrimaryMode(nextMode: ModeKey) {
+    setMode(nextMode);
+    setSelectedModes((current) => (current.includes(nextMode) ? current : [nextMode, ...current]));
   }
 
   function handleCaptureConfirm(context: CaptureContext, payload: CapturePayload) {
@@ -428,7 +494,15 @@ export function OrynPrototype() {
   }
 
   if (stage === "onboarding") {
-    return <OnboardingScreen mode={mode} onSelect={handleModeSelect} />;
+    return (
+      <OnboardingScreen
+        onContinue={continueFromOnboarding}
+        onSetPrimaryMode={setPrimaryMode}
+        onToggleMode={toggleMode}
+        primaryMode={mode}
+        selectedModes={selectedModes}
+      />
+    );
   }
 
   return (
@@ -436,9 +510,9 @@ export function OrynPrototype() {
       activeTab={activeTab}
       isAgency={showAgency}
       mode={mode}
-      onAgency={() => setShowAgency(true)}
+      modeSummary={buildModeSummary(selectedModes, mode)}
       onCapture={() => openCapture("general", "Speak")}
-      onMode={() => setStage("onboarding")}
+      onMode={() => setModeSwitcherOpen(true)}
       onTabChange={selectTab}
     >
       {showAgency ? (
@@ -454,6 +528,7 @@ export function OrynPrototype() {
                 setSelectedWorkId(workId);
                 setActiveTab("board");
               }}
+              onOpenArchive={() => setActiveTab("portfolio")}
               onResetData={resetPrototypeData}
               onStartMvpTest={startMvpTest}
             />
@@ -494,6 +569,16 @@ export function OrynPrototype() {
           {activeTab === "portfolio" ? <PortfolioScreen items={portfolioItems} money={money} /> : null}
         </>
       )}
+
+      {modeSwitcherOpen ? (
+        <ModeSwitcher
+          onClose={() => setModeSwitcherOpen(false)}
+          onSetPrimaryMode={setPrimaryMode}
+          onToggleMode={toggleMode}
+          primaryMode={mode}
+          selectedModes={selectedModes}
+        />
+      ) : null}
 
       <CaptureSheet
         context={captureContext}
