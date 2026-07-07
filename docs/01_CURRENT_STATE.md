@@ -1,6 +1,6 @@
 # Current State
 
-Last updated: 2026-07-06
+Last updated: 2026-07-07
 
 ## Status
 
@@ -28,6 +28,9 @@ Implemented:
 - Archive tab
 - Capture bottom sheet
 - simple local parser
+- improved Capture date and missing-field parsing for English/Russian tester examples
+- duplicate prevention for repeated Capture card confirmation
+- dynamic current date on Radar
 - mock data
 - localStorage persistence
 - local reset flow
@@ -84,7 +87,7 @@ Main files:
 - components/ui.tsx — shared UI components
 - lib/types.ts — TypeScript product types
 - lib/mock-data.ts — demo data
-- lib/capture-parser.ts — local prototype parser
+- lib/capture-parser.ts — local prototype parser with English/Russian date and booking-term hints
 
 ## Immediate next step
 

@@ -64,6 +64,19 @@ interface StoredState {
   workItems: WorkItem[];
 }
 
+function normalizeDuplicateKey(value: string) {
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function duplicateKeyForWork(item: Pick<WorkItem, "client" | "gross" | "sourceSnippet" | "type">) {
+  return [
+    normalizeDuplicateKey(item.sourceSnippet),
+    normalizeDuplicateKey(item.client),
+    item.gross,
+    normalizeDuplicateKey(item.type)
+  ].join("|");
+}
+
 export function OrynPrototype() {
   const [stage, setStage] = useState<Stage>("landing");
   const [mode, setMode] = useState<ModeKey>("model");
@@ -194,6 +207,13 @@ export function OrynPrototype() {
     }
 
     const newWork = buildWorkFromCapture(payload, context);
+    const duplicate = workItems.find((item) => duplicateKeyForWork(item) === duplicateKeyForWork(newWork));
+    if (duplicate) {
+      setSelectedWorkId(duplicate.id);
+      setActiveTab("board");
+      return "This card already exists. Opened existing card.";
+    }
+
     setWorkItems((items) => [newWork, ...items]);
     setSelectedWorkId(newWork.id);
     setActiveTab("board");

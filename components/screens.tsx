@@ -49,6 +49,14 @@ import {
 const statusOrder: WorkStatus[] = ["New", "Waiting", "Option", "Confirmed", "Done", "Paid"];
 const paymentStatusOptions: PaymentStatus[] = ["Expected", "Pending", "Overdue", "Paid"];
 
+function formatRadarDate() {
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric"
+  }).format(new Date());
+}
+
 function statusChipClass(status: WorkStatus, active: boolean) {
   if (!active) {
     return "bg-mist text-muted";
@@ -267,11 +275,12 @@ export function TodayScreen({
     .slice(0, 2);
   const missingFieldCount = workItems.reduce((total, item) => total + item.missingFields.length, 0);
   const openToday = followUps.filter((item) => item.due === "Today").length;
+  const radarDate = formatRadarDate();
 
   return (
     <div className="space-y-6">
       <section>
-        <p className="text-sm text-muted">Monday, June 29</p>
+        <p className="text-sm text-muted">{radarDate}</p>
         <h1 className="mt-2 font-serif text-4xl leading-tight">Radar</h1>
         <p className="mt-3 max-w-[320px] text-base leading-7 text-muted">
           Only the things that can cost you a booking today.
