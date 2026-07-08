@@ -40,7 +40,7 @@ export function CaptureSheet({
       setInput(
         initialText ||
           (context === "money"
-          ? "Add 500 dollars cash and remind me Shooting Istanbul owes 840."
+          ? "Add 500 dollars cash and remind me Studio Loop owes 840."
           : context === "work"
             ? "Brand asks for one Reel next week. Budget around 500, usage and posting date not clear."
             : "")
@@ -55,7 +55,7 @@ export function CaptureSheet({
   const previewText =
     input.trim() ||
     (activeTab === "Speak"
-      ? "Beymen confirmed three days, 420 per day, call time still missing, remind me to ask usage tomorrow."
+      ? "Northline confirmed three days, 420 per day, call time still missing, remind me to ask usage tomorrow."
       : activeTab === "Screenshot"
         ? "Screenshot from client. Oryn will create a draft card from the visible work details."
         : "New work message captured.");
@@ -135,7 +135,7 @@ export function CaptureSheet({
                   Recording simulated
                 </div>
                 <p className="mt-4 text-sm leading-6 text-ink">
-                  “Beymen confirmed three days, 420 per day, call time still missing, remind me to
+                  “Northline confirmed three days, 420 per day, call time still missing, remind me to
                   ask usage tomorrow.”
                 </p>
                 <p className="mt-4 rounded-[20px] bg-aqua p-3 text-xs leading-5 text-muted">

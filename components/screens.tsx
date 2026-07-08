@@ -359,17 +359,21 @@ function ModeTileGrid({
 
 export function TodayScreen({
   followUps,
+  isCleanTesterMode = false,
   mode,
   onOpenArchive,
   onOpenWork,
+  onPasteMessage,
   onResetData,
   onStartMvpTest,
   workItems
 }: {
   followUps: FollowUp[];
+  isCleanTesterMode?: boolean;
   mode: ModeKey;
   onOpenArchive: () => void;
   onOpenWork: (workId: string) => void;
+  onPasteMessage: () => void;
   onResetData: () => void;
   onStartMvpTest: () => void;
   workItems: WorkItem[];
@@ -381,6 +385,7 @@ export function TodayScreen({
   const missingFieldCount = workItems.reduce((total, item) => total + item.missingFields.length, 0);
   const openToday = followUps.filter((item) => item.due === "Today").length;
   const radarDate = formatRadarDate();
+  const cleanEmpty = isCleanTesterMode && workItems.length === 0 && followUps.length === 0;
 
   return (
     <div className="space-y-6">
@@ -392,6 +397,15 @@ export function TodayScreen({
         </p>
       </section>
 
+      {cleanEmpty ? (
+        <TesterIntroCard
+          onPasteMessage={onPasteMessage}
+          onResetData={onResetData}
+          onTrySample={onStartMvpTest}
+        />
+      ) : null}
+
+      {!cleanEmpty ? (
       <Card className="bg-aqua shadow-none">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -408,7 +422,7 @@ export function TodayScreen({
                 onClick={onResetData}
                 className="rounded-full bg-white/62 px-3 text-xs font-medium text-muted active:scale-[0.98]"
               >
-                Reset
+                {isCleanTesterMode ? "Reset test data" : "Reset"}
               </button>
               <button
                 onClick={onOpenArchive}
@@ -421,7 +435,9 @@ export function TodayScreen({
           <StatusLabel>Beta</StatusLabel>
         </div>
       </Card>
+      ) : null}
 
+      {!cleanEmpty ? (
       <section>
         <SectionHeader title="At risk" subtitle={`${missingFieldCount} missing fields across active cards`} />
         <div className="space-y-3">
@@ -430,7 +446,9 @@ export function TodayScreen({
           ))}
         </div>
       </section>
+      ) : null}
 
+      {!cleanEmpty ? (
       <section>
         <SectionHeader title="Needs reply" subtitle={copy.boardIntro} />
         <Card className="bg-sky p-2 shadow-none">
@@ -439,7 +457,9 @@ export function TodayScreen({
           ))}
         </Card>
       </section>
+      ) : null}
 
+      {!cleanEmpty ? (
       <section>
         <SectionHeader title="Tiny digest" />
         <Card className="bg-cream p-2 shadow-none">
@@ -448,13 +468,17 @@ export function TodayScreen({
           <ActionRow label={`${atRisk.length} cards need review`} detail="Open the card, check the missing field, send one reply" />
         </Card>
       </section>
+      ) : null}
 
-      <AIInsight>Main risk: Beymen is confirmed, but usage and call time still need confirmation.</AIInsight>
+      {!cleanEmpty ? (
+        <AIInsight>Main risk: a confirmed sample booking still needs usage and call time confirmation.</AIInsight>
+      ) : null}
     </div>
   );
 }
 
 export function BoardScreen({
+  isCleanTesterMode = false,
   mode,
   onAddWork,
   onAddFollowUp,
@@ -464,10 +488,14 @@ export function BoardScreen({
   onDeleteWork,
   onMarkPaid,
   onOpenWork,
+  onPasteMessage,
+  onResetData,
+  onStartMvpTest,
   onUpdateWork,
   selectedWork,
   workItems
 }: {
+  isCleanTesterMode?: boolean;
   mode: ModeKey;
   onAddWork: () => void;
   onAddFollowUp: (work: WorkItem) => void;
@@ -477,6 +505,9 @@ export function BoardScreen({
   onDeleteWork: (workId: string) => void;
   onMarkPaid: (work: WorkItem) => void;
   onOpenWork: (workId: string) => void;
+  onPasteMessage: () => void;
+  onResetData: () => void;
+  onStartMvpTest: () => void;
   onUpdateWork: (work: WorkItem) => void;
   selectedWork: WorkItem | null;
   workItems: WorkItem[];
@@ -489,7 +520,6 @@ export function BoardScreen({
   const copy = modeCopy[mode];
 
   if (selectedWork) {
-    const isBeymen = selectedWork.id === "beymen-booking";
     const reply = selectedWork.missingFields.length
       ? `Hey, just to confirm — can you please send ${selectedWork.missingFields
           .map((field) => field.toLowerCase())
@@ -531,7 +561,7 @@ export function BoardScreen({
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-sm text-muted">
-                {selectedWork.sourceChannel} · {isBeymen ? copy.detailSegment : selectedWork.segment}
+                {selectedWork.sourceChannel} · {selectedWork.segment}
               </p>
               <h1 className="mt-2 font-serif text-4xl leading-tight">{selectedWork.title}</h1>
             </div>
@@ -559,14 +589,14 @@ export function BoardScreen({
           <StatLine label="Dates" value={selectedWork.date} />
           <StatLine label="Rate" value={selectedWork.rate} />
           <StatLine label="Gross" value={formatCurrency(selectedWork.gross)} />
-          <StatLine label="Agency commission" value={isBeymen ? "20%" : "See terms"} />
+          <StatLine label="Agency commission" value="See terms" />
           <StatLine label="Net estimate" value={formatCurrency(selectedWork.net)} />
           <StatLine label="Location" value={selectedWork.location} />
           <StatLine label="Usage" value={selectedWork.usage} />
-          <StatLine label="Agent" value={isBeymen ? "Dilek" : selectedWork.client} />
+          <StatLine label="Agent" value={selectedWork.client} />
           <StatLine label="Payment status" value={selectedWork.paymentStatus} />
           <StatLine label="Follow-up date" value={selectedWork.followUpDate} />
-          <StatLine label="Related person" value={isBeymen ? "Dilek" : selectedWork.client} />
+          <StatLine label="Related person" value={selectedWork.client} />
         </Card>
 
         <section>
@@ -661,7 +691,7 @@ export function BoardScreen({
         <p className="text-sm text-muted">Parsed from messages</p>
         <h1 className="mt-2 font-serif text-4xl leading-tight">Job cards</h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          Open one status at a time, or switch to calendar.
+          {copy.boardIntro} Open one status at a time, or switch to calendar.
         </p>
       </section>
 
@@ -689,43 +719,86 @@ export function BoardScreen({
         }
       />
 
-      {boardView === "status" ? (
-        <div className="space-y-4">
-          <div className="hide-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-            {statusOrder.map((status) => {
-              const count = workItems.filter((item) => item.status === status).length;
-              return (
-                <button
-                  key={status}
-                  onClick={() => setActiveStatus(status)}
-                  className={cn(
-                    "shrink-0 rounded-full px-4 py-2 text-sm font-medium transition active:scale-[0.98]",
-                    statusChipClass(status, activeStatus === status)
-                  )}
-                >
-                  {status} {count ? count : ""}
-                </button>
-              );
-            })}
-          </div>
+      {isCleanTesterMode && workItems.length === 0 ? (
+        <TesterIntroCard
+          onPasteMessage={onPasteMessage}
+          onResetData={onResetData}
+          onTrySample={onStartMvpTest}
+        />
+      ) : null}
 
-          <div className="space-y-3">
-            {workItems
-              .filter((item) => item.status === activeStatus)
-              .map((item) => (
-                <WorkCard key={item.id} item={item} onClick={() => onOpenWork(item.id)} />
-              ))}
-            {!workItems.some((item) => item.status === activeStatus) ? (
-              <Card className="bg-mist text-center shadow-none">
-                <p className="text-sm text-muted">No cards here.</p>
-              </Card>
-            ) : null}
+      {!(isCleanTesterMode && workItems.length === 0) ? (
+        boardView === "status" ? (
+          <div className="space-y-4">
+            <div className="hide-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+              {statusOrder.map((status) => {
+                const count = workItems.filter((item) => item.status === status).length;
+                return (
+                  <button
+                    key={status}
+                    onClick={() => setActiveStatus(status)}
+                    className={cn(
+                      "shrink-0 rounded-full px-4 py-2 text-sm font-medium transition active:scale-[0.98]",
+                      statusChipClass(status, activeStatus === status)
+                    )}
+                  >
+                    {status} {count ? count : ""}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="space-y-3">
+              {workItems
+                .filter((item) => item.status === activeStatus)
+                .map((item) => (
+                  <WorkCard key={item.id} item={item} onClick={() => onOpenWork(item.id)} />
+                ))}
+              {!workItems.some((item) => item.status === activeStatus) ? (
+                <Card className="bg-mist text-center shadow-none">
+                  <p className="text-sm text-muted">No cards here.</p>
+                </Card>
+              ) : null}
+            </div>
           </div>
-        </div>
-      ) : (
-        <CalendarCards items={workItems} onOpenWork={onOpenWork} />
-      )}
+        ) : (
+          <CalendarCards items={workItems} onOpenWork={onOpenWork} />
+        )
+      ) : null}
     </div>
+  );
+}
+
+function TesterIntroCard({
+  onPasteMessage,
+  onResetData,
+  onTrySample
+}: {
+  onPasteMessage: () => void;
+  onResetData: () => void;
+  onTrySample: () => void;
+}) {
+  return (
+    <Card className="bg-aqua shadow-none">
+      <p className="text-lg font-semibold text-ink">Your booking inbox, turned into action cards.</p>
+      <p className="mt-2 text-sm leading-6 text-muted">
+        Paste a booking message to create a card, follow-up, and payment reminder.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <PrimaryButton onClick={onTrySample} className="min-h-9 px-3 text-xs">
+          Try sample
+        </PrimaryButton>
+        <SecondaryButton onClick={onPasteMessage} className="min-h-9 px-3 text-xs">
+          Paste my message
+        </SecondaryButton>
+        <button
+          onClick={onResetData}
+          className="rounded-full bg-white/62 px-3 text-xs font-medium text-muted active:scale-[0.98]"
+        >
+          Reset test data
+        </button>
+      </div>
+    </Card>
   );
 }
 
@@ -1439,7 +1512,7 @@ export function ProgressPanel({
         {!compact ? (
           <div className="mt-5 grid grid-cols-2 gap-3">
             <MiniCommand label="Jobs this month" value="7" icon="arrow" />
-            <MiniCommand label="Best client" value="Beymen" icon="arrow" />
+            <MiniCommand label="Best client" value="Northline" icon="arrow" />
             <MiniCommand label="Best type" value="Campaign" icon="arrow" />
             <MiniCommand label="Goal progress" value={`${goalProgress}%`} icon="arrow" />
           </div>

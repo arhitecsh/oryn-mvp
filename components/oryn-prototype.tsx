@@ -39,6 +39,7 @@ import type {
   MoneyRecord,
   MoneySnapshot,
   MvpMetrics,
+  Person,
   PortfolioItem,
   TabKey,
   WorkItem
@@ -46,7 +47,8 @@ import type {
 
 type Stage = "landing" | "onboarding" | "app";
 
-const STORAGE_KEY = "oryn-mvp-state-v3";
+const DEMO_STORAGE_KEY = "oryn-mvp-state-v4";
+const CLEAN_TEST_STORAGE_KEY = "oryn-mvp-clean-test-state-v1";
 
 const defaultMetrics: MvpMetrics = {
   captures: 0,
@@ -62,9 +64,22 @@ interface StoredState {
   moneyRecords: MoneyRecord[];
   metrics: MvpMetrics;
   mode?: ModeKey;
+  people?: Person[];
   portfolioItems: PortfolioItem[];
   selectedModes?: ModeKey[];
   workItems: WorkItem[];
+}
+
+function createCleanMoney(): MoneySnapshot {
+  return {
+    currentBalance: 0,
+    monthlyTarget: 5000,
+    confirmed: 0,
+    expected: 0,
+    pending: 0,
+    paid: 0,
+    overdue: 0
+  };
 }
 
 function normalizeDuplicateKey(value: string) {
@@ -116,12 +131,13 @@ export function OrynPrototype() {
   const [activeTab, setActiveTab] = useState<TabKey>("today");
   const [showAgency, setShowAgency] = useState(false);
   const [workItems, setWorkItems] = useState<WorkItem[]>(initialWorkItems);
-  const [people] = useState(initialPeople);
+  const [people, setPeople] = useState<Person[]>(initialPeople);
   const [moneyRecords, setMoneyRecords] = useState<MoneyRecord[]>(initialMoneyRecords);
   const [money, setMoney] = useState<MoneySnapshot>(initialMoney);
   const [followUps, setFollowUps] = useState<FollowUp[]>(initialFollowUps);
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>(initialPortfolioItems);
   const [metrics, setMetrics] = useState<MvpMetrics>(defaultMetrics);
+  const [cleanTesterMode, setCleanTesterMode] = useState(false);
   const [storageReady, setStorageReady] = useState(false);
   const [captureOpen, setCaptureOpen] = useState(false);
   const [captureContext, setCaptureContext] = useState<CaptureContext>("general");
@@ -139,11 +155,33 @@ export function OrynPrototype() {
 
   useEffect(() => {
     try {
-      const stored = window.localStorage.getItem(STORAGE_KEY);
+      const isCleanTesterMode = new URLSearchParams(window.location.search).get("test") === "clean";
+      const storageKey = isCleanTesterMode ? CLEAN_TEST_STORAGE_KEY : DEMO_STORAGE_KEY;
+      setCleanTesterMode(isCleanTesterMode);
+
+      if (isCleanTesterMode) {
+        setStage("app");
+        setActiveTab("today");
+        setShowAgency(false);
+        setSelectedWorkId(null);
+        setSelectedPersonId(null);
+        setWorkItems([]);
+        setPeople([]);
+        setMoneyRecords([]);
+        setMoney(createCleanMoney());
+        setFollowUps([]);
+        setPortfolioItems([]);
+        setMetrics(defaultMetrics);
+      }
+
+      const stored = window.localStorage.getItem(storageKey);
       if (stored) {
         const parsed = JSON.parse(stored) as Partial<StoredState>;
         if (parsed.workItems) {
           setWorkItems(parsed.workItems);
+        }
+        if (parsed.people) {
+          setPeople(parsed.people);
         }
         if (parsed.moneyRecords) {
           setMoneyRecords(parsed.moneyRecords);
@@ -186,12 +224,25 @@ export function OrynPrototype() {
       moneyRecords,
       metrics,
       mode,
+      people,
       portfolioItems,
       selectedModes,
       workItems
     };
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }, [followUps, mode, money, moneyRecords, metrics, portfolioItems, selectedModes, storageReady, workItems]);
+    window.localStorage.setItem(cleanTesterMode ? CLEAN_TEST_STORAGE_KEY : DEMO_STORAGE_KEY, JSON.stringify(state));
+  }, [
+    cleanTesterMode,
+    followUps,
+    mode,
+    money,
+    moneyRecords,
+    metrics,
+    people,
+    portfolioItems,
+    selectedModes,
+    storageReady,
+    workItems
+  ]);
 
   function openCapture(context: CaptureContext = "general", tab: CaptureTab = "Speak", seedText = "") {
     setCaptureContext(context);
@@ -456,12 +507,14 @@ export function OrynPrototype() {
   }
 
   function resetPrototypeData() {
-    window.localStorage.removeItem(STORAGE_KEY);
-    setWorkItems(initialWorkItems);
-    setMoneyRecords(initialMoneyRecords);
-    setMoney(initialMoney);
-    setFollowUps(initialFollowUps);
-    setPortfolioItems(initialPortfolioItems);
+    const isCleanTesterMode = cleanTesterMode;
+    window.localStorage.removeItem(isCleanTesterMode ? CLEAN_TEST_STORAGE_KEY : DEMO_STORAGE_KEY);
+    setWorkItems(isCleanTesterMode ? [] : initialWorkItems);
+    setPeople(isCleanTesterMode ? [] : initialPeople);
+    setMoneyRecords(isCleanTesterMode ? [] : initialMoneyRecords);
+    setMoney(isCleanTesterMode ? createCleanMoney() : initialMoney);
+    setFollowUps(isCleanTesterMode ? [] : initialFollowUps);
+    setPortfolioItems(isCleanTesterMode ? [] : initialPortfolioItems);
     setMetrics(defaultMetrics);
     setSelectedWorkId(null);
     setSelectedPersonId(null);
@@ -475,8 +528,18 @@ export function OrynPrototype() {
     openCapture(
       "work",
       "Paste",
-      "Zara option tomorrow 11:30, 350 per day for two days. Location, usage and payment terms not clear."
+      "Shoot for Sample Studio tomorrow 11:30, 700, payment terms unclear."
     );
+  }
+
+  function pasteTesterMessage() {
+    setActiveTab("today");
+    setShowAgency(false);
+    openCapture("work", "Paste");
+  }
+
+  if (!storageReady) {
+    return <main className="min-h-[100svh] bg-paper" aria-label="Loading Oryn" />;
   }
 
   if (stage === "landing") {
@@ -522,8 +585,10 @@ export function OrynPrototype() {
           {activeTab === "today" ? (
             <TodayScreen
               followUps={followUps}
+              isCleanTesterMode={cleanTesterMode}
               mode={mode}
               workItems={workItems}
+              onPasteMessage={pasteTesterMessage}
               onOpenWork={(workId) => {
                 setSelectedWorkId(workId);
                 setActiveTab("board");
@@ -535,6 +600,7 @@ export function OrynPrototype() {
           ) : null}
           {activeTab === "board" ? (
             <BoardScreen
+              isCleanTesterMode={cleanTesterMode}
               mode={mode}
               onAddFollowUp={addWorkFollowUp}
               onAddToPortfolio={addToPortfolio}
@@ -544,6 +610,9 @@ export function OrynPrototype() {
               onDeleteWork={deleteWork}
               onMarkPaid={markPaid}
               onOpenWork={setSelectedWorkId}
+              onPasteMessage={pasteTesterMessage}
+              onResetData={resetPrototypeData}
+              onStartMvpTest={startMvpTest}
               onUpdateWork={updateWork}
               selectedWork={selectedWork}
               workItems={workItems}

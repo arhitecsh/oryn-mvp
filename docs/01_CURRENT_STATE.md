@@ -34,7 +34,11 @@ Implemented:
 - improved Capture date and missing-field parsing for English/Russian tester examples
 - duplicate prevention for repeated Capture card confirmation
 - dynamic current date on Radar
-- mock data
+- neutral fictional mock data
+- clean tester mode at `?test=clean`
+- empty tester state with separate localStorage
+- compact tester intro card in empty Radar/Cards
+- reset test data action for clean tester mode
 - localStorage persistence
 - local reset flow
 - phone testing command
@@ -94,13 +98,11 @@ Main files:
 
 ## Immediate next step
 
-Create a GitHub repo named:
+Deploy or open the public prototype with the clean tester URL:
 
-oryn-mvp
+`?test=clean`
 
-Push the current prototype source code and project memory docs.
-
-Then deploy to Vercel.
+Use that URL for the first 5-10 tester sessions so each browser starts without demo cards or prefilled money records.
 
 ## Next Codex task
 

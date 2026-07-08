@@ -11,10 +11,10 @@ import type {
 } from "./types";
 
 export const userProfile: UserProfile = {
-  id: "user-valeriy",
-  name: "Valeriy",
+  id: "demo-creative",
+  name: "Demo Creative",
   role: "Model / Creative",
-  location: "Istanbul / Milan / Paris",
+  location: "Istanbul / Remote",
   monthlyTarget: 5000
 };
 
@@ -69,12 +69,12 @@ export const initialMoney: MoneySnapshot = {
 
 export const initialWorkItems: WorkItem[] = [
   {
-    id: "zara-ecom",
-    title: "Zara Ecom",
+    id: "opal-ecom",
+    title: "Opal Ecom",
     type: "Casting",
     segment: "Model / E-commerce",
-    client: "Zara Production",
-    personId: "zara-production",
+    client: "Opal Production",
+    personId: "opal-production",
     status: "Option",
     date: "Tomorrow",
     time: "11:30",
@@ -91,16 +91,16 @@ export const initialWorkItems: WorkItem[] = [
     followUpDate: "Today",
     confidence: "Medium",
     sourceChannel: "Telegram forward",
-    sourceSnippet: "Casting tomorrow 11:30 for Zara ecom. Location and rate to follow.",
+    sourceSnippet: "Casting tomorrow 11:30 for Opal ecom. Location and rate to follow.",
     notes: "Bring updated digitals and simple black look."
   },
   {
-    id: "beymen-booking",
-    title: "Beymen Booking",
+    id: "northline-booking",
+    title: "Northline Booking",
     type: "Confirmed booking",
     segment: "Model / Fashion",
-    client: "Beymen",
-    personId: "dilek",
+    client: "Northline Studio",
+    personId: "sample-booker",
     status: "Confirmed",
     date: "Jul 3-5",
     time: "Call time missing",
@@ -108,30 +108,26 @@ export const initialWorkItems: WorkItem[] = [
     gross: 1260,
     net: 1008,
     currency: "USD",
-    location: "Vadistanbul",
+    location: "Studio address shared",
     usage: "Unknown",
-    risks: [
-      "Usage not confirmed",
-      "Call time missing",
-      "Blocks three days",
-      "Payment terms unclear"
-    ],
+    risks: ["Usage not confirmed", "Call time missing", "Blocks three days", "Payment terms unclear"],
     missingFields: ["Usage", "Call time", "Payment terms"],
     nextActions: ["Ask usage", "Ask call time", "Confirm payment terms"],
     paymentStatus: "Expected",
     followUpDate: "Tomorrow",
     confidence: "High",
     sourceChannel: "WhatsApp screenshot",
-    sourceSnippet: "Beymen confirmed 3 days, 420/day. Usage and final call time still missing.",
-    notes: "Agent: Dilek. Three day booking. Agency commission is 20%."
+    sourceSnippet:
+      "Northline confirmed 3 days, 420/day. Usage and final call time still missing.",
+    notes: "Booker: Sample Booker. Three day booking. Commission estimate is 20%."
   },
   {
-    id: "mavi-campaign",
-    title: "Mavi Campaign",
+    id: "blue-hour-campaign",
+    title: "Blue Hour Campaign",
     type: "Campaign",
     segment: "Model / Fashion",
-    client: "Mavi Team",
-    personId: "mavi-team",
+    client: "Blue Hour Team",
+    personId: "blue-hour-team",
     status: "Confirmed",
     date: "Friday",
     time: "08:00",
@@ -152,12 +148,12 @@ export const initialWorkItems: WorkItem[] = [
     notes: "Call sheet received."
   },
   {
-    id: "shooting-istanbul",
-    title: "Shooting Istanbul",
+    id: "sample-booking-fee-card",
+    title: "Sample Booking Fee",
     type: "Completed shoot",
     segment: "Model / E-commerce",
-    client: "Istanbul Studio",
-    personId: "istanbul-studio",
+    client: "Studio Loop",
+    personId: "studio-loop",
     status: "Done",
     date: "Last month",
     time: "Closed",
@@ -174,16 +170,16 @@ export const initialWorkItems: WorkItem[] = [
     followUpDate: "Today",
     confidence: "High",
     sourceChannel: "Booking note",
-    sourceSnippet: "Shooting Istanbul is complete. Fee is still unpaid after 24 days.",
+    sourceSnippet: "Sample booking is complete. Fee is still unpaid after 24 days.",
     notes: "Fee is 24 days overdue."
   },
   {
-    id: "creator-brand-deal",
-    title: "Creator Brand Deal",
+    id: "glow-lab-content",
+    title: "Glow Lab Content",
     type: "Brand deal",
     segment: "Creator / Social",
-    client: "Beauty Studio",
-    personId: "selin",
+    client: "Glow Lab",
+    personId: "glow-lab-contact",
     status: "Waiting",
     date: "Next week",
     time: "Post date TBC",
@@ -200,16 +196,17 @@ export const initialWorkItems: WorkItem[] = [
     followUpDate: "Tomorrow",
     confidence: "Medium",
     sourceChannel: "Instagram DM",
-    sourceSnippet: "Beauty Studio wants one Reel and stories next week. Approval timing not confirmed.",
+    sourceSnippet:
+      "Glow Lab wants one Reel and stories next week. Approval timing not confirmed.",
     notes: "Waiting for approval on content concept."
   },
   {
-    id: "portfolio-shoot",
-    title: "Portfolio Shoot",
+    id: "creative-collab-test",
+    title: "Creative Collab Test",
     type: "Test shoot",
     segment: "Portfolio",
-    client: "Polina",
-    personId: "polina",
+    client: "Creative Collab",
+    personId: "creative-collab",
     status: "Done",
     date: "Jun 19",
     time: "Complete",
@@ -226,32 +223,32 @@ export const initialWorkItems: WorkItem[] = [
     followUpDate: "This week",
     confidence: "High",
     sourceChannel: "Manual note",
-    sourceSnippet: "Portfolio shoot complete. Select final edits and update public profile.",
+    sourceSnippet: "Portfolio test complete. Select final edits and update public profile.",
     notes: "Select final edits and update public profile."
   }
 ];
 
 export const initialPeople: Person[] = [
   {
-    id: "dilek",
-    name: "Dilek",
+    id: "sample-booker",
+    name: "Sample Booker",
     role: "Booker",
-    company: "Istanbul",
+    company: "Northline Studio",
     category: "Agents",
     lastInteraction: "Yesterday",
     openLoops: "2 open loops",
     moneyConnected: "$1,260 expected",
     status: "Usage missing",
-    notes: "Main contact for Beymen booking.",
+    notes: "Main contact for the Northline booking.",
     suggestedMessage:
-      "Hey Dilek, can you please send usage, call time and payment terms for Beymen when available?"
+      "Can you please send usage, call time and payment terms for Northline when available?"
   },
   {
-    id: "selin",
-    name: "Selin",
-    role: "Agent",
-    company: "Turkey",
-    category: "Agents",
+    id: "glow-lab-contact",
+    name: "Glow Lab Contact",
+    role: "Brand contact",
+    company: "Glow Lab",
+    category: "Brands",
     lastInteraction: "Today",
     openLoops: "Waiting confirmation",
     moneyConnected: "$650 pending",
@@ -260,23 +257,23 @@ export const initialPeople: Person[] = [
     suggestedMessage: "Can you confirm the approval timing and posting date for the creator deal?"
   },
   {
-    id: "istanbul-studio",
-    name: "Istanbul Studio",
+    id: "studio-loop",
+    name: "Studio Loop",
     role: "Client",
-    company: "Shooting Istanbul",
+    company: "Studio Loop",
     category: "Clients",
     lastInteraction: "24 days ago",
     openLoops: "Fee reminder",
     moneyConnected: "$840 overdue",
     status: "Overdue",
     notes: "Fee reminder needed.",
-    suggestedMessage: "Following up on the open $840 fee for Shooting Istanbul. Can you confirm timing?"
+    suggestedMessage: "Following up on the open $840 fee. Can you confirm payment timing?"
   },
   {
-    id: "zara-production",
-    name: "Zara Production",
+    id: "opal-production",
+    name: "Opal Production",
     role: "Client",
-    company: "Zara",
+    company: "Opal Production",
     category: "Clients",
     lastInteraction: "Today",
     openLoops: "Location TBC",
@@ -286,10 +283,10 @@ export const initialPeople: Person[] = [
     suggestedMessage: "Can you confirm tomorrow's casting location and final call time?"
   },
   {
-    id: "mavi-team",
-    name: "Mavi Team",
+    id: "blue-hour-team",
+    name: "Blue Hour Team",
     role: "Brand",
-    company: "Mavi",
+    company: "Blue Hour Team",
     category: "Brands",
     lastInteraction: "Yesterday",
     openLoops: "Call sheet received",
@@ -299,8 +296,8 @@ export const initialPeople: Person[] = [
     suggestedMessage: "Thanks, call sheet received. I will be there Friday at 08:00."
   },
   {
-    id: "polina",
-    name: "Polina",
+    id: "creative-collab",
+    name: "Creative Collab",
     role: "Collaborator",
     company: "Portfolio",
     category: "Collaborators",
@@ -315,29 +312,29 @@ export const initialPeople: Person[] = [
 
 export const initialMoneyRecords: MoneyRecord[] = [
   {
-    id: "shooting-istanbul-overdue",
-    label: "Shooting Istanbul",
+    id: "sample-booking-fee",
+    label: "Sample booking fee",
     amount: 840,
     status: "Overdue",
     detail: "Fee 24 days overdue"
   },
   {
-    id: "fitting-deposit-pending",
-    label: "Fitting deposit",
+    id: "pending-test-payment",
+    label: "Pending test payment",
     amount: 420,
     status: "Pending",
     detail: "Awaiting confirmation"
   },
   {
-    id: "creator-due",
-    label: "Creator Brand Deal",
+    id: "example-payout",
+    label: "Example payout",
     amount: 650,
     status: "Upcoming",
     detail: "Due in 7 days"
   },
   {
-    id: "beymen-expected",
-    label: "Beymen",
+    id: "confirmed-sample-booking",
+    label: "Confirmed sample booking",
     amount: 1260,
     status: "Expected",
     detail: "Jul 3-5 booking"
@@ -346,30 +343,30 @@ export const initialMoneyRecords: MoneyRecord[] = [
 
 export const initialFollowUps: FollowUp[] = [
   {
-    id: "ask-beymen-usage",
-    label: "Ask usage for Beymen",
-    target: "Dilek",
+    id: "ask-northline-usage",
+    label: "Ask usage for Northline",
+    target: "Sample Booker",
     due: "Tomorrow",
     status: "Open"
   },
   {
-    id: "confirm-zara-time",
-    label: "Confirm call time for Zara",
-    target: "Zara Production",
+    id: "confirm-opal-time",
+    label: "Confirm call time for Opal",
+    target: "Opal Production",
     due: "Today",
     status: "Open"
   },
   {
-    id: "shooting-istanbul-fee",
-    label: "Ask fee timing for Shooting Istanbul",
-    target: "Istanbul Studio",
+    id: "sample-booking-fee-followup",
+    label: "Ask fee timing for sample booking",
+    target: "Studio Loop",
     due: "Today",
     status: "Open"
   },
   {
-    id: "mavi-link",
-    label: "Send portfolio link to Mavi",
-    target: "Mavi Team",
+    id: "blue-hour-link",
+    label: "Send portfolio link to Blue Hour",
+    target: "Blue Hour Team",
     due: "This week",
     status: "Open"
   }
@@ -377,33 +374,33 @@ export const initialFollowUps: FollowUp[] = [
 
 export const initialPortfolioItems: PortfolioItem[] = [
   {
-    id: "beymen-portfolio",
-    title: "Beymen",
-    client: "Beymen",
+    id: "northline-portfolio",
+    title: "Northline Booking",
+    client: "Northline Studio",
     type: "Fashion booking",
     selected: true,
     date: "2026"
   },
   {
-    id: "mavi-portfolio",
-    title: "Mavi",
-    client: "Mavi",
+    id: "blue-hour-portfolio",
+    title: "Blue Hour Campaign",
+    client: "Blue Hour Team",
     type: "Campaign",
     selected: true,
     date: "2026"
   },
   {
-    id: "zara-portfolio",
-    title: "Zara Ecom",
-    client: "Zara",
+    id: "opal-portfolio",
+    title: "Opal Ecom",
+    client: "Opal Production",
     type: "E-commerce",
     selected: true,
     date: "2026"
   },
   {
-    id: "shooting-istanbul-portfolio",
-    title: "Shooting Istanbul",
-    client: "Istanbul Studio",
+    id: "sample-booking-portfolio",
+    title: "Sample Booking Fee",
+    client: "Studio Loop",
     type: "E-commerce shoot",
     selected: false,
     date: "2026"
@@ -412,42 +409,42 @@ export const initialPortfolioItems: PortfolioItem[] = [
 
 export const agencyAssignments: AgencyAssignment[] = [
   {
-    id: "agency-zara",
-    title: "Zara casting",
-    meta: "Assigned to 4 models",
+    id: "agency-opal",
+    title: "Opal casting",
+    meta: "Assigned to 4 creatives",
     action: "See confirmations",
     people: [
-      { name: "Valeriy", status: "Seen", lastUpdate: "12 min ago" },
-      { name: "Mina", status: "Confirmed", lastUpdate: "20 min ago" },
-      { name: "Emir", status: "Sent", lastUpdate: "31 min ago" },
-      { name: "Lara", status: "Waiting", lastUpdate: "1 hr ago" }
+      { name: "Demo Talent A", status: "Seen", lastUpdate: "12 min ago" },
+      { name: "Demo Talent B", status: "Confirmed", lastUpdate: "20 min ago" },
+      { name: "Demo Talent C", status: "Sent", lastUpdate: "31 min ago" },
+      { name: "Demo Talent D", status: "Waiting", lastUpdate: "1 hr ago" }
     ]
   },
   {
-    id: "agency-beymen",
-    title: "Beymen booking",
-    meta: "Assigned to 2 models",
+    id: "agency-northline",
+    title: "Northline booking",
+    meta: "Assigned to 2 creatives",
     action: "Send notification",
     people: [
-      { name: "Valeriy", status: "Confirmed", lastUpdate: "Today" },
-      { name: "Ece", status: "Seen", lastUpdate: "Today" }
+      { name: "Demo Talent A", status: "Confirmed", lastUpdate: "Today" },
+      { name: "Demo Talent E", status: "Seen", lastUpdate: "Today" }
     ]
   },
   {
-    id: "agency-mavi",
-    title: "Mavi campaign",
-    meta: "Confirmed with 1 model",
+    id: "agency-blue-hour",
+    title: "Blue Hour campaign",
+    meta: "Confirmed with 1 creative",
     action: "Set status",
-    people: [{ name: "Valeriy", status: "Confirmed", lastUpdate: "Yesterday" }]
+    people: [{ name: "Demo Talent A", status: "Confirmed", lastUpdate: "Yesterday" }]
   },
   {
     id: "agency-creator",
-    title: "Creator shoot",
+    title: "Creator sample shoot",
     meta: "Waiting for approval",
     action: "Add work item",
     people: [
-      { name: "Nehir", status: "Waiting", lastUpdate: "2 hrs ago" },
-      { name: "Can", status: "Sent", lastUpdate: "2 hrs ago" }
+      { name: "Demo Talent F", status: "Waiting", lastUpdate: "2 hrs ago" },
+      { name: "Demo Talent G", status: "Sent", lastUpdate: "2 hrs ago" }
     ]
   }
 ];
