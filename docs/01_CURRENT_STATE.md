@@ -1,6 +1,6 @@
 # Current State
 
-Last updated: 2026-07-07
+Last updated: 2026-07-08
 
 ## Status
 
@@ -28,6 +28,7 @@ Implemented:
 - People tab
 - Archive screen reachable from a secondary Radar action
 - Capture bottom sheet
+- polished protruding central Capture button with soft event-horizon styling
 - compact multi-select onboarding and work-mode switcher
 - simple local parser
 - improved Capture date and missing-field parsing for English/Russian tester examples

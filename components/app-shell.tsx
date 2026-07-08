@@ -73,7 +73,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="hide-scrollbar flex-1 overflow-y-auto px-4 py-4 pb-32">{children}</main>
+        <main className="hide-scrollbar flex-1 overflow-y-auto px-4 py-4 pb-28">{children}</main>
 
         {!isAgency ? <BottomNav activeTab={activeTab} onCapture={onCapture} onTabChange={onTabChange} /> : null}
       </div>
@@ -85,15 +85,17 @@ function CaptureNavButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="group relative flex h-16 flex-col items-center justify-center gap-1 rounded-[22px] text-[10px] font-medium text-ink transition active:scale-[0.96]"
+      className="absolute left-1/2 top-[-32px] z-10 flex w-24 -translate-x-1/2 flex-col items-center text-[10px] font-medium text-ink transition active:translate-y-px active:scale-[0.96]"
       aria-label="Open Capture"
     >
-      <span className="absolute inset-x-1 top-1 h-14 rounded-full bg-[conic-gradient(from_140deg,rgba(255,155,82,0.42),rgba(143,93,255,0.34),rgba(122,216,202,0.38),rgba(255,155,82,0.42))] opacity-80 blur-md" />
-      <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-black shadow-[0_16px_34px_rgba(28,18,16,0.32),0_0_30px_rgba(255,239,216,0.42)]">
-        <span className="absolute inset-1 rounded-full bg-[radial-gradient(circle_at_50%_42%,rgba(255,255,255,0.12),rgba(0,0,0,0)_45%)]" />
-        <span className="h-3 w-3 rounded-full bg-white shadow-[0_0_18px_rgba(255,255,255,0.8)]" />
+      <span className="pointer-events-none absolute top-[-5px] h-[84px] w-[84px] rounded-full bg-[conic-gradient(from_145deg,rgba(255,93,72,0.28),rgba(139,92,246,0.24),rgba(255,160,72,0.3),rgba(255,93,72,0.28))] opacity-80 blur-md" />
+      <span className="relative flex aspect-square h-[74px] w-[74px] shrink-0 items-center justify-center rounded-full bg-[conic-gradient(from_150deg,rgba(255,95,77,0.88),rgba(122,83,245,0.82),rgba(255,168,76,0.9),rgba(255,95,77,0.88))] p-[2px] shadow-[0_14px_30px_rgba(28,18,16,0.34),0_0_18px_rgba(255,151,83,0.18)]">
+        <span className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#050303] shadow-[inset_0_2px_10px_rgba(255,255,255,0.12),inset_0_-12px_22px_rgba(0,0,0,0.72)]">
+          <span className="absolute inset-[7px] rounded-full bg-[radial-gradient(circle_at_50%_35%,rgba(255,255,255,0.16),rgba(255,255,255,0.05)_24%,rgba(0,0,0,0)_58%)]" />
+          <span className="absolute inset-[13px] rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(0,0,0,0)_42%,rgba(255,112,80,0.16)_58%,rgba(136,91,246,0.12)_72%,rgba(0,0,0,0)_100%)]" />
+          <span className="relative h-4 w-4 rounded-full bg-white shadow-[0_0_16px_rgba(255,255,255,0.92),0_0_30px_rgba(255,238,216,0.55)]" />
+        </span>
       </span>
-      <span className="relative leading-none">Capture</span>
     </button>
   );
 }
@@ -116,11 +118,13 @@ function BottomNav({
   ];
 
   return (
-    <nav className="absolute bottom-0 left-0 right-0 z-20 bg-paper/94 px-2 pb-[max(10px,env(safe-area-inset-bottom))] pt-2 backdrop-blur">
-      <div className="grid grid-cols-5 items-end gap-1">
+    <nav className="absolute bottom-0 left-0 right-0 z-20 overflow-visible bg-paper/90 px-2 pb-[max(6px,env(safe-area-inset-bottom))] pt-1 backdrop-blur">
+      <span className="pointer-events-none absolute left-1/2 top-[-12px] h-12 w-20 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,239,216,0.42),rgba(255,157,88,0.12)_45%,rgba(255,255,255,0)_74%)] blur-md" />
+      <CaptureNavButton onClick={onCapture} />
+      <div className="relative grid grid-cols-5 items-end gap-1">
         {orderedItems.map((item) => {
           if (item === "capture") {
-            return <CaptureNavButton key="capture" onClick={onCapture} />;
+            return <div key="capture" className="h-12" aria-hidden />;
           }
 
           const Icon = item.icon;
@@ -131,7 +135,7 @@ function BottomNav({
               key={item.key}
               onClick={() => onTabChange(item.key)}
               className={cn(
-                "flex h-14 flex-col items-center justify-center gap-1 rounded-[20px] text-[11px] font-medium transition active:scale-[0.98]",
+                "flex h-12 flex-col items-center justify-center gap-1 rounded-[18px] text-[11px] font-medium transition active:scale-[0.98]",
                 active ? "bg-cream text-ink" : "text-muted"
               )}
               aria-current={active ? "page" : undefined}
