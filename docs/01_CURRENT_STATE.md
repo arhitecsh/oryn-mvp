@@ -103,5 +103,17 @@ Main files:
 
 Next after merge:
 - B2: Frontend transition — Radar → Today surface
-- Preserve all existing functionality
-- Do not rewrite prototype logic
+- B3: Capture → Draft Situation (implemented, see below)
+- B4: Situation Detail Screen
+
+## B3 status (2026-07-17)
+
+B-tree B3 (Capture → Draft Situation) implemented:
+
+- lib/capture-adapter.ts: parseCaptureToDraftSituation, applyDraftCorrections, makeArtifactFromCapture
+- new types: Artifact, DraftSituation, DraftField, AssertionKind; WorkItem.artifactId
+- CaptureSheet: draft preview with confidence badge, per-field kind chips (From message / Guess / Corrected), inline correction, source snippet
+- oryn-prototype: artifacts persisted in localStorage, corrected drafts become work cards, cardsCorrected metric, duplicate prevention extended with client+date
+- verified: pnpm build, pnpm typecheck, pnpm test:parser — all pass
+
+Next per tree: B4 — Situation Detail Screen.

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Clipboard, ImageUp, MessageCircleQuestion, Mic, X } from "lucide-react";
-import type { CaptureContext, CapturePayload, CaptureResult, CaptureTab } from "@/lib/types";
+import type { CaptureContext, CapturePayload, CaptureResult, CaptureTab, DraftFieldId, DraftSituation } from "@/lib/types";
+import { parseCaptureToDraftSituation } from "@/lib/capture-adapter";
 import { cn, PrimaryButton, SecondaryButton } from "./ui";
 
 const tabs: { label: CaptureTab; displayLabel: string; icon: typeof Mic }[] = [
@@ -29,12 +30,13 @@ export function CaptureSheet({
   initialTab: CaptureTab;
   open: boolean;
   onClose: () => void;
-  onConfirm: (context: CaptureContext, payload: CapturePayload) => CaptureResult;
+  onConfirm: (context: CaptureContext, payload: CapturePayload, draft?: DraftSituation) => CaptureResult;
 }) {
   const [activeTab, setActiveTab] = useState<CaptureTab>(initialTab);
   const [input, setInput] = useState("");
   const [processed, setProcessed] = useState(false);
   const [result, setResult] = useState<CaptureResult | null>(null);
+  const [draft, setDraft] = useState<DraftSituation | null>(null);
   const submittingRef = useRef(false);
 
   useEffect(() => {
@@ -42,6 +44,7 @@ export function CaptureSheet({
       setActiveTab(initialTab);
       setProcessed(false);
       setResult(null);
+      setDraft(null);
       submittingRef.current = false;
       setInput(
         initialText ||
@@ -80,16 +83,45 @@ export function CaptureSheet({
           "Add next action and follow-up."
         ];
 
+  const draftEnabled = context !== "money" && activeTab !== "Ask";
+
+  function startPreview() {
+    if (draftEnabled) {
+      setDraft(parseCaptureToDraftSituation({ tab: activeTab, text: previewText }, context));
+    }
+    setProcessed(true);
+  }
+
+  function updateDraftField(id: DraftFieldId, value: string) {
+    setDraft((current) => {
+      if (!current) {
+        return current;
+      }
+
+      return {
+        ...current,
+        edited: true,
+        fields: current.fields.map((field) =>
+          field.id === id ? { ...field, value, kind: "user_confirmed", missing: !value.trim() } : field
+        )
+      };
+    });
+  }
+
   function handleConfirm() {
     if (submittingRef.current) {
       return;
     }
 
     submittingRef.current = true;
-    const nextResult = onConfirm(context, {
-      tab: activeTab,
-      text: previewText
-    });
+    const nextResult = onConfirm(
+      context,
+      {
+        tab: activeTab,
+        text: previewText
+      },
+      draft || undefined
+    );
     setResult(nextResult);
 
     if (nextResult.close) {
@@ -132,6 +164,7 @@ export function CaptureSheet({
                     setActiveTab(tab.label);
                     setProcessed(false);
                     setResult(null);
+                    setDraft(null);
                   }}
                   className={cn(
                     "flex min-h-16 flex-col items-center justify-center gap-1 rounded-[22px] text-xs font-medium transition active:scale-[0.98]",
@@ -205,7 +238,47 @@ export function CaptureSheet({
             ) : null}
           </div>
 
-          {processed ? (
+          {processed && draft ? (
+            <div className="mt-4 rounded-[24px] bg-lilac p-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-semibold text-ink">Oryn understood:</p>
+                <span
+                  className={cn(
+                    "rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase",
+                    draft.confidence === "High" ? "bg-mint text-ink" : draft.confidence === "Medium" ? "bg-cream text-ink" : "bg-peach text-ink"
+                  )}
+                >
+                  {draft.confidence} confidence
+                </span>
+              </div>
+
+              <div className="mt-3 space-y-2">
+                {draft.fields.map((field) => (
+                  <label key={field.id} className="flex items-center gap-2">
+                    <span className="w-14 shrink-0 text-xs font-medium text-muted">{field.label}</span>
+                    <input
+                      value={field.value}
+                      onChange={(event) => updateDraftField(field.id, event.target.value)}
+                      placeholder={field.missing ? `${field.label} missing` : field.label}
+                      className={cn(
+                        "h-9 w-full rounded-full px-3 text-sm text-ink outline-none focus:bg-white",
+                        field.missing ? "bg-peach/60 placeholder:text-ink/50" : "bg-white/68"
+                      )}
+                    />
+                    <span className="w-20 shrink-0 text-right text-[10px] font-medium uppercase text-muted">
+                      {field.kind === "user_confirmed" ? "Corrected" : field.kind === "observed" ? "From message" : "Guess"}
+                    </span>
+                  </label>
+                ))}
+              </div>
+
+              <p className="mt-3 rounded-[18px] bg-white/55 p-3 text-xs leading-5 text-muted">
+                Source ({captureSourceLabel(draft.sourceTab)}): “{draft.rawText.length > 140 ? `${draft.rawText.slice(0, 140)}…` : draft.rawText}”
+              </p>
+            </div>
+          ) : null}
+
+          {processed && !draft ? (
             <div className="mt-4 rounded-[24px] bg-lilac p-4">
               <p className="text-sm font-semibold text-ink">Oryn understood:</p>
               <ol className="mt-3 space-y-2">
@@ -237,8 +310,14 @@ export function CaptureSheet({
                 <PrimaryButton onClick={handleConfirm} className="col-span-1 px-2">
                   Confirm
                 </PrimaryButton>
-                <SecondaryButton onClick={() => setProcessed(false)} className="col-span-1 px-2">
-                  Edit
+                <SecondaryButton
+                  onClick={() => {
+                    setProcessed(false);
+                    setDraft(null);
+                  }}
+                  className="col-span-1 px-2"
+                >
+                  Edit text
                 </SecondaryButton>
                 <SecondaryButton onClick={onClose} className="col-span-1 px-2">
                   Cancel
@@ -246,7 +325,7 @@ export function CaptureSheet({
               </>
             ) : (
               <>
-                <PrimaryButton onClick={() => setProcessed(true)} className="col-span-2">
+                <PrimaryButton onClick={startPreview} className="col-span-2">
                   Create job card
                 </PrimaryButton>
                 <SecondaryButton onClick={onClose}>Close</SecondaryButton>
