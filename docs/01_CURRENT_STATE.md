@@ -1,116 +1,53 @@
 # Current State
 
-Last updated: 2026-07-11
+Last updated: 2026-07-17
 
 ## Status
 
-ORYN MVP 0.1 exists as a frontend prototype.
+ORYN MVP 0.1 is a frontend prototype for validating Capture, Today, Work, Money, and People with real creative freelancers.
 
-### Recent Work (Not Merged)
+The V1 Development Tree (B1-B15) and shared project context are now in `main`.
 
-**branch: feature/B1-situations-data-model** (unpushed)
+- B2 Today Surface is merged.
+- B3 Capture -> Draft Situation is merged.
+- PR #1 completed roadmap and documentation setup only.
+- The full B1 Situation data-model migration is still planned; the app remains primarily `WorkItem`-backed.
 
-- Created `docs/V1_DEVELOPMENT_TREE.md` — full development tree B1-B15 with leaf tasks
-- Created `handoffs/B1_HANDOFF.md` — notes on B1 scope and rollout plan
-- Attempted B1 (types migration) — reverted to HEAD to preserve existing code
-
-**No code changes merged.** The prototype is unchanged from `main`.
-
-### What actually exists in code
+## Current implementation
 
 Implemented:
-- Next.js app
-- React components
-- TypeScript types (original: ModeKey, TabKey, WorkStatus, PaymentStatus, CaptureContext, CaptureTab, UserProfile, ModeOption, WorkItem, Person, MoneyRecord, PortfolioItem)
-- Tailwind styling
-- mobile-first app shell
-- landing screen
-- onboarding screen
-- bottom navigation with Today, Work, centered Capture, Money, People
-- Today tab
-- Work tab
-- Money tab
-- People tab
-- Archive screen reachable from a secondary Today action
-- Capture bottom sheet
-- polished protruding central Capture button
-- compact multi-select onboarding and work-mode switcher
-- simple local parser
-- localStorage persistence
-- phone testing command
+
+- Next.js, React, TypeScript, Tailwind, mobile-first app shell
+- Today, Work, Capture, Money, People, and Archive surfaces
+- localStorage persistence and clean tester mode at `?test=clean`
+- deterministic Russian/English Capture parsing with parser smoke tests
+- editable Capture draft with confidence, source snippet, inline corrections, and duplicate prevention
+- text Artifacts stored locally and linked to captured work cards
+- local Money and follow-up flows
 
 Not implemented:
-- backend, auth, database
-- real AI extraction
-- file/image parsing
-- payments
-- Telegram/WhatsApp integration
-- Watch/glasses
 
-### Current design direction
+- backend, auth, database, or Supabase
+- real AI extraction or model-provider integration
+- image or file parsing
+- notifications, calendar sync, messaging integrations, or payments
 
-Use soft premium mobile-first design.
+## Current code map
 
-Preserve:
-- white/cream base
-- pastel fills
-- rounded UI
-- gradient progress bars
-- black Record button with white inner dot and gradient ring
-- minimal Today
-- Money details hidden by default
-- People as avatar rows
-- Work with status/calendar views
-
-Avoid:
-- dark cyber dashboard
-- generic CRM look
-- finance/accounting feel
-- dense stats on first screen
-- too many numbers in Today
-
-### Current code map
-
-Main files:
-
-- app/page.tsx — renders OrynPrototype
-- app/globals.css — global Tailwind and base visual style
-- components/oryn-prototype.tsx — main state and app orchestration
-- components/app-shell.tsx — mobile frame, header, bottom navigation, centered Capture button
-- components/screens.tsx — landing, onboarding, Today, Work, Money, People, Archive screens, compact mode switcher
-- components/capture-sheet.tsx — capture modal / bottom sheet
-- components/ui.tsx — shared UI components
-- lib/types.ts — TypeScript product types
-- lib/mock-data.ts — demo data
-- lib/capture-parser.ts — local prototype parser with English/Russian date and booking-term hints
-- scripts/parser-smoke-test.mjs — focused parser regression checks without new dependencies
+- `components/oryn-prototype.tsx` - app state and orchestration
+- `components/capture-sheet.tsx` - Capture flow and editable draft preview
+- `components/app-shell.tsx` - mobile frame and navigation
+- `components/screens.tsx` - Today, Work, Money, People, and Archive screens
+- `lib/capture-parser.ts` - deterministic prototype parser
+- `lib/capture-adapter.ts` - draft and Artifact adapter over the local parser
+- `lib/types.ts` - current TypeScript product types
+- `docs/V1_DEVELOPMENT_TREE.md` - canonical task order and acceptance criteria
 
 ## Immediate next step
 
-Deploy or open the public prototype with the clean tester URL:
+1. Run manual mobile QA for B3: paste a booking message, edit a draft field, confirm it, then repeat it to confirm duplicate prevention.
+2. Start B4 Situation Detail Screen only after confirming the minimal data-model boundary needed for its assertions, people, money, and watches panels.
 
-`?test=clean`
+## Product direction
 
-Use that URL for the first 5-10 tester sessions so each browser starts without demo cards or prefilled money records.
-
-## Next Codex task
-
-After the repo exists, Codex should do B-001 from the backlog:
-
-Repo hygiene and project memory setup.
-
-It should not redesign the app.
-It should not add backend.
-It should not rewrite the current prototype.
-
-## B3 status (2026-07-17)
-
-B-tree B3 (Capture → Draft Situation) implemented by Claude:
-
-- lib/capture-adapter.ts: parseCaptureToDraftSituation, applyDraftCorrections, makeArtifactFromCapture
-- new types: Artifact, DraftSituation, DraftField, AssertionKind; WorkItem.artifactId
-- CaptureSheet: draft preview with confidence badge, per-field kind chips (From message / Guess / Corrected), inline correction, source snippet
-- oryn-prototype: artifacts persisted in localStorage, corrected drafts become work cards, cardsCorrected metric, duplicate prevention extended with client+date
-- verified: pnpm build, pnpm typecheck, pnpm test:parser — all pass
-
-Next per tree: B4 — Situation Detail Screen.
+Keep the mobile-first soft-premium experience. Do not add backend, payments, messenger integrations, or complex AI infrastructure before the core Capture flow is validated with 5-10 real users.

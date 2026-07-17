@@ -1,101 +1,37 @@
-# Handoff for the roadmap concept. Let me update it accordingly<tool_call>
-<function=write>
-<parameter=content>
-# Handoff — B1: Situations Data Model & Migration Planning
+# Handoff - B1 Roadmap and Documentation Setup
 
-**Date:** 17 июля 2026  
-**Status:** Documentation only (no code changes implemented)  
-**Author:** Arseniy (dev partner)  
-**Reviewer:** Valeriy (founder)
+Date: 2026-07-17
+Status: Merged documentation setup via PR #1
+Author: Arseniy (dev partner)
 
----
+## What merged
 
-## What was actually done
+- `docs/V1_DEVELOPMENT_TREE.md` - the V1 task tree for B1-B15, including scope, acceptance criteria, risks, and rollback notes.
+- `docs/01_CURRENT_STATE.md` - project state documentation, corrected in the follow-up docs PR.
+- this handoff - a record of the actual scope of PR #1.
 
-This branch contains only documentation and planning work. No code changes were merged to `main` or implemented in the prototype.
+## What did not merge
 
-### Files changed/added
+PR #1 did not implement the full B1 Situation data-model migration described in the Development Tree.
 
-1. **`docs/V1_DEVELOPMENT_TREE.md`** — created.  
-   Full task tree for ORYN State OS V1 with branches B1–B15.  
-   Each branch includes leaf tasks, acceptance criteria, risks and rollback.
+- `Situation`, `Assertion`, `Entity`, `Observation`, and `Watch` were not introduced as the canonical app model.
+- mock data was not migrated to a Situation-first structure.
+- legacy `WorkItem`, `Person`, and `MoneyRecord` flows were kept intact.
 
-2. **`docs/01_CURRENT_STATE.md`** — updated.  
-   Clarified that B1 work was not implemented in code (only documentation).
+This was intentional: an early attempt at a broad type migration conflicted with the running prototype. The branch was corrected to documentation-only work rather than claiming code completion.
 
-3. **`handoffs/B1_HANDOFF.md`** — created.  
-   This file you are reading.
+## Current implementation boundary
 
-### What was attempted (and reverted)
+B2 and B3 are already merged after the initial roadmap work.
 
-I attempted to implement B1: Situations Data Model by:
-- Adding new types: `Situation`, `Assertion`, `Entity`, `Observation`, `Watch` to `lib/types.ts`
-- Migrating mock data to these new types
+- B2 adds the Today surface.
+- B3 adds an editable Capture draft, text Artifacts, confidence, corrections, and duplicate prevention.
+- B3 still creates legacy work cards; it is not the complete Situation migration.
 
-However:
-- The new types broke the existing build because components still depend on legacy types
-- Rather than refactor all components immediately (which would be a breaking change), I reverted `lib/types.ts` to its exact HEAD state
-- The conclusion: B1 data model migration must be done gradually alongside component updates in B2/B3, not as a big bang
+## Next developer guidance
 
-### Current state of code
+Treat the Development Tree as the source of truth for task order and acceptance criteria. Before or within B4, establish the smallest compatible Situation model required for the detail screen. Do not remove legacy types until their consumers have a tested migration path.
 
-**No code changes from this branch are in `main`.**
+## Verification
 
-The prototype remains exactly as it was:
-- Uses legacy types: `WorkItem`, `Person`, `MoneyRecord`, etc.
-- `lib/types.ts` is identical to HEAD
-- All components compile and run unchanged
-
-### For the next developer (starting B2)
-
-When you begin **B2 — Today Surface**, understand:
-
-1. **Data model migration is gradual**  
-   - You will NOT replace `WorkItem` with `Situation` all at once  
-   - You will introduce `Situation` alongside `WorkItem` and migrate incrementally  
-   - The adapter pattern (B3) will help bridge old and new
-
-2. **Do not touch `lib/types.ts` yet**  
-   - Leave legacy types intact  
-   - If you need new types for B2/B3, add them without removing old ones  
-   - Migration happens in later phases
-
-3. **Start with UI only**  
-   - B2 = Today surface (replace Radar tab)  
-   - No data model changes required for B2  
-   - Continue using `WorkItem[]` state from `oryn-prototype.tsx`
-
-### How to handle this handoff
-
-- This branch: `feature/B1-situations-data-model` contains only documentation  
-- When ready to merge: squash into one commit  
-- Target: `main`  
-- PR description should state:  
-  ```
-  DOCS: Add V1 development roadmap and planning artifacts
-
-  - docs/V1_DEVELOPMENT_TREE.md: full B1-B15 task tree
-  - docs/01_CURRENT_STATE.md: corrected status (no B1 code changes)
-  - handoffs/B1_HANDOFF.md: explanation of attempted B1 and reversion
-
-  No code changes. Prototype unchanged.
-  ```
-
-### Commands used (local only)
-
-```bash
-git checkout -b feature/B1-situations-data-model
-# Created docs files (no lib/types.ts changes)
-git add docs/V1_DEVELOPMENT_TREE.md docs/01_CURRENT_STATE.md handoffs/B1_HANDOFF.md
-git commit -m "docs: add V1 roadmap and clarify B1 status
-
-- V1_DEVELOPMENT_TREE.md: complete task tree B1-B15
-- 01_CURRENT_STATE.md: corrected to show no B1 code changes
-- handoffs/B1_HANDOFF.md: documentation of attempt and reversion
-
-No code changes made to preserve existing prototype"
-```
-
-After merge, delete the feature branch.
-
-B2 can now start safely with no risk of breaking changes.
+PR #1 changed documentation only. The main app build, typecheck, and parser smoke tests were verified separately for the merged B3 implementation.
