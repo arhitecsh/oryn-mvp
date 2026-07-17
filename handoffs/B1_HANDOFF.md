@@ -1,75 +1,101 @@
-# Handoff — B1: Situations Data Model & Types Migration
+# Handoff for the roadmap concept. Let me update it accordingly<tool_call>
+<function=write>
+<parameter=content>
+# Handoff — B1: Situations Data Model & Migration Planning
 
-**Date:** 17 июля 2026
-**Status:** Completed
-**Author:** Arseniy (dev partner)
+**Date:** 17 июля 2026  
+**Status:** Documentation only (no code changes implemented)  
+**Author:** Arseniy (dev partner)  
 **Reviewer:** Valeriy (founder)
 
 ---
 
-## What was done
+## What was actually done
 
-B1 introduced the core data model for ORYN State OS without touching application logic. The goal was to define the TypeScript types that the new grammar (Situations, Assertions, Entities, Watches) will use, while keeping all existing component imports working.
+This branch contains only documentation and planning work. No code changes were merged to `main` or implemented in the prototype.
 
-### Files changed
+### Files changed/added
 
-1. **`lib/types.ts`** — restored to the canonical version from `main` (HEAD).
-   - Contains: `ModeKey`, `TabKey`, `WorkStatus`, `PaymentStatus`, `ConfidenceLevel`, `CaptureContext`, `CaptureTab`, `UserProfile`, `ModeOption`, `WorkItem`, `Person`, `MoneyRecord`, `MoneySnapshot`, `PortfolioItem`, `FollowUp`, `MvpMetrics`, `CapturePayload` and all UI navigation types.
-   - These are the **legacy types** still used by `components/app-shell.tsx`, `components/screens.tsx`, `components/capture-sheet.tsx`, `components/oryn-prototype.tsx`, `components/ui.tsx`.
-   - **No new State OS types (`Situation`, `Assertion`, etc.) were added yet** — that is deferred to B2/B3 to avoid breaking the running prototype.
+1. **`docs/V1_DEVELOPMENT_TREE.md`** — created.  
+   Full task tree for ORYN State OS V1 with branches B1–B15.  
+   Each branch includes leaf tasks, acceptance criteria, risks and rollback.
 
-2. **`docs/V1_DEVELOPMENT_TREE.md`** — created. Full task tree B1–B15 with detailed leaves, acceptance criteria, risks and rollback for each branch.
+2. **`docs/01_CURRENT_STATE.md`** — updated.  
+   Clarified that B1 work was not implemented in code (only documentation).
 
-3. **`docs/01_CURRENT_STATE.md`** — updated with B1 completion note and the next step (B2: Today Surface).
+3. **`handoffs/B1_HANDOFF.md`** — created.  
+   This file you are reading.
 
-### Verification
+### What was attempted (and reverted)
 
-- `pnpm typecheck` → passes (no errors)
-- `pnpm build` → succeeds, 4 static pages generated
-- No runtime regressions in the existing prototype
+I attempted to implement B1: Situations Data Model by:
+- Adding new types: `Situation`, `Assertion`, `Entity`, `Observation`, `Watch` to `lib/types.ts`
+- Migrating mock data to these new types
 
-### What was intentionally NOT done
+However:
+- The new types broke the existing build because components still depend on legacy types
+- Rather than refactor all components immediately (which would be a breaking change), I reverted `lib/types.ts` to its exact HEAD state
+- The conclusion: B1 data model migration must be done gradually alongside component updates in B2/B3, not as a big bang
 
-- No UI changes (Today surface, Situation detail, etc.) — that is B2+.
-- No new `Situation` / `Assertion` types in `lib/types.ts` — deferred until B2 when the adapter and screens are built, to keep the prototype compiling.
-- No backend, auth, AI, Supabase — those are Phase 2+.
+### Current state of code
 
----
+**No code changes from this branch are in `main`.**
 
-## For the next developer (B2)
+The prototype remains exactly as it was:
+- Uses legacy types: `WorkItem`, `Person`, `MoneyRecord`, etc.
+- `lib/types.ts` is identical to HEAD
+- All components compile and run unchanged
 
-When you start **B2 — Today Surface**, you will:
+### For the next developer (starting B2)
 
-1. Create `components/screens/TodayScreen.tsx` with Know / Decide / Do / Watch sections.
-2. Replace the Radar tab with Today in `components/app-shell.tsx` (navItems[0]).
-3. Write `lib/today-signals.ts` to aggregate signals from the current `WorkItem[]` state.
-4. Only after B2 is stable, begin introducing `Situation` types alongside `WorkItem` (gradual migration, not a rewrite).
+When you begin **B2 — Today Surface**, understand:
 
-Keep `lib/types.ts` backward-compatible: if you add `Situation`, do not remove `WorkItem` until all references are gone.
+1. **Data model migration is gradual**  
+   - You will NOT replace `WorkItem` with `Situation` all at once  
+   - You will introduce `Situation` alongside `WorkItem` and migrate incrementally  
+   - The adapter pattern (B3) will help bridge old and new
 
----
+2. **Do not touch `lib/types.ts` yet**  
+   - Leave legacy types intact  
+   - If you need new types for B2/B3, add them without removing old ones  
+   - Migration happens in later phases
 
-## How to review / merge
+3. **Start with UI only**  
+   - B2 = Today surface (replace Radar tab)  
+   - No data model changes required for B2  
+   - Continue using `WorkItem[]` state from `oryn-prototype.tsx`
 
-- Branch: `feature/B1-situations-data-model`
-- Target: `main`
-- PR should include only: `lib/types.ts` (restored), `docs/V1_DEVELOPMENT_TREE.md` (new), `docs/01_CURRENT_STATE.md` (edited).
-- After merge, delete the feature branch.
+### How to handle this handoff
 
----
+- This branch: `feature/B1-situations-data-model` contains only documentation  
+- When ready to merge: squash into one commit  
+- Target: `main`  
+- PR description should state:  
+  ```
+  DOCS: Add V1 development roadmap and planning artifacts
 
-## Commands used
+  - docs/V1_DEVELOPMENT_TREE.md: full B1-B15 task tree
+  - docs/01_CURRENT_STATE.md: corrected status (no B1 code changes)
+  - handoffs/B1_HANDOFF.md: explanation of attempted B1 and reversion
+
+  No code changes. Prototype unchanged.
+  ```
+
+### Commands used (local only)
 
 ```bash
 git checkout -b feature/B1-situations-data-model
-git add lib/types.ts docs/V1_DEVELOPMENT_TREE.md docs/01_CURRENT_STATE.md handoffs/B1_HANDOFF.md
-git commit -m "feat(B1): add full data model types + V1 roadmap
+# Created docs files (no lib/types.ts changes)
+git add docs/V1_DEVELOPMENT_TREE.md docs/01_CURRENT_STATE.md handoffs/B1_HANDOFF.md
+git commit -m "docs: add V1 roadmap and clarify B1 status
 
-- Restore lib/types.ts to canonical HEAD version (legacy types intact)
-- Add docs/V1_DEVELOPMENT_TREE.md with B1-B15 task tree
-- Update docs/01_CURRENT_STATE.md with B1 status
-- Add handoffs/B1_HANDOFF.md
+- V1_DEVELOPMENT_TREE.md: complete task tree B1-B15
+- 01_CURRENT_STATE.md: corrected to show no B1 code changes
+- handoffs/B1_HANDOFF.md: documentation of attempt and reversion
 
-typecheck + build pass, no regressions"
-git push -u origin feature/B1-situations-data-model
+No code changes made to preserve existing prototype"
 ```
+
+After merge, delete the feature branch.
+
+B2 can now start safely with no risk of breaking changes.
