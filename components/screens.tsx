@@ -7,7 +7,6 @@ import {
   CalendarDays,
   Check,
   ChevronLeft,
-  Copy,
   FolderPlus,
   Landmark,
   Plus,
@@ -20,14 +19,12 @@ import type {
   ModeKey,
   MoneyRecord,
   MoneySnapshot,
-  PaymentStatus,
   Person,
   PortfolioItem,
   WorkItem,
   WorkStatus
 } from "@/lib/types";
 import {
-  ActionRow,
   AIInsight,
   Card,
   formatCurrency,
@@ -47,9 +44,9 @@ import {
 } from "./ui";
 
 export { TodayScreen } from "./screens/TodayScreen";
+import { SituationDetailScreen, type AddWatchInput } from "./screens/SituationDetailScreen";
 
 const statusOrder: WorkStatus[] = ["New", "Waiting", "Option", "Confirmed", "Done", "Paid"];
-const paymentStatusOptions: PaymentStatus[] = ["Expected", "Pending", "Overdue", "Paid"];
 const shortModeLabel: Record<ModeKey, string> = {
   model: "Model",
   creator: "Creator",
@@ -353,210 +350,75 @@ function ModeTileGrid({
 export function BoardScreen({
   isCleanTesterMode = false,
   mode,
+  moneyRecords,
   onAddWork,
   onAddFollowUp,
   onAddToPortfolio,
+  onAddWatch,
+  onApproveAction,
   onBackFromDetail,
+  onConfirmAssertion,
   onDeleteRawSource,
   onDeleteWork,
   onMarkPaid,
+  onOpenPerson,
   onOpenWork,
   onPasteMessage,
   onResetData,
+  onRetractAssertion,
   onStartMvpTest,
   onUpdateWork,
   selectedWork,
+  selectedWorkPerson,
   workItems
 }: {
   isCleanTesterMode?: boolean;
   mode: ModeKey;
+  moneyRecords: MoneyRecord[];
   onAddWork: () => void;
   onAddFollowUp: (work: WorkItem) => void;
   onAddToPortfolio: (work: WorkItem) => void;
+  onAddWatch: (workId: string, input: AddWatchInput) => void;
+  onApproveAction: (workId: string, label: string) => void;
   onBackFromDetail: () => void;
+  onConfirmAssertion: (workId: string, assertionId: string) => void;
   onDeleteRawSource: (workId: string) => void;
   onDeleteWork: (workId: string) => void;
   onMarkPaid: (work: WorkItem) => void;
+  onOpenPerson: (personId: string) => void;
   onOpenWork: (workId: string) => void;
   onPasteMessage: () => void;
   onResetData: () => void;
+  onRetractAssertion: (workId: string, assertionId: string) => void;
   onStartMvpTest: () => void;
   onUpdateWork: (work: WorkItem) => void;
   selectedWork: WorkItem | null;
+  selectedWorkPerson: Person | null;
   workItems: WorkItem[];
 }) {
-  const [copied, setCopied] = useState(false);
-  const [detailNotice, setDetailNotice] = useState("");
-  const [editing, setEditing] = useState(false);
   const [boardView, setBoardView] = useState<"status" | "calendar">("status");
   const [activeStatus, setActiveStatus] = useState<WorkStatus>("Waiting");
   const copy = modeCopy[mode];
 
   if (selectedWork) {
-    const reply = selectedWork.missingFields.length
-      ? `Hey, just to confirm — can you please send ${selectedWork.missingFields
-          .map((field) => field.toLowerCase())
-          .join(", ")} for ${selectedWork.title} when available?`
-      : `Thanks, I have the key details for ${selectedWork.title}.`;
-
-    async function copyReply() {
-      try {
-        await navigator.clipboard.writeText(reply);
-      } catch {
-        // The visual copied state still matters in the prototype when clipboard access is blocked.
-      }
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    }
-
-    function showNotice(message: string) {
-      setDetailNotice(message);
-      setTimeout(() => setDetailNotice(""), 2200);
-    }
-
-    function saveEdit(updatedWork: WorkItem) {
-      onUpdateWork(updatedWork);
-      setEditing(false);
-      showNotice("Card corrected and saved.");
-    }
-
     return (
-      <div className="space-y-5">
-        <button
-          onClick={onBackFromDetail}
-          className="inline-flex items-center gap-2 rounded-[18px] bg-mist px-3 py-2 text-sm font-medium active:scale-[0.98]"
-        >
-          <ChevronLeft size={16} strokeWidth={1.75} />
-          Work
-        </button>
-
-        <section>
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-sm text-muted">
-                {selectedWork.sourceChannel} · {selectedWork.segment}
-              </p>
-              <h1 className="mt-2 font-serif text-4xl leading-tight">{selectedWork.title}</h1>
-            </div>
-            <StatusLabel>{selectedWork.status}</StatusLabel>
-          </div>
-        </section>
-
-        {detailNotice ? (
-          <div className="rounded-[22px] bg-mint p-3 text-sm font-medium text-ink">{detailNotice}</div>
-        ) : null}
-
-        <Card className="bg-aqua shadow-none">
-          <div className="flex flex-wrap gap-2">
-            <StatusLabel>{selectedWork.confidence} confidence</StatusLabel>
-            <StatusLabel tone={selectedWork.missingFields.length ? "risk" : "paid"}>
-              {selectedWork.missingFields.length
-                ? `${selectedWork.missingFields.length} missing`
-                : "Ready"}
-            </StatusLabel>
-          </div>
-          <p className="mt-4 text-sm leading-6 text-ink">{selectedWork.sourceSnippet}</p>
-        </Card>
-
-        <Card className="bg-white/62 p-0 shadow-none">
-          <StatLine label="Dates" value={selectedWork.date} />
-          {selectedWork.startTime ? <StatLine label="Start" value={selectedWork.startTime} /> : null}
-          {selectedWork.endTime ? <StatLine label="End" value={selectedWork.endTime} /> : null}
-          <StatLine label="Rate" value={selectedWork.rate} />
-          <StatLine label="Gross" value={formatCurrency(selectedWork.gross, selectedWork.currency)} />
-          <StatLine label="Agency commission" value="See terms" />
-          <StatLine label="Net estimate" value={formatCurrency(selectedWork.net, selectedWork.currency)} />
-          <StatLine label="Location" value={selectedWork.location} />
-          <StatLine label="Usage" value={selectedWork.usage} />
-          <StatLine label="Agent" value={selectedWork.client} />
-          <StatLine label="Payment status" value={selectedWork.paymentStatus} />
-          <StatLine label="Follow-up date" value={selectedWork.followUpDate} />
-          <StatLine label="Related person" value={selectedWork.client} />
-        </Card>
-
-        <section>
-          <SectionHeader title="Missing / risk fields" />
-          <div className="flex flex-wrap gap-2">
-            {[...selectedWork.missingFields, ...selectedWork.risks].map((risk) => (
-              <StatusLabel key={risk} tone="risk">
-                {risk}
-              </StatusLabel>
-            ))}
-            {!selectedWork.missingFields.length && !selectedWork.risks.length ? (
-              <StatusLabel tone="paid">No critical gaps</StatusLabel>
-            ) : null}
-          </div>
-        </section>
-
-        <section>
-          <SectionHeader title="Next actions" />
-          <Card className="p-0">
-            {selectedWork.nextActions.map((action) => (
-              <ActionRow key={action} label={action} detail={selectedWork.followUpDate} />
-            ))}
-          </Card>
-        </section>
-
-        <AIInsight title="Suggested reply">{reply}</AIInsight>
-
-        <div className="grid grid-cols-2 gap-2">
-          <SecondaryButton
-            onClick={copyReply}
-            icon={<Copy size={15} strokeWidth={1.75} />}
-            className="px-2"
-          >
-            {copied ? "Copied" : "Copy reply"}
-          </SecondaryButton>
-          <SecondaryButton
-            onClick={() => {
-              onMarkPaid(selectedWork);
-              showNotice("Payment status updated.");
-            }}
-            className="px-2"
-          >
-            Mark paid
-          </SecondaryButton>
-          <SecondaryButton
-            onClick={() => setEditing((value) => !value)}
-            className="px-2"
-          >
-            {editing ? "Close edit" : "Edit card"}
-          </SecondaryButton>
-          <SecondaryButton
-            onClick={() => {
-              onAddFollowUp(selectedWork);
-              showNotice("Follow-up added.");
-            }}
-            className="px-2"
-          >
-            Add follow-up
-          </SecondaryButton>
-          <PrimaryButton
-            onClick={() => {
-              onAddToPortfolio(selectedWork);
-              showNotice("Saved to archive.");
-            }}
-            className="px-2"
-          >
-            Save card
-          </PrimaryButton>
-        </div>
-
-        {editing ? (
-          <WorkEditPanel
-            onCancel={() => setEditing(false)}
-            onDelete={() => {
-              onDeleteWork(selectedWork.id);
-            }}
-            onDeleteRaw={() => {
-              onDeleteRawSource(selectedWork.id);
-              showNotice("Raw source deleted.");
-            }}
-            onSave={saveEdit}
-            work={selectedWork}
-          />
-        ) : null}
-      </div>
+      <SituationDetailScreen
+        work={selectedWork}
+        person={selectedWorkPerson}
+        moneyRecords={moneyRecords}
+        onAddFollowUp={onAddFollowUp}
+        onAddToPortfolio={onAddToPortfolio}
+        onAddWatch={onAddWatch}
+        onApproveAction={onApproveAction}
+        onBack={onBackFromDetail}
+        onConfirmAssertion={onConfirmAssertion}
+        onDeleteRawSource={onDeleteRawSource}
+        onDeleteWork={onDeleteWork}
+        onMarkPaid={onMarkPaid}
+        onOpenPerson={onOpenPerson}
+        onRetractAssertion={onRetractAssertion}
+        onUpdateWork={onUpdateWork}
+      />
     );
   }
 
@@ -717,233 +579,6 @@ function CalendarCards({
         );
       })}
     </div>
-  );
-}
-
-function WorkEditPanel({
-  onCancel,
-  onDelete,
-  onDeleteRaw,
-  onSave,
-  work
-}: {
-  onCancel: () => void;
-  onDelete: () => void;
-  onDeleteRaw: () => void;
-  onSave: (work: WorkItem) => void;
-  work: WorkItem;
-}) {
-  const [draft, setDraft] = useState({
-    client: work.client,
-    date: work.date,
-    followUpDate: work.followUpDate,
-    gross: String(work.gross),
-    location: work.location,
-    missingFields: work.missingFields.join(", "),
-    nextActions: work.nextActions.join(", "),
-    notes: work.notes,
-    paymentStatus: work.paymentStatus,
-    rate: work.rate,
-    risks: work.risks.join(", "),
-    sourceSnippet: work.sourceSnippet,
-    status: work.status,
-    time: work.time,
-    title: work.title,
-    usage: work.usage
-  });
-
-  useEffect(() => {
-    setDraft({
-      client: work.client,
-      date: work.date,
-      followUpDate: work.followUpDate,
-      gross: String(work.gross),
-      location: work.location,
-      missingFields: work.missingFields.join(", "),
-      nextActions: work.nextActions.join(", "),
-      notes: work.notes,
-      paymentStatus: work.paymentStatus,
-      rate: work.rate,
-      risks: work.risks.join(", "),
-      sourceSnippet: work.sourceSnippet,
-      status: work.status,
-      time: work.time,
-      title: work.title,
-      usage: work.usage
-    });
-  }, [work]);
-
-  function updateDraft(key: keyof typeof draft, value: string) {
-    setDraft((current) => ({
-      ...current,
-      [key]: value
-    }));
-  }
-
-  function splitList(value: string) {
-    return value
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean);
-  }
-
-  function save() {
-    const gross = Number(draft.gross.replace(/[^\d.]/g, "")) || 0;
-    onSave({
-      ...work,
-      client: draft.client,
-      date: draft.date,
-      followUpDate: draft.followUpDate,
-      gross,
-      location: draft.location,
-      missingFields: splitList(draft.missingFields),
-      net: gross ? Math.round(gross * 0.8) : 0,
-      nextActions: splitList(draft.nextActions),
-      notes: draft.notes,
-      paymentStatus: draft.paymentStatus as PaymentStatus,
-      rate: draft.rate,
-      risks: splitList(draft.risks),
-      sourceSnippet: draft.sourceSnippet,
-      status: draft.status as WorkStatus,
-      time: draft.time,
-      title: draft.title,
-      usage: draft.usage
-    });
-  }
-
-  return (
-    <Card className="bg-lilac shadow-none">
-      <SectionHeader title="Correct card" subtitle="Fix AI fields before you trust the reminder." />
-      <div className="grid grid-cols-2 gap-3">
-        <EditInput label="Title" value={draft.title} onChange={(value) => updateDraft("title", value)} />
-        <EditInput label="Client" value={draft.client} onChange={(value) => updateDraft("client", value)} />
-        <EditInput label="Date" value={draft.date} onChange={(value) => updateDraft("date", value)} />
-        <EditInput label="Time" value={draft.time} onChange={(value) => updateDraft("time", value)} />
-        <EditInput label="Rate" value={draft.rate} onChange={(value) => updateDraft("rate", value)} />
-        <EditInput label="Gross" value={draft.gross} onChange={(value) => updateDraft("gross", value)} />
-        <EditInput label="Location" value={draft.location} onChange={(value) => updateDraft("location", value)} />
-        <EditInput label="Usage" value={draft.usage} onChange={(value) => updateDraft("usage", value)} />
-      </div>
-
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <EditSelect
-          label="Status"
-          options={statusOrder}
-          value={draft.status}
-          onChange={(value) => updateDraft("status", value)}
-        />
-        <EditSelect
-          label="Payment"
-          options={paymentStatusOptions}
-          value={draft.paymentStatus}
-          onChange={(value) => updateDraft("paymentStatus", value)}
-        />
-      </div>
-
-      <div className="mt-3 space-y-3">
-        <EditTextarea
-          label="Missing fields"
-          value={draft.missingFields}
-          onChange={(value) => updateDraft("missingFields", value)}
-        />
-        <EditTextarea
-          label="Next actions"
-          value={draft.nextActions}
-          onChange={(value) => updateDraft("nextActions", value)}
-        />
-        <EditTextarea
-          label="Raw source"
-          value={draft.sourceSnippet}
-          onChange={(value) => updateDraft("sourceSnippet", value)}
-        />
-      </div>
-
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        <PrimaryButton onClick={save} className="px-2">
-          Save correction
-        </PrimaryButton>
-        <SecondaryButton onClick={onCancel} className="px-2">
-          Cancel
-        </SecondaryButton>
-        <SecondaryButton onClick={onDeleteRaw} className="px-2">
-          Delete raw
-        </SecondaryButton>
-        <SecondaryButton onClick={onDelete} className="px-2">
-          Delete card
-        </SecondaryButton>
-      </div>
-    </Card>
-  );
-}
-
-function EditInput({
-  label,
-  onChange,
-  value
-}: {
-  label: string;
-  onChange: (value: string) => void;
-  value: string;
-}) {
-  return (
-    <label className="block">
-      <span className="text-xs text-muted">{label}</span>
-      <input
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="mt-2 h-11 w-full rounded-[18px] bg-white/62 px-3 text-sm text-ink outline-none focus:bg-white"
-      />
-    </label>
-  );
-}
-
-function EditSelect({
-  label,
-  onChange,
-  options,
-  value
-}: {
-  label: string;
-  onChange: (value: string) => void;
-  options: string[];
-  value: string;
-}) {
-  return (
-    <label className="block">
-      <span className="text-xs text-muted">{label}</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="mt-2 h-11 w-full rounded-[18px] bg-white/62 px-3 text-sm text-ink outline-none focus:bg-white"
-      >
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-function EditTextarea({
-  label,
-  onChange,
-  value
-}: {
-  label: string;
-  onChange: (value: string) => void;
-  value: string;
-}) {
-  return (
-    <label className="block">
-      <span className="text-xs text-muted">{label}</span>
-      <textarea
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="mt-2 min-h-20 w-full resize-none rounded-[18px] bg-white/62 px-3 py-3 text-sm leading-6 text-ink outline-none focus:bg-white"
-      />
-    </label>
   );
 }
 

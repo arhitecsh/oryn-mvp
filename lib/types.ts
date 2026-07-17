@@ -66,13 +66,36 @@ export interface WorkItem {
   proposedAction?: string | TodayProposedAction;
   todayStatus?: "needs_decision";
   watches?: TodayWatch[];
+  outcome?: string;
+  history?: SituationEvent[];
 }
+
+export type AssertionDisplayKind = "observed" | "inference" | "hypothesis";
 
 export interface TodayAssertion {
   id: string;
   label: string;
+  kind?: AssertionDisplayKind;
+  source?: string;
+  confidence?: ConfidenceLevel;
   confirmed?: boolean;
   confirmedAt?: string;
+  retracted?: boolean;
+}
+
+export type SituationEventKind =
+  | "created"
+  | "assertion_confirmed"
+  | "assertion_retracted"
+  | "watch_added"
+  | "action_approved"
+  | "marked_paid";
+
+export interface SituationEvent {
+  id: string;
+  kind: SituationEventKind;
+  label: string;
+  at: string;
 }
 
 export interface TodayProposedAction {
