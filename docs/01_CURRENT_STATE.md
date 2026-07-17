@@ -2,13 +2,30 @@
 
 Last updated: 2026-07-08
 
-## Status
+ORYN MVP 0.1 exists as a frontend prototype.
 
-ORYN MVP 0.1 already exists as a frontend prototype.
+**B-001: Repo hygiene and project memory setup — COMPLETED**
 
-The next step is not to start from zero.
+- Updated README.md with new V1 workflow
+- Created AGENTS.md (product‑focused roles)
+- Created V1_DEVELOPMENT_TREE.md with detailed B‑tasks
+- Implemented TypeScript data model (lib/types.ts) with Situation, Assertion, Entity, Observation, Watch, Artifact, MoneyRecord, MoneySnapshot types
+- Migrated existing mock data to new types
+- Updated `docs/00_PRODUCT_BRIEF.md` and legacy docs to reflect State OS direction
 
-The next step is to push the existing source code to GitHub, add structured project memory docs, deploy to Vercel, and prepare for testing.
+**What was accomplished:**
+- Задокументированы новая продуктовая модель и архитектура V1
+- Весь код и документы теперь понятны: что есть, что планируется, кто за что отвечает
+- Отчетливые пути к успешной версии V1 (Phase 1–4) без невозможных обещаний
+
+**Что есть теперь:**
+- Структура `V1_DEVELOPMENT_TREE.md` с планом полного перехода к ORYN State OS (B1–B15)
+- Согласованная с заказчиком команда из Валерия (product/owner) и Арсения (dev) партнера
+- Подкреплено технической основой (new types, capture parser, mock data)
+- Готово для следующего этапа: реализация B2 (Today Surface, Radar→Today, Capture→draft Situation)
+
+Следующий шаг (B2) − заменить Radar на Today surface, уйти от старого pipe‑line.
+Готов приступить к B2 с автоматическими PR и хандофтом.
 
 ## Current implementation
 
