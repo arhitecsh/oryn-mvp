@@ -67,6 +67,10 @@ export const initialMoney: MoneySnapshot = {
   overdue: 840
 };
 
+const now = new Date();
+const recentIso = new Date(now.getTime() - 2 * 60 * 60 * 1000).toISOString();
+const dueInDays = (days: number) => new Date(now.getTime() + days * 24 * 60 * 60 * 1000).toISOString();
+
 export const initialWorkItems: WorkItem[] = [
   {
     id: "opal-ecom",
@@ -92,7 +96,16 @@ export const initialWorkItems: WorkItem[] = [
     confidence: "Medium",
     sourceChannel: "Telegram forward",
     sourceSnippet: "Casting tomorrow 11:30 for Opal ecom. Location and rate to follow.",
-    notes: "Bring updated digitals and simple black look."
+    notes: "Bring updated digitals and simple black look.",
+    assertions: [
+      {
+        id: "opal-call-time",
+        label: "Call time moved to 11:30",
+        confirmed: true,
+        confirmedAt: recentIso
+      }
+    ],
+    todayStatus: "needs_decision"
   },
   {
     id: "northline-booking",
@@ -119,7 +132,12 @@ export const initialWorkItems: WorkItem[] = [
     sourceChannel: "WhatsApp screenshot",
     sourceSnippet:
       "Northline confirmed 3 days, 420/day. Usage and final call time still missing.",
-    notes: "Booker: Sample Booker. Three day booking. Commission estimate is 20%."
+    notes: "Booker: Sample Booker. Three day booking. Commission estimate is 20%.",
+    proposedAction: {
+      id: "northline-call-sheet-reply",
+      label: "Send reply: 'Ok, waiting for call sheet'",
+      message: "Sample Booker"
+    }
   },
   {
     id: "blue-hour-campaign",
@@ -145,7 +163,15 @@ export const initialWorkItems: WorkItem[] = [
     confidence: "High",
     sourceChannel: "Email",
     sourceSnippet: "Call sheet attached. Friday 08:00, Studio 42, campaign social usage.",
-    notes: "Call sheet received."
+    notes: "Call sheet received.",
+    assertions: [
+      {
+        id: "blue-hour-call-sheet",
+        label: "Call sheet received for Friday 08:00",
+        confirmed: true,
+        confirmedAt: recentIso
+      }
+    ]
   },
   {
     id: "sample-booking-fee-card",
@@ -198,7 +224,17 @@ export const initialWorkItems: WorkItem[] = [
     sourceChannel: "Instagram DM",
     sourceSnippet:
       "Glow Lab wants one Reel and stories next week. Approval timing not confirmed.",
-    notes: "Waiting for approval on content concept."
+    notes: "Waiting for approval on content concept.",
+    watches: [
+      {
+        id: "glow-lab-approval",
+        label: "Waiting for approval window",
+        condition: "Approval timing must arrive before the post date is confirmed",
+        dueAt: dueInDays(3),
+        active: true,
+        status: "active"
+      }
+    ]
   },
   {
     id: "creative-collab-test",
