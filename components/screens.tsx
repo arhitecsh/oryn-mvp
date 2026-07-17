@@ -731,15 +731,23 @@ function MoneyInput({
 export function PeopleScreen({
   onBack,
   onOpenPerson,
+  onOpenWork,
   people,
-  selectedPerson
+  selectedPerson,
+  workItems
 }: {
   onBack: () => void;
   onOpenPerson: (personId: string) => void;
+  onOpenWork: (workId: string) => void;
   people: Person[];
   selectedPerson: Person | null;
+  workItems: WorkItem[];
 }) {
   if (selectedPerson) {
+    const personSituations = workItems.filter((item) => item.personId === selectedPerson.id);
+    const expected = selectedPerson.totalMoneyExpected || 0;
+    const received = selectedPerson.totalMoneyReceived || 0;
+
     return (
       <div className="space-y-5">
         <button
@@ -758,10 +766,25 @@ export function PeopleScreen({
 
         <Card className="bg-white/62 p-1 shadow-none">
           <StatLine label="Contact summary" value={selectedPerson.status} />
-          <StatLine label="Active work" value={selectedPerson.openLoops} />
-          <StatLine label="Money" value={selectedPerson.moneyConnected} />
+          <StatLine label="Situations" value={String(personSituations.length)} />
+          <StatLine label="Expected" value={formatCurrency(expected)} />
+          <StatLine label="Received" value={formatCurrency(received)} />
           <StatLine label="Follow-ups" value={selectedPerson.lastInteraction} />
         </Card>
+
+        <section>
+          <SectionHeader title="Situations" />
+          <div className="space-y-3">
+            {personSituations.map((item) => (
+              <WorkCard key={item.id} item={item} onClick={() => onOpenWork(item.id)} />
+            ))}
+            {!personSituations.length ? (
+              <Card className="bg-mist text-center shadow-none">
+                <p className="text-sm text-muted">No situations linked yet.</p>
+              </Card>
+            ) : null}
+          </div>
+        </section>
 
         <section>
           <SectionHeader title="Notes" />
@@ -787,7 +810,12 @@ export function PeopleScreen({
 
       <div className="rounded-[30px] bg-white/50 p-2">
         {people.map((person) => (
-          <PersonCard key={person.id} person={person} onClick={() => onOpenPerson(person.id)} />
+          <PersonCard
+            key={person.id}
+            person={person}
+            situationCount={workItems.filter((item) => item.personId === person.id).length}
+            onClick={() => onOpenPerson(person.id)}
+          />
         ))}
       </div>
     </div>

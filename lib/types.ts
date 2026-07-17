@@ -139,6 +139,10 @@ export interface Person {
   status: string;
   notes: string;
   suggestedMessage: string;
+  situationIds?: string[];
+  lastSituationAt?: string;
+  totalMoneyExpected?: number;
+  totalMoneyReceived?: number;
 }
 
 export interface MoneyRecord {
