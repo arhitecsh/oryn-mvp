@@ -30,6 +30,7 @@ import {
   getCaptureText,
   slugify
 } from "@/lib/capture-parser";
+import { getTodaySignals } from "@/lib/today-signals";
 import type {
   CapturePayload,
   CaptureContext,
@@ -42,6 +43,7 @@ import type {
   Person,
   PortfolioItem,
   TabKey,
+  TodaySignals,
   WorkItem
 } from "@/lib/types";
 
@@ -131,6 +133,7 @@ export function OrynPrototype() {
   const [activeTab, setActiveTab] = useState<TabKey>("today");
   const [showAgency, setShowAgency] = useState(false);
   const [workItems, setWorkItems] = useState<WorkItem[]>(initialWorkItems);
+  const [todaySignals, setTodaySignals] = useState<TodaySignals>(() => getTodaySignals(initialWorkItems));
   const [people, setPeople] = useState<Person[]>(initialPeople);
   const [moneyRecords, setMoneyRecords] = useState<MoneyRecord[]>(initialMoneyRecords);
   const [money, setMoney] = useState<MoneySnapshot>(initialMoney);
@@ -152,6 +155,10 @@ export function OrynPrototype() {
     () => people.find((person) => person.id === selectedPersonId) || null,
     [people, selectedPersonId]
   );
+
+  useEffect(() => {
+    setTodaySignals(getTodaySignals(workItems));
+  }, [workItems]);
 
   useEffect(() => {
     try {
@@ -584,18 +591,12 @@ export function OrynPrototype() {
         <>
           {activeTab === "today" ? (
             <TodayScreen
-              followUps={followUps}
-              isCleanTesterMode={cleanTesterMode}
-              mode={mode}
-              workItems={workItems}
+              todaySignals={todaySignals}
               onPasteMessage={pasteTesterMessage}
               onOpenWork={(workId) => {
                 setSelectedWorkId(workId);
                 setActiveTab("board");
               }}
-              onOpenArchive={() => setActiveTab("portfolio")}
-              onResetData={resetPrototypeData}
-              onStartMvpTest={startMvpTest}
             />
           ) : null}
           {activeTab === "board" ? (

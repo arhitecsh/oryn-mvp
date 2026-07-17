@@ -58,7 +58,47 @@ export interface WorkItem {
   sourceChannel: string;
   sourceSnippet: string;
   notes: string;
+  assertions?: TodayAssertion[];
+  proposedAction?: string | TodayProposedAction;
+  todayStatus?: "needs_decision";
+  watches?: TodayWatch[];
 }
+
+export interface TodayAssertion {
+  id: string;
+  label: string;
+  confirmed?: boolean;
+  confirmedAt?: string;
+}
+
+export interface TodayProposedAction {
+  id?: string;
+  label: string;
+  message?: string;
+}
+
+export interface TodayWatch {
+  id: string;
+  label: string;
+  condition?: string;
+  dueAt: string;
+  active?: boolean;
+  status?: "active" | "done";
+}
+
+export type TodaySignalKind = "know" | "decide" | "do" | "watch";
+
+export interface TodaySignal {
+  id: string;
+  kind: TodaySignalKind;
+  title: string;
+  detail?: string;
+  dueAt?: string;
+  situationId: string;
+  situationTitle: string;
+}
+
+export type TodaySignals = Record<TodaySignalKind, TodaySignal[]>;
 
 export interface Person {
   id: string;
