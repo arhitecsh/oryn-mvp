@@ -33,6 +33,7 @@ import {
 } from "@/lib/capture-parser";
 import { applyDraftCorrections, draftHasEdits, makeArtifactFromCapture } from "@/lib/capture-adapter";
 import { getTodaySignals } from "@/lib/today-signals";
+import { derivePeople } from "@/lib/people-utils";
 import type {
   Artifact,
   CapturePayload,
@@ -162,13 +163,17 @@ export function OrynPrototype() {
   const [selectedPersonId, setSelectedPersonId] = useState<string | null>(null);
 
   const selectedWork = useSelectedWork(workItems, selectedWorkId);
+  const derivedPeople = useMemo(
+    () => derivePeople(people, workItems, moneyRecords),
+    [people, workItems, moneyRecords]
+  );
   const selectedPerson = useMemo(
-    () => people.find((person) => person.id === selectedPersonId) || null,
-    [people, selectedPersonId]
+    () => derivedPeople.find((person) => person.id === selectedPersonId) || null,
+    [derivedPeople, selectedPersonId]
   );
   const selectedWorkPerson = useMemo(
-    () => (selectedWork ? people.find((person) => person.id === selectedWork.personId) || null : null),
-    [people, selectedWork]
+    () => (selectedWork ? derivedPeople.find((person) => person.id === selectedWork.personId) || null : null),
+    [derivedPeople, selectedWork]
   );
 
   useEffect(() => {
@@ -809,8 +814,13 @@ export function OrynPrototype() {
             <PeopleScreen
               onBack={() => setSelectedPersonId(null)}
               onOpenPerson={setSelectedPersonId}
-              people={people}
+              onOpenWork={(workId) => {
+                setSelectedWorkId(workId);
+                setActiveTab("board");
+              }}
+              people={derivedPeople}
               selectedPerson={selectedPerson}
+              workItems={workItems}
             />
           ) : null}
           {activeTab === "portfolio" ? <PortfolioScreen items={portfolioItems} money={money} /> : null}

@@ -233,7 +233,15 @@ export function WorkCard({ item, onClick }: { item: WorkItem; onClick?: () => vo
   );
 }
 
-export function PersonCard({ person, onClick }: { person: Person; onClick?: () => void }) {
+export function PersonCard({
+  person,
+  onClick,
+  situationCount
+}: {
+  person: Person;
+  onClick?: () => void;
+  situationCount?: number;
+}) {
   const status = person.status.toLowerCase();
   const tone = status.includes("overdue")
     ? "risk"
@@ -263,6 +271,7 @@ export function PersonCard({ person, onClick }: { person: Person; onClick?: () =
         </div>
         <p className="mt-1 text-sm text-ink">{person.openLoops}</p>
         <p className="mt-1 text-xs text-muted">
+          {typeof situationCount === "number" ? `${situationCount} situation${situationCount === 1 ? "" : "s"} · ` : ""}
           {person.lastInteraction} · {person.moneyConnected}
         </p>
       </div>
