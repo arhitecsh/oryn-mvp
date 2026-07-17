@@ -15,6 +15,7 @@ execFileSync(
   path.join(repoRoot, "node_modules", ".bin", "tsc"),
   [
     "lib/money-utils.ts",
+    "lib/payment-sync.ts",
     "lib/types.ts",
     "--target",
     "ES2020",
@@ -33,6 +34,13 @@ execFileSync(
 const { getMoneyBreakdown, computeMoneySnapshot, linkedSituationId } = await import(
   pathToFileURL(path.join(outDir, "money-utils.js")).href
 );
+const {
+  isMoneyRecordLinkedToSituation,
+  isSituationPaidAfterRecord,
+  markMoneyRecordsPaidForSituation,
+  markWorkItemPaid,
+  unpaidAmountForSituation
+} = await import(pathToFileURL(path.join(outDir, "payment-sync.js")).href);
 
 const records = [
   { id: "money-s1", label: "A", amount: 1000, status: "Expected", detail: "", situationId: "s1" },
@@ -63,6 +71,44 @@ assert.equal(snapshot.paid, 500);
 assert.equal(snapshot.overdue, 800);
 assert.equal(snapshot.pending, 300);
 assert.equal(snapshot.confirmed, 800, "confirmed = paid + invoiced");
+
+assert.equal(isMoneyRecordLinkedToSituation(records[0], "s1"), true, "situationId record links to situation");
+assert.equal(isMoneyRecordLinkedToSituation(records[1], "s2"), true, "workItemId record links to situation");
+assert.equal(isMoneyRecordLinkedToSituation(records[3], "s4"), true, "legacy money-id record links to situation");
+assert.equal(unpaidAmountForSituation(records, "s1"), 1000, "unpaid linked amount is used for balance");
+
+const paidRecords = markMoneyRecordsPaidForSituation(records, "s1");
+assert.equal(paidRecords[0].status, "Paid", "paying a situation updates its linked Money record");
+assert.equal(paidRecords[0].detail, "Marked paid");
+assert.equal(paidRecords[2].status, "Overdue", "unrelated Money records stay unchanged");
+
+const installmentRecords = [
+  { id: "part-1", label: "Part 1", amount: 400, status: "Expected", detail: "", situationId: "split" },
+  { id: "part-2", label: "Part 2", amount: 600, status: "Expected", detail: "", situationId: "split" }
+];
+assert.equal(
+  isSituationPaidAfterRecord(installmentRecords, "split", "part-1"),
+  false,
+  "one installment does not close the Situation"
+);
+assert.equal(
+  isSituationPaidAfterRecord([{ ...installmentRecords[0], status: "Paid" }, installmentRecords[1]], "split", "part-2"),
+  true,
+  "the last installment closes the Situation"
+);
+
+const work = {
+  id: "s1",
+  status: "Confirmed",
+  paymentStatus: "Expected",
+  missingFields: ["Invoice"],
+  risks: ["Payment overdue"],
+  history: []
+};
+const paidWork = markWorkItemPaid(work, "2026-07-17T12:00:00.000Z", "event-paid-s1");
+assert.equal(paidWork.status, "Paid", "paying a Money record updates the linked Situation status");
+assert.equal(paidWork.paymentStatus, "Paid");
+assert.equal(paidWork.history[0].kind, "marked_paid", "Situation receives payment history");
 
 rmSync(outDir, { recursive: true, force: true });
 
