@@ -15,6 +15,7 @@ execFileSync(
   path.join(repoRoot, "node_modules", ".bin", "tsc"),
   [
     "lib/people-utils.ts",
+    "lib/money-utils.ts",
     "lib/types.ts",
     "--target",
     "ES2020",
@@ -82,7 +83,11 @@ const workItems = [work("s1", "p1"), work("s2", "p1"), work("s3", "p2")];
 const moneyRecords = [
   { id: "money-s1", label: "C", amount: 1000, status: "Expected", detail: "", workItemId: "s1" },
   { id: "money-s2", label: "C", amount: 500, status: "Paid", detail: "", workItemId: "s2" },
-  { id: "money-s3", label: "C", amount: 900, status: "Expected", detail: "", workItemId: "s3" }
+  { id: "money-s3", label: "C", amount: 900, status: "Expected", detail: "", workItemId: "s3" },
+  // B6-style record linked only via situationId (no workItemId) — matches the
+  // real mock data. Regression guard: derivePerson must resolve this the same
+  // way money-utils does, or the contact's money totals silently drop it.
+  { id: "sample-fee", label: "C", amount: 300, status: "Paid", detail: "", situationId: "s1" }
 ];
 
 assert.equal(getPersonSituations(workItems, "p1").length, 2, "p1 should link 2 situations");
@@ -90,7 +95,11 @@ assert.equal(getPersonSituations(workItems, "p1").length, 2, "p1 should link 2 s
 const derived = derivePerson(person, workItems, moneyRecords);
 assert.deepEqual(derived.situationIds, ["s1", "s2"], "situationIds link only p1's situations");
 assert.equal(derived.totalMoneyExpected, 1000, "expected sums only p1's non-paid records");
-assert.equal(derived.totalMoneyReceived, 500, "received sums only p1's paid records");
+assert.equal(
+  derived.totalMoneyReceived,
+  800,
+  "received sums p1's paid records incl. situationId-linked ones"
+);
 
 const noSituations = derivePerson({ ...person, id: "p9" }, workItems, moneyRecords);
 assert.deepEqual(noSituations.situationIds, [], "person with no situations links none");
