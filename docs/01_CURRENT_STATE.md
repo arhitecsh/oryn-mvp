@@ -119,3 +119,15 @@ Repo hygiene and project memory setup.
 It should not redesign the app.
 It should not add backend.
 It should not rewrite the current prototype.
+
+## B3 status (2026-07-17)
+
+B-tree B3 (Capture → Draft Situation) implemented by Claude:
+
+- lib/capture-adapter.ts: parseCaptureToDraftSituation, applyDraftCorrections, makeArtifactFromCapture
+- new types: Artifact, DraftSituation, DraftField, AssertionKind; WorkItem.artifactId
+- CaptureSheet: draft preview with confidence badge, per-field kind chips (From message / Guess / Corrected), inline correction, source snippet
+- oryn-prototype: artifacts persisted in localStorage, corrected drafts become work cards, cardsCorrected metric, duplicate prevention extended with client+date
+- verified: pnpm build, pnpm typecheck, pnpm test:parser — all pass
+
+Next per tree: B4 — Situation Detail Screen.

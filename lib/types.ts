@@ -61,6 +61,7 @@ export interface WorkItem {
   sourceChannel: string;
   sourceSnippet: string;
   notes: string;
+  artifactId?: string;
   assertions?: TodayAssertion[];
   proposedAction?: string | TodayProposedAction;
   todayStatus?: "needs_decision";
@@ -183,4 +184,35 @@ export interface AgencyAssignment {
     status: "Sent" | "Seen" | "Confirmed" | "Waiting";
     lastUpdate: string;
   }[];
+}
+
+export type AssertionKind = "observed" | "inference" | "user_confirmed";
+
+export type DraftFieldId = "client" | "type" | "date" | "time" | "money";
+
+export interface DraftField {
+  id: DraftFieldId;
+  label: string;
+  value: string;
+  kind: AssertionKind;
+  missing: boolean;
+}
+
+export interface Artifact {
+  id: string;
+  kind: "text";
+  rawContent: string;
+  sourceChannel: CaptureTab;
+  context: CaptureContext;
+  ingestedAt: string;
+}
+
+export interface DraftSituation {
+  work: WorkItem;
+  fields: DraftField[];
+  confidence: ConfidenceLevel;
+  missingFields: string[];
+  rawText: string;
+  sourceTab: CaptureTab;
+  edited: boolean;
 }
