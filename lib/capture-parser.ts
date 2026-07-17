@@ -63,6 +63,49 @@ const weekdays = [
   { label: "Sunday", english: "sunday", russian: ["воскресенье"] }
 ];
 
+type MoneyDetails = {
+  amount: number;
+  currency: string;
+  rateUnit?: "hour" | "day" | "flat";
+};
+
+type TimeRange = {
+  endTime?: string;
+  label?: string;
+  startTime?: string;
+};
+
+const moneyNumberPattern = String.raw`(?:\d{1,3}(?:[\s.,]\d{3})+|\d+)`;
+const moneyMultiplierPattern = String.raw`(?:тысяча|тысячи|тысяч|тыс\.?|к|k)`;
+const currencyPattern = String.raw`(?:€|eur|евро|\$|usd|dollars?|доллар(?:а|ов)?|дол\.?|₽|rub|руб(?:ль|ля|лей)?|руб\.?|tl|try)`;
+const genericClientTerms = [
+  "привет",
+  "здравствуйте",
+  "добрый",
+  "добрый день",
+  "меня",
+  "съемка",
+  "съёмка",
+  "фотосъемка",
+  "фотосъёмка",
+  "фитинг",
+  "примерка",
+  "кастинг",
+  "коллбек",
+  "работа",
+  "оплата",
+  "ставка",
+  "платят",
+  "завтра",
+  "сегодня",
+  "option",
+  "booking",
+  "shoot",
+  "fitting",
+  "casting",
+  "job"
+];
+
 export function slugify(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "item";
 }
@@ -85,19 +128,12 @@ export function getCaptureText(payload: CapturePayload) {
 
 export function extractAmounts(text: string) {
   const values = new Set<number>();
-  const amountPatterns = [
-    /\$\s*(\d{2,6})/gi,
-    /\b(\d{2,6})\s*(?:usd|dollars?|eur|tl)\b/gi,
-    /\b(?:budget|rate|fee|owes|owed|unpaid|cash|around|about|ставка|гонорар|оплата)\s*(?:is|of|around|about|около)?\s*\$?\s*(\d{2,6})\b/gi,
-    /\b(\d{2,6})\s*(?:per day|\/day|daily)\b/gi,
-    /(?:^|[,;])\s*\$?\s*(\d{2,6})\b(?!\s*(?:\/|\.|:|january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sep|sept|october|oct|november|nov|december|dec|января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря))/giu
-  ];
-
-  amountPatterns.forEach((pattern) => {
-    Array.from(text.matchAll(pattern)).forEach((match) => values.add(Number(match[1])));
-  });
-
+  extractMoneyMatches(text).forEach((match) => values.add(match.amount));
   return Array.from(values).filter((amount) => Number.isFinite(amount));
+}
+
+export function extractMoneyDetails(text: string): MoneyDetails {
+  return extractMoneyMatches(text)[0] || { amount: 0, currency: "USD", rateUnit: extractRateUnit(text) };
 }
 
 export function extractKnownClient(text: string) {
@@ -107,9 +143,22 @@ export function extractKnownClient(text: string) {
     return found.name;
   }
 
-  const brandMatch = text.match(/\b(?:brand|client|for|from|with|бренд|клиент|для|от)\s+([\p{Lu}][\p{L}0-9& ]{2,24})/u);
-  const firstCapitalizedWord = text.match(/^\s*([\p{Lu}][\p{L}0-9&-]{2,24})/u);
-  return cleanClientName(brandMatch?.[1] || firstCapitalizedWord?.[1]) || "New client";
+  const clientPatterns = [
+    /(?:для\s+(?:бренда\s+)?|бренд\s+|клиент\s+|client\s+|for\s+|from\s+|with\s+)([\p{L}][\p{L}\p{N}&' -]{1,42})/iu,
+    /shoot\s+for\s+([\p{L}][\p{L}\p{N}&' -]{1,42})/iu
+  ];
+  for (const pattern of clientPatterns) {
+    const cleaned = cleanClientName(text.match(pattern)?.[1]);
+    if (isUsableClientName(cleaned)) {
+      return cleaned as string;
+    }
+  }
+
+  const firstCapitalizedBrand = text.match(
+    /^\s*([A-Z][A-Za-z0-9&' -]{2,42})(?=\s+(?:shoot|fitting|casting|callback|option|booking|job|asks?|wants?|confirmed)\b|[,;]|$)/
+  );
+  const cleaned = cleanClientName(firstCapitalizedBrand?.[1]);
+  return isUsableClientName(cleaned) ? cleaned as string : "New client";
 }
 
 export function buildMoneyRecordFromCapture(payload: CapturePayload): {
@@ -121,6 +170,7 @@ export function buildMoneyRecordFromCapture(payload: CapturePayload): {
   const text = getCaptureText(payload);
   const lower = text.toLowerCase();
   const amounts = extractAmounts(text);
+  const moneyDetails = extractMoneyDetails(text);
   const client = extractKnownClient(text);
   const balanceAmount = lower.includes("cash") || lower.includes("paid me") || lower.includes("received")
     ? amounts[0] || 0
@@ -144,6 +194,7 @@ export function buildMoneyRecordFromCapture(payload: CapturePayload): {
           id: `money-${slugify(client)}-${Date.now()}`,
           label: client === "New client" ? "Captured payment" : client,
           amount: owedAmount,
+          currency: moneyDetails.currency,
           status,
           detail: status === "Overdue" ? "Captured as overdue" : "Captured from money update"
         }
@@ -156,15 +207,15 @@ export function buildWorkFromCapture(payload: CapturePayload, context: CaptureCo
   const lower = normalizeText(text);
   const client = extractKnownClient(text);
   const dayCount = extractDayCount(text);
-  const dayRate = extractDayRate(text);
-  const amounts = extractAmounts(text);
-  const gross = dayRate && dayCount ? dayRate * dayCount : amounts[0] || 0;
+  const moneyDetails = extractMoneyDetails(text);
+  const gross = moneyDetails.rateUnit === "day" && dayCount ? moneyDetails.amount * dayCount : moneyDetails.amount;
   const date = extractDate(text);
   const missingFields = missingFieldsFromText(text, gross, date);
   const type = extractWorkType(lower);
+  const timeRange = extractTimeRange(text);
   const status = lower.includes("confirmed") || lower.includes("подтверждено") || lower.includes("подтвердили")
     ? "Confirmed"
-    : lower.includes("option") || lower.includes("опшен")
+    : isOptionHold(lower)
       ? "Option"
     : lower.includes("waiting")
         ? "Waiting"
@@ -179,11 +230,14 @@ export function buildWorkFromCapture(payload: CapturePayload, context: CaptureCo
     personId: personIdForClient(client),
     status,
     date,
-    time: extractTime(text),
-    rate: dayRate ? `$${dayRate}/day` : gross ? `$${gross}` : "TBC",
+    time: timeRange.label || extractTime(text),
+    startTime: timeRange.startTime,
+    endTime: timeRange.endTime,
+    rate: formatRate(moneyDetails),
+    rateUnit: moneyDetails.amount ? moneyDetails.rateUnit || "flat" : undefined,
     gross,
     net: gross ? Math.round(gross * 0.8) : 0,
-    currency: "USD",
+    currency: moneyDetails.currency,
     location: extractLocation(text),
     usage: hasAny(lower, ["usage", "rights", "права", "использование"]) ? "Needs confirmation" : "Unknown",
     risks: missingFields.map((field) => `${field} missing`),
@@ -194,18 +248,186 @@ export function buildWorkFromCapture(payload: CapturePayload, context: CaptureCo
     confidence: missingFields.length > 2 ? "Medium" : "High",
     sourceChannel: sourceFromTab(payload.tab),
     sourceSnippet: text,
-    notes: "Created from Capture."
+    notes: buildCaptureNotes(moneyDetails, timeRange)
   };
 }
 
 function cleanClientName(value?: string) {
   return value
-    ?.replace(/\b(asks?|wants?|confirmed|booking|shoot|casting|next|tomorrow|today|просит|хочет|подтверждено|подтвердили|съемка|съёмка|кастинг|завтра|сегодня)\b.*$/iu, "")
+    ?.replace(
+      /\s+\b(asks?|wants?|confirmed|booking|shoot|casting|fitting|callback|job|option|next|tomorrow|today|on|at|from|fee|rate|budget|payment|paid|pays?|оплата|ставка|платят|съемка|съёмка|фотосъемка|фотосъёмка|фитинг|примерка|кастинг|коллбек|работа|завтра|сегодня|послезавтра|с|до|на)\b.*$/iu,
+      ""
+    )
+    .replace(/[,.!?;:]+$/g, "")
     .trim();
 }
 
 function normalizeText(value: string) {
   return value.toLowerCase().replace(/ё/g, "е");
+}
+
+function isUsableClientName(value?: string) {
+  if (!value) {
+    return false;
+  }
+  const lower = normalizeText(value).replace(/[,.!?;:]+$/g, "").trim();
+  if (!lower || lower.length < 2) {
+    return false;
+  }
+  if (genericClientTerms.includes(lower)) {
+    return false;
+  }
+  return !genericClientTerms.some((term) => lower.startsWith(`${term} `));
+}
+
+function extractMoneyMatches(text: string): MoneyDetails[] {
+  const matches: MoneyDetails[] = [];
+  const seen = new Set<string>();
+  const rateUnit = extractRateUnit(text);
+
+  function add(rawAmount: string | undefined, rawCurrency?: string, rawMultiplier?: string) {
+    if (!rawAmount) {
+      return;
+    }
+    const amount = parseMoneyNumber(rawAmount) * multiplierFor(rawMultiplier);
+    if (!amount || !Number.isFinite(amount)) {
+      return;
+    }
+    const currency = mapCurrency(rawCurrency);
+    const key = `${amount}-${currency}-${rateUnit || "flat"}`;
+    if (seen.has(key)) {
+      return;
+    }
+    seen.add(key);
+    matches.push({ amount, currency, rateUnit: rateUnit || "flat" });
+  }
+
+  const currencyBefore = new RegExp(
+    `(${currencyPattern})\\s*(${moneyNumberPattern})\\s*(${moneyMultiplierPattern})?`,
+    "giu"
+  );
+  Array.from(text.matchAll(currencyBefore)).forEach((match) => add(match[2], match[1], match[3]));
+
+  const currencyAfter = new RegExp(
+    `(${moneyNumberPattern})\\s*(${moneyMultiplierPattern})?\\s*(${currencyPattern})`,
+    "giu"
+  );
+  Array.from(text.matchAll(currencyAfter)).forEach((match) => add(match[1], match[3], match[2]));
+
+  const keywordAmount = new RegExp(
+    `\\b(?:budget|rate|fee|owes?|owed|unpaid|cash|around|about|payment|paid|pays?|ставка|гонорар|оплата|платят)\\s*(?:is|of|around|about|около)?\\s*(${currencyPattern})?\\s*(${moneyNumberPattern})\\s*(${moneyMultiplierPattern})?\\s*(${currencyPattern})?`,
+    "giu"
+  );
+  Array.from(text.matchAll(keywordAmount)).forEach((match) => add(match[2], match[1] || match[4], match[3]));
+
+  const dayOrHourRate = new RegExp(`(${moneyNumberPattern})\\s*(?:per day|\\/day|daily|per hour|\\/hour|hourly|в день|за час|в час|\\/час)\\b`, "giu");
+  Array.from(text.matchAll(dayOrHourRate)).forEach((match) => add(match[1]));
+
+  const bareAfterSeparator = new RegExp(
+    `(?:^|[,;])\\s*(${moneyNumberPattern})(?!\\s*(?::|[/.]\\d|january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sep|sept|october|oct|november|nov|december|dec|января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря))\\b`,
+    "giu"
+  );
+  Array.from(text.matchAll(bareAfterSeparator)).forEach((match) => add(match[1]));
+
+  return matches;
+}
+
+function parseMoneyNumber(value: string) {
+  const compact = value.replace(/\u00a0/g, " ").trim();
+  if (/^\d{1,3}([ .,\s])\d{3}(?:\1?\d{3})*$/.test(compact)) {
+    return Number(compact.replace(/[ .,\s]/g, ""));
+  }
+  return Number(compact.replace(/\s/g, "").replace(",", "."));
+}
+
+function multiplierFor(value?: string) {
+  if (!value) {
+    return 1;
+  }
+  const lower = normalizeText(value).replace(".", "");
+  return ["тысяча", "тысячи", "тысяч", "тыс", "к", "k"].includes(lower) ? 1000 : 1;
+}
+
+function mapCurrency(value?: string) {
+  if (!value) {
+    return "USD";
+  }
+  const lower = normalizeText(value).replace(".", "");
+  if (lower === "€" || lower === "eur" || lower === "евро") {
+    return "EUR";
+  }
+  if (lower === "$" || lower === "usd" || lower.startsWith("dollar") || lower.startsWith("дол")) {
+    return "USD";
+  }
+  if (lower === "₽" || lower === "rub" || lower.startsWith("руб")) {
+    return "RUB";
+  }
+  if (lower === "tl" || lower === "try") {
+    return "TL";
+  }
+  return value.toUpperCase();
+}
+
+function extractRateUnit(text: string): MoneyDetails["rateUnit"] {
+  const lower = normalizeText(text);
+  if (hasAny(lower, ["за час", "в час", "/час", "per hour", "/hour", "hourly"])) {
+    return "hour";
+  }
+  if (hasAny(lower, ["per day", "/day", "daily", "в день"])) {
+    return "day";
+  }
+  return "flat";
+}
+
+function formatMoneyAmount(amount: number, currency: string) {
+  if (!amount) {
+    return "";
+  }
+  const formatted = amount.toLocaleString("en-US");
+  if (currency === "EUR") {
+    return `€${formatted}`;
+  }
+  if (currency === "RUB") {
+    return `₽${formatted}`;
+  }
+  if (currency === "TL") {
+    return `₺${formatted}`;
+  }
+  return `$${formatted}`;
+}
+
+function formatRate(details: MoneyDetails) {
+  if (!details.amount) {
+    return "TBC";
+  }
+  const amount = formatMoneyAmount(details.amount, details.currency);
+  if (details.rateUnit === "hour") {
+    return `${amount}/hour`;
+  }
+  if (details.rateUnit === "day") {
+    return `${amount}/day`;
+  }
+  return amount;
+}
+
+export function extractTimeRange(text: string): TimeRange {
+  const rangePatterns = [
+    /(?:с|from)\s*(\d{1,2}[:.]\d{2})\s*(?:до|to|-|–|—)\s*(\d{1,2}[:.]\d{2})/iu,
+    /\b(\d{1,2}[:.]\d{2})\s*(?:-|–|—)\s*(\d{1,2}[:.]\d{2})\b/u
+  ];
+  for (const pattern of rangePatterns) {
+    const match = text.match(pattern);
+    if (match) {
+      const startTime = normalizeTime(match[1]);
+      const endTime = normalizeTime(match[2]);
+      return { startTime, endTime, label: `${startTime}-${endTime}` };
+    }
+  }
+  return {};
+}
+
+function normalizeTime(value: string) {
+  return value.replace(".", ":");
 }
 
 function extractDayCount(text: string) {
@@ -274,7 +496,7 @@ function extractDate(text: string) {
   }
 
   const russianDayFirst = lower.match(
-    /\b(\d{1,2})(?:-(\d{1,2}))?\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)\b/iu
+    /(?:^|\s)(\d{1,2})(?:-(\d{1,2}))?\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)(?=\s|,|\.|$)/iu
   );
   if (russianDayFirst) {
     return formatMonthDate(russianDayFirst[1], russianDayFirst[3], russianDayFirst[2]);
@@ -289,6 +511,11 @@ function extractDate(text: string) {
 }
 
 function extractTime(text: string) {
+  const range = extractTimeRange(text);
+  if (range.label) {
+    return range.label;
+  }
+
   const colonTime = text.match(/\b\d{1,2}:\d{2}\b/);
   if (colonTime) {
     return colonTime[0];
@@ -315,19 +542,29 @@ function extractWorkType(lower: string) {
   if (lower.includes("reel") || lower.includes("post") || lower.includes("ugc") || lower.includes("story")) {
     return "Brand deal";
   }
-  if (lower.includes("casting") || lower.includes("кастинг")) {
+  if (hasAny(lower, ["casting", "кастинг"])) {
     return "Casting";
   }
-  if (lower.includes("shoot") || lower.includes("съемка")) {
+  if (hasAny(lower, ["callback", "коллбек"])) {
+    return "Callback";
+  }
+  if (hasAny(lower, ["shoot", "съемка", "фотосъемка"])) {
     return "Shoot";
   }
-  if (lower.includes("fitting") || lower.includes("фитинг")) {
+  if (hasAny(lower, ["fitting", "фитинг", "примерка"])) {
     return "Fitting";
   }
-  if (lower.includes("option") || lower.includes("опшен")) {
+  if (isOptionHold(lower)) {
     return "Option";
   }
+  if (hasAny(lower, ["booking", "job", "букинг", "работа"])) {
+    return "Booking";
+  }
   return "Booking";
+}
+
+function isOptionHold(lower: string) {
+  return hasAny(lower, ["option", "опшен", "опшн", "вариант", "бронь"]);
 }
 
 function missingFieldsFromText(text: string, amount: number, date: string) {
@@ -410,19 +647,38 @@ function buildNextActions(missingFields: string[], client: string) {
 }
 
 function personIdForClient(client: string) {
-  if (client === "Beymen") {
-    return "dilek";
+  return slugify(client === "New client" ? "new-client" : client);
+}
+
+function buildCaptureNotes(moneyDetails: MoneyDetails, timeRange: TimeRange) {
+  const notes = ["Created from Capture."];
+  if (moneyDetails.amount && moneyDetails.rateUnit === "hour") {
+    notes.push("Hourly rate captured; total fee not calculated.");
   }
-  if (client === "Beauty Studio") {
-    return "selin";
+  if (timeRange.startTime && timeRange.endTime) {
+    notes.push(`Time range: ${timeRange.startTime}-${timeRange.endTime}.`);
   }
-  if (client === "Shooting Istanbul" || client === "Istanbul Studio") {
-    return "istanbul-studio";
+  return notes.join(" ");
+}
+
+export function isMeaningfulCaptureText(text: string, context: CaptureContext = "work") {
+  const value = text.trim();
+  if (!value || value.length < 4 || value === "New work message captured.") {
+    return false;
   }
-  if (client === "Mavi") {
-    return "mavi-team";
+
+  const lower = normalizeText(value);
+  const money = extractMoneyDetails(value).amount > 0;
+  if (context === "money") {
+    return money;
   }
-  return "zara-production";
+
+  const client = extractKnownClient(value) !== "New client";
+  const date = extractDate(value) !== "Date missing";
+  const time = extractTime(value) !== "Time TBC";
+  const type = extractWorkType(lower) !== "Booking" || hasAny(lower, ["booking", "job", "букинг", "работа"]);
+  const signals = [client, date, time, money, type].filter(Boolean).length;
+  return type || signals >= 2;
 }
 
 function sourceFromTab(tab: CaptureTab) {
@@ -435,5 +691,5 @@ function sourceFromTab(tab: CaptureTab) {
   if (tab === "Ask") {
     return "Oryn question";
   }
-  return "Pasted message";
+  return "Text capture";
 }

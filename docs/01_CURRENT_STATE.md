@@ -1,6 +1,6 @@
 # Current State
 
-Last updated: 2026-07-17
+Last updated: 2026-07-11
 
 ## Status
 
@@ -26,12 +26,12 @@ Implemented:
 - mobile-first app shell
 - landing screen
 - onboarding screen
-- bottom navigation with Radar, Cards, centered Capture, Money, People
-- Radar tab
-- Cards tab
+- bottom navigation with Today, Work, centered Capture, Money, People
+- Today tab
+- Work tab
 - Money tab
 - People tab
-- Archive screen reachable from a secondary Radar action
+- Archive screen reachable from a secondary Today action
 - Capture bottom sheet
 - polished protruding central Capture button
 - compact multi-select onboarding and work-mode switcher
@@ -57,37 +57,60 @@ Preserve:
 - rounded UI
 - gradient progress bars
 - black Record button with white inner dot and gradient ring
-- minimal Radar
+- minimal Today
 - Money details hidden by default
 - People as avatar rows
-- Cards with status/calendar views
+- Work with status/calendar views
 
 Avoid:
 - dark cyber dashboard
 - generic CRM look
 - finance/accounting feel
 - dense stats on first screen
-- too many numbers in Radar
+- too many numbers in Today
 
 ### Current code map
 
 Main files:
-- `app/page.tsx` — renders OrynPrototype
-- `app/globals.css` — global Tailwind and base visual style
-- `components/oryn-prototype.tsx` — main state and app orchestration
-- `components/app-shell.tsx` — mobile frame, header, bottom navigation, centered Capture button
-- `components/screens.tsx` — landing, onboarding, Radar, Cards, Money, People, Archive screens
-- `components/capture-sheet.tsx` — capture modal / bottom sheet
-- `components/ui.tsx` — shared UI components
-- `lib/types.ts` — TypeScript product types (unchanged)
-- `lib/mock-data.ts` — demo data
-- `lib/capture-parser.ts` — local prototype parser with English/Russian date and booking-term hints
 
-### Immediate next step
+- app/page.tsx — renders OrynPrototype
+- app/globals.css — global Tailwind and base visual style
+- components/oryn-prototype.tsx — main state and app orchestration
+- components/app-shell.tsx — mobile frame, header, bottom navigation, centered Capture button
+- components/screens.tsx — landing, onboarding, Today, Work, Money, People, Archive screens, compact mode switcher
+- components/capture-sheet.tsx — capture modal / bottom sheet
+- components/ui.tsx — shared UI components
+- lib/types.ts — TypeScript product types
+- lib/mock-data.ts — demo data
+- lib/capture-parser.ts — local prototype parser with English/Russian date and booking-term hints
+- scripts/parser-smoke-test.mjs — focused parser regression checks without new dependencies
 
-**B1: Repo hygiene and project memory setup (branch ready)**
+## Immediate next step
 
-Next after merge:
-- B2: Frontend transition — Radar → Today surface
-- Preserve all existing functionality
-- Do not rewrite prototype logic
+Deploy or open the public prototype with the clean tester URL:
+
+`?test=clean`
+
+Use that URL for the first 5-10 tester sessions so each browser starts without demo cards or prefilled money records.
+
+## Next Codex task
+
+After the repo exists, Codex should do B-001 from the backlog:
+
+Repo hygiene and project memory setup.
+
+It should not redesign the app.
+It should not add backend.
+It should not rewrite the current prototype.
+
+## B3 status (2026-07-17)
+
+B-tree B3 (Capture → Draft Situation) implemented by Claude:
+
+- lib/capture-adapter.ts: parseCaptureToDraftSituation, applyDraftCorrections, makeArtifactFromCapture
+- new types: Artifact, DraftSituation, DraftField, AssertionKind; WorkItem.artifactId
+- CaptureSheet: draft preview with confidence badge, per-field kind chips (From message / Guess / Corrected), inline correction, source snippet
+- oryn-prototype: artifacts persisted in localStorage, corrected drafts become work cards, cardsCorrected metric, duplicate prevention extended with client+date
+- verified: pnpm build, pnpm typecheck, pnpm test:parser — all pass
+
+Next per tree: B4 — Situation Detail Screen.

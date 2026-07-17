@@ -28,12 +28,18 @@ import {
   buildWorkFromCapture,
   extractKnownClient,
   getCaptureText,
+  isMeaningfulCaptureText,
   slugify
 } from "@/lib/capture-parser";
+import { applyDraftCorrections, draftHasEdits, makeArtifactFromCapture } from "@/lib/capture-adapter";
+import { getTodaySignals } from "@/lib/today-signals";
 import type {
+  Artifact,
   CapturePayload,
   CaptureContext,
+  CaptureResult,
   CaptureTab,
+  DraftSituation,
   FollowUp,
   ModeKey,
   MoneyRecord,
@@ -42,6 +48,7 @@ import type {
   Person,
   PortfolioItem,
   TabKey,
+  TodaySignals,
   WorkItem
 } from "@/lib/types";
 
@@ -59,6 +66,7 @@ const defaultMetrics: MvpMetrics = {
 };
 
 interface StoredState {
+  artifacts?: Artifact[];
   followUps: FollowUp[];
   money: MoneySnapshot;
   moneyRecords: MoneyRecord[];
@@ -131,12 +139,14 @@ export function OrynPrototype() {
   const [activeTab, setActiveTab] = useState<TabKey>("today");
   const [showAgency, setShowAgency] = useState(false);
   const [workItems, setWorkItems] = useState<WorkItem[]>(initialWorkItems);
+  const [todaySignals, setTodaySignals] = useState<TodaySignals>(() => getTodaySignals(initialWorkItems));
   const [people, setPeople] = useState<Person[]>(initialPeople);
   const [moneyRecords, setMoneyRecords] = useState<MoneyRecord[]>(initialMoneyRecords);
   const [money, setMoney] = useState<MoneySnapshot>(initialMoney);
   const [followUps, setFollowUps] = useState<FollowUp[]>(initialFollowUps);
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>(initialPortfolioItems);
   const [metrics, setMetrics] = useState<MvpMetrics>(defaultMetrics);
+  const [artifacts, setArtifacts] = useState<Artifact[]>([]);
   const [cleanTesterMode, setCleanTesterMode] = useState(false);
   const [storageReady, setStorageReady] = useState(false);
   const [captureOpen, setCaptureOpen] = useState(false);
@@ -152,6 +162,10 @@ export function OrynPrototype() {
     () => people.find((person) => person.id === selectedPersonId) || null,
     [people, selectedPersonId]
   );
+
+  useEffect(() => {
+    setTodaySignals(getTodaySignals(workItems));
+  }, [workItems]);
 
   useEffect(() => {
     try {
@@ -172,6 +186,7 @@ export function OrynPrototype() {
         setFollowUps([]);
         setPortfolioItems([]);
         setMetrics(defaultMetrics);
+        setArtifacts([]);
       }
 
       const stored = window.localStorage.getItem(storageKey);
@@ -198,6 +213,9 @@ export function OrynPrototype() {
         if (parsed.metrics) {
           setMetrics({ ...defaultMetrics, ...parsed.metrics });
         }
+        if (parsed.artifacts) {
+          setArtifacts(parsed.artifacts);
+        }
         const storedModes = normalizeStoredModes(parsed.selectedModes);
         setSelectedModes(storedModes);
         if (parsed.mode && storedModes.includes(parsed.mode)) {
@@ -219,6 +237,7 @@ export function OrynPrototype() {
     }
 
     const state: StoredState = {
+      artifacts,
       followUps,
       money,
       moneyRecords,
@@ -231,6 +250,7 @@ export function OrynPrototype() {
     };
     window.localStorage.setItem(cleanTesterMode ? CLEAN_TEST_STORAGE_KEY : DEMO_STORAGE_KEY, JSON.stringify(state));
   }, [
+    artifacts,
     cleanTesterMode,
     followUps,
     mode,
@@ -287,9 +307,20 @@ export function OrynPrototype() {
     setSelectedModes((current) => (current.includes(nextMode) ? current : [nextMode, ...current]));
   }
 
-  function handleCaptureConfirm(context: CaptureContext, payload: CapturePayload) {
+  function handleCaptureConfirm(context: CaptureContext, payload: CapturePayload, draft?: DraftSituation): CaptureResult {
     const text = getCaptureText(payload);
+    if (!isMeaningfulCaptureText(text, context)) {
+      return {
+        message: context === "money"
+          ? "Add an amount or payment detail before saving."
+          : "Add a work type, date, client, time, or payment detail before creating work.",
+        tone: "error"
+      };
+    }
+
     const client = extractKnownClient(text);
+    const artifact = makeArtifactFromCapture(payload, context);
+    setArtifacts((current) => [artifact, ...current]);
 
     setMetrics((current) => ({
       ...current,
@@ -318,17 +349,31 @@ export function OrynPrototype() {
         target: client,
         due: "Today"
       });
-      return moneyUpdate.balanceAmount
-        ? `Added $${moneyUpdate.balanceAmount} to balance and saved the payment loop.`
-        : "Saved a payment follow-up.";
+      return {
+        close: true,
+        message: moneyUpdate.balanceAmount
+          ? `Added $${moneyUpdate.balanceAmount} to balance and saved the payment loop.`
+          : "Saved a payment follow-up."
+      };
     }
 
-    const newWork = buildWorkFromCapture(payload, context);
-    const duplicate = workItems.find((item) => duplicateKeyForWork(item) === duplicateKeyForWork(newWork));
+    const parsedWork = draft ? applyDraftCorrections(draft) : buildWorkFromCapture(payload, context);
+    const newWork: WorkItem = { ...parsedWork, artifactId: artifact.id };
+    const duplicate = workItems.find(
+      (item) =>
+        duplicateKeyForWork(item) === duplicateKeyForWork(newWork) ||
+        (item.client !== "New client" &&
+          item.client === newWork.client &&
+          item.date === newWork.date &&
+          item.date !== "Date missing")
+    );
     if (duplicate) {
       setSelectedWorkId(duplicate.id);
       setActiveTab("board");
-      return "This card already exists. Opened existing card.";
+      return {
+        close: true,
+        message: "This card already exists. Opened existing card."
+      };
     }
 
     setWorkItems((items) => [newWork, ...items]);
@@ -336,7 +381,8 @@ export function OrynPrototype() {
     setActiveTab("board");
     setMetrics((current) => ({
       ...current,
-      cardsCreated: current.cardsCreated + 1
+      cardsCreated: current.cardsCreated + 1,
+      cardsCorrected: draft && draftHasEdits(draft) ? current.cardsCorrected + 1 : current.cardsCorrected
     }));
     if (newWork.gross) {
       setMoney((current) => ({
@@ -348,8 +394,10 @@ export function OrynPrototype() {
           id: `money-${newWork.id}`,
           label: newWork.client,
           amount: newWork.gross,
+          currency: newWork.currency,
           status: "Expected",
-          detail: `${newWork.title} · ${newWork.date}`
+          detail: `${newWork.title} · ${newWork.date}`,
+          workItemId: newWork.id
         },
         ...records
       ]);
@@ -359,7 +407,10 @@ export function OrynPrototype() {
       target: newWork.client,
       due: newWork.followUpDate
     });
-    return `Created ${newWork.title} and added a follow-up.`;
+    return {
+      close: true,
+      message: `Created ${newWork.title} and added a follow-up.`
+    };
   }
 
   function addFollowUp({
@@ -448,8 +499,20 @@ export function OrynPrototype() {
 
   function deleteWork(workId: string) {
     setWorkItems((items) => items.filter((item) => item.id !== workId));
-    setMoneyRecords((records) => records.filter((record) => record.id !== `money-${workId}`));
+    setMoneyRecords((records) =>
+      records.filter((record) => record.id !== `money-${workId}` && record.workItemId !== workId)
+    );
     setSelectedWorkId(null);
+  }
+
+  function openLinkedWork(workId: string) {
+    if (!workItems.some((item) => item.id === workId)) {
+      return;
+    }
+
+    setSelectedWorkId(workId);
+    setActiveTab("board");
+    setShowAgency(false);
   }
 
   function deleteRawSource(workId: string) {
@@ -516,6 +579,7 @@ export function OrynPrototype() {
     setFollowUps(isCleanTesterMode ? [] : initialFollowUps);
     setPortfolioItems(isCleanTesterMode ? [] : initialPortfolioItems);
     setMetrics(defaultMetrics);
+    setArtifacts([]);
     setSelectedWorkId(null);
     setSelectedPersonId(null);
     setActiveTab("today");
@@ -584,18 +648,12 @@ export function OrynPrototype() {
         <>
           {activeTab === "today" ? (
             <TodayScreen
-              followUps={followUps}
-              isCleanTesterMode={cleanTesterMode}
-              mode={mode}
-              workItems={workItems}
+              todaySignals={todaySignals}
               onPasteMessage={pasteTesterMessage}
               onOpenWork={(workId) => {
                 setSelectedWorkId(workId);
                 setActiveTab("board");
               }}
-              onOpenArchive={() => setActiveTab("portfolio")}
-              onResetData={resetPrototypeData}
-              onStartMvpTest={startMvpTest}
             />
           ) : null}
           {activeTab === "board" ? (
@@ -624,6 +682,7 @@ export function OrynPrototype() {
               records={moneyRecords}
               onMarkRecordPaid={markMoneyRecordPaid}
               onMoneyCapture={() => openCapture("money", "Speak")}
+              onOpenWork={openLinkedWork}
               onUpdateMoneySettings={updateMoneySettings}
             />
           ) : null}

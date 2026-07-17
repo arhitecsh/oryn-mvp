@@ -9,7 +9,13 @@ export function cn(...classes: Array<string | false | null | undefined>) {
 }
 
 export function formatCurrency(amount: number, currency = "$") {
-  return `${currency}${amount.toLocaleString("en-US")}`;
+  const symbol =
+    currency === "EUR" ? "€" :
+    currency === "RUB" ? "₽" :
+    currency === "TL" ? "₺" :
+    currency === "USD" ? "$" :
+    currency;
+  return `${symbol}${amount.toLocaleString("en-US")}`;
 }
 
 function getInitials(value: string) {
@@ -211,7 +217,7 @@ export function WorkCard({ item, onClick }: { item: WorkItem; onClick?: () => vo
           <p className="mt-1 text-ink">{item.nextActions[0] || "No next action"}</p>
         </div>
         <div className="text-right">
-          <p className="font-semibold text-ink">{item.gross ? formatCurrency(item.gross) : item.rate}</p>
+          <p className="font-semibold text-ink">{item.gross ? formatCurrency(item.gross, item.currency) : item.rate}</p>
           {hasRisk || hasMissing ? (
             <p className="mt-1 inline-flex items-center gap-1 text-xs text-ink">
               <AlertCircle size={12} /> {hasMissing ? `${item.missingFields.length} missing` : "Risk"}
@@ -282,32 +288,46 @@ export function PortfolioCard({ item }: { item: PortfolioItem }) {
 
 export function MoneyRecordRow({
   onMarkPaid,
+  onOpenWork,
   record
 }: {
   onMarkPaid?: (record: MoneyRecord) => void;
+  onOpenWork?: (workId: string) => void;
   record: MoneyRecord;
 }) {
   const isRisk = record.status === "Overdue";
+  const linked = Boolean(record.workItemId && onOpenWork);
+  const Element = linked ? "button" : "div";
 
   return (
-    <div className="mb-2 flex items-center justify-between gap-3 rounded-[20px] bg-white/58 px-4 py-3 last:mb-0">
+    <Element
+      onClick={() => {
+        if (record.workItemId) {
+          onOpenWork?.(record.workItemId);
+        }
+      }}
+      className="mb-2 flex w-full items-center justify-between gap-3 rounded-[20px] bg-white/58 px-4 py-3 text-left last:mb-0 active:scale-[0.99]"
+    >
       <div>
         <p className="text-sm font-medium text-ink">{record.label}</p>
-        <p className="mt-1 text-xs text-muted">{record.detail}</p>
+        <p className="mt-1 text-xs text-muted">{linked ? `${record.detail} · Open work` : record.detail}</p>
       </div>
       <div className="text-right">
-        <p className="text-sm font-semibold text-ink">{formatCurrency(record.amount)}</p>
+        <p className="text-sm font-semibold text-ink">{formatCurrency(record.amount, record.currency)}</p>
         <StatusLabel tone={isRisk ? "risk" : "neutral"}>{record.status}</StatusLabel>
         {onMarkPaid && record.status !== "Paid" ? (
           <button
-            onClick={() => onMarkPaid(record)}
+            onClick={(event) => {
+              event.stopPropagation();
+              onMarkPaid(record);
+            }}
             className="mt-2 rounded-full bg-mint px-2 py-1 text-[11px] font-medium text-ink active:scale-[0.98]"
           >
             Mark paid
           </button>
         ) : null}
       </div>
-    </div>
+    </Element>
   );
 }
 
