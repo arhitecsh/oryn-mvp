@@ -28,12 +28,14 @@ import {
   buildWorkFromCapture,
   extractKnownClient,
   getCaptureText,
+  isMeaningfulCaptureText,
   slugify
 } from "@/lib/capture-parser";
 import { getTodaySignals } from "@/lib/today-signals";
 import type {
   CapturePayload,
   CaptureContext,
+  CaptureResult,
   CaptureTab,
   FollowUp,
   ModeKey,
@@ -294,8 +296,17 @@ export function OrynPrototype() {
     setSelectedModes((current) => (current.includes(nextMode) ? current : [nextMode, ...current]));
   }
 
-  function handleCaptureConfirm(context: CaptureContext, payload: CapturePayload) {
+  function handleCaptureConfirm(context: CaptureContext, payload: CapturePayload): CaptureResult {
     const text = getCaptureText(payload);
+    if (!isMeaningfulCaptureText(text, context)) {
+      return {
+        message: context === "money"
+          ? "Add an amount or payment detail before saving."
+          : "Add a work type, date, client, time, or payment detail before creating work.",
+        tone: "error"
+      };
+    }
+
     const client = extractKnownClient(text);
 
     setMetrics((current) => ({
@@ -325,9 +336,12 @@ export function OrynPrototype() {
         target: client,
         due: "Today"
       });
-      return moneyUpdate.balanceAmount
-        ? `Added $${moneyUpdate.balanceAmount} to balance and saved the payment loop.`
-        : "Saved a payment follow-up.";
+      return {
+        close: true,
+        message: moneyUpdate.balanceAmount
+          ? `Added $${moneyUpdate.balanceAmount} to balance and saved the payment loop.`
+          : "Saved a payment follow-up."
+      };
     }
 
     const newWork = buildWorkFromCapture(payload, context);
@@ -335,7 +349,10 @@ export function OrynPrototype() {
     if (duplicate) {
       setSelectedWorkId(duplicate.id);
       setActiveTab("board");
-      return "This card already exists. Opened existing card.";
+      return {
+        close: true,
+        message: "This card already exists. Opened existing card."
+      };
     }
 
     setWorkItems((items) => [newWork, ...items]);
@@ -355,8 +372,10 @@ export function OrynPrototype() {
           id: `money-${newWork.id}`,
           label: newWork.client,
           amount: newWork.gross,
+          currency: newWork.currency,
           status: "Expected",
-          detail: `${newWork.title} · ${newWork.date}`
+          detail: `${newWork.title} · ${newWork.date}`,
+          workItemId: newWork.id
         },
         ...records
       ]);
@@ -366,7 +385,10 @@ export function OrynPrototype() {
       target: newWork.client,
       due: newWork.followUpDate
     });
-    return `Created ${newWork.title} and added a follow-up.`;
+    return {
+      close: true,
+      message: `Created ${newWork.title} and added a follow-up.`
+    };
   }
 
   function addFollowUp({
@@ -455,8 +477,20 @@ export function OrynPrototype() {
 
   function deleteWork(workId: string) {
     setWorkItems((items) => items.filter((item) => item.id !== workId));
-    setMoneyRecords((records) => records.filter((record) => record.id !== `money-${workId}`));
+    setMoneyRecords((records) =>
+      records.filter((record) => record.id !== `money-${workId}` && record.workItemId !== workId)
+    );
     setSelectedWorkId(null);
+  }
+
+  function openLinkedWork(workId: string) {
+    if (!workItems.some((item) => item.id === workId)) {
+      return;
+    }
+
+    setSelectedWorkId(workId);
+    setActiveTab("board");
+    setShowAgency(false);
   }
 
   function deleteRawSource(workId: string) {
@@ -625,6 +659,7 @@ export function OrynPrototype() {
               records={moneyRecords}
               onMarkRecordPaid={markMoneyRecordPaid}
               onMoneyCapture={() => openCapture("money", "Speak")}
+              onOpenWork={openLinkedWork}
               onUpdateMoneySettings={updateMoneySettings}
             />
           ) : null}

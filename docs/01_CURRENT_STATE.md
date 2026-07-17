@@ -1,6 +1,6 @@
 # Current State
 
-Last updated: 2026-07-08
+Last updated: 2026-07-11
 
 ## Status
 
@@ -21,24 +21,29 @@ Implemented:
 - mobile-first app shell
 - landing screen
 - onboarding screen
-- bottom navigation with Radar, Cards, centered Capture, Money, People
-- Radar tab
-- Cards tab
+- bottom navigation with Today, Work, centered Capture, Money, People
+- Today tab
+- Work tab
 - Money tab
 - People tab
-- Archive screen reachable from a secondary Radar action
+- Archive screen reachable from a secondary Today action
 - Capture bottom sheet
 - polished protruding central Capture button with soft event-horizon styling
 - compact multi-select onboarding and work-mode switcher
 - simple local parser
 - improved Capture date and missing-field parsing for English/Russian tester examples
+- expanded deterministic Capture parsing for Russian money, currency, hourly-rate, time-range, and brand/client examples
+- Capture closes after successful work, money, or duplicate-confirm actions while staying open for insufficient input
 - duplicate prevention for repeated Capture card confirmation
-- dynamic current date on Radar
+- linked Money records can open their source Work detail when a work item created the payment row
+- dynamic current date on Today
 - neutral fictional mock data
 - clean tester mode at `?test=clean`
 - empty tester state with separate localStorage
-- compact tester intro card in empty Radar/Cards
+- compact tester intro card in empty Today/Work
+- first-test naming pass: Radar is now visible as Today, Cards as Work, and Capture Paste as Text
 - reset test data action for clean tester mode
+- lightweight parser smoke test script
 - localStorage persistence
 - local reset flow
 - phone testing command
@@ -68,10 +73,10 @@ Preserve:
 - rounded UI
 - gradient progress bars
 - black Record button with white inner dot and gradient ring
-- minimal Radar
+- minimal Today
 - Money details hidden by default
 - People as avatar rows
-- Cards with status/calendar views
+- Work with status/calendar views
 
 Avoid:
 
@@ -79,7 +84,7 @@ Avoid:
 - generic CRM look
 - finance/accounting feel
 - dense stats on first screen
-- too many numbers in Radar
+- too many numbers in Today
 
 ## Current code map
 
@@ -89,12 +94,13 @@ Main files:
 - app/globals.css — global Tailwind and base visual style
 - components/oryn-prototype.tsx — main state and app orchestration
 - components/app-shell.tsx — mobile frame, header, bottom navigation, centered Capture button
-- components/screens.tsx — landing, onboarding, Radar, Cards, Money, People, Archive screens, compact mode switcher
+- components/screens.tsx — landing, onboarding, Today, Work, Money, People, Archive screens, compact mode switcher
 - components/capture-sheet.tsx — capture modal / bottom sheet
 - components/ui.tsx — shared UI components
 - lib/types.ts — TypeScript product types
 - lib/mock-data.ts — demo data
 - lib/capture-parser.ts — local prototype parser with English/Russian date and booking-term hints
+- scripts/parser-smoke-test.mjs — focused parser regression checks without new dependencies
 
 ## Immediate next step
 
