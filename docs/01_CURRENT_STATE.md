@@ -11,7 +11,8 @@ The V1 Development Tree (B1-B15) and shared project context are now in `main`.
 - B2 Today Surface is merged.
 - B3 Capture -> Draft Situation is merged.
 - B4 Situation Detail Screen is merged.
-- B5 People <-> Situation Link is implemented on `feature/B5-people-link` (pending review).
+- B5 People <-> Situation Link is merged.
+- B6 Money Layer <-> Situation Link is implemented on `feature/B6-money-link` (pending review). This completes Phase 1 (B1-B6).
 - PR #1 completed roadmap and documentation setup only.
 - The full B1 Situation data-model migration is still planned; the app remains primarily `WorkItem`-backed.
 
@@ -27,6 +28,7 @@ Implemented:
 - text Artifacts stored locally and linked to captured work cards
 - Situation Detail screen (B4): assertions with confirm/retract, linked person, money breakdown, watches with add-watch, proposed action approval, and event history/timeline
 - People <-> Situation link (B5): person detail shows linked situations, expected/received money, and opens a situation; people derived live from situations so links never go stale
+- Money <-> Situation link (B6): Money details show Overdue/Invoiced/Expected/Received buckets with totals and per-situation drill-down; tapping a record opens its situation; snapshot stats derived from records
 - local Money and follow-up flows
 
 Not implemented:
@@ -44,6 +46,7 @@ Not implemented:
 - `components/screens.tsx` - Today, Work, Money, People, and Archive screens
 - `components/screens/SituationDetailScreen.tsx` - Situation detail (assertions, people, money, watches, actions, history) + card edit panel
 - `lib/people-utils.ts` - derives People from Situations (link + money summary)
+- `lib/money-utils.ts` - Money aggregation buckets + snapshot from records
 - `lib/capture-parser.ts` - deterministic prototype parser
 - `lib/capture-adapter.ts` - draft and Artifact adapter over the local parser
 - `lib/types.ts` - current TypeScript product types
@@ -51,8 +54,8 @@ Not implemented:
 
 ## Immediate next step
 
-1. Review + manual mobile QA for B5: open People, check each contact shows its situation count and money, open a person, tap a linked situation to open its detail, and confirm the reverse (Situation detail -> person -> back).
-2. After B5 merges, start B6 Money Layer <-> Situation Link.
+1. Review + manual mobile QA for B6: open Money, Show details, expand a bucket (Overdue/Invoiced/Expected/Received), tap a linked record to open its situation, mark one paid and confirm it moves to Received.
+2. Phase 1 (B1-B6) is functionally complete; next is Phase 2 (B7 Supabase schema). Do not start backend before the mobile QA pass across B4-B6 and a green product review.
 
 ## Product direction
 

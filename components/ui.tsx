@@ -305,14 +305,15 @@ export function MoneyRecordRow({
   record: MoneyRecord;
 }) {
   const isRisk = record.status === "Overdue";
-  const linked = Boolean(record.workItemId && onOpenWork);
+  const targetId = record.situationId || record.workItemId;
+  const linked = Boolean(targetId && onOpenWork);
   const Element = linked ? "button" : "div";
 
   return (
     <Element
       onClick={() => {
-        if (record.workItemId) {
-          onOpenWork?.(record.workItemId);
+        if (targetId) {
+          onOpenWork?.(targetId);
         }
       }}
       className="mb-2 flex w-full items-center justify-between gap-3 rounded-[20px] bg-white/58 px-4 py-3 text-left last:mb-0 active:scale-[0.99]"
