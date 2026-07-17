@@ -13,7 +13,7 @@ import { cn } from "./ui";
 
 const navItems: { key: TabKey; label: string; icon: typeof CalendarDays }[] = [
   { key: "today", label: "Today", icon: CalendarDays },
-  { key: "board", label: "Cards", icon: BriefcaseBusiness },
+  { key: "board", label: "Work", icon: BriefcaseBusiness },
   { key: "money", label: "Money", icon: CircleDollarSign },
   { key: "people", label: "People", icon: UsersRound }
 ];

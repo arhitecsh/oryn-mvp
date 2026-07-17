@@ -43,7 +43,10 @@ export interface WorkItem {
   status: WorkStatus;
   date: string;
   time: string;
+  startTime?: string;
+  endTime?: string;
   rate: string;
+  rateUnit?: "hour" | "day" | "flat";
   gross: number;
   net: number;
   currency: string;
@@ -58,6 +61,7 @@ export interface WorkItem {
   sourceChannel: string;
   sourceSnippet: string;
   notes: string;
+  artifactId?: string;
   assertions?: TodayAssertion[];
   proposedAction?: string | TodayProposedAction;
   todayStatus?: "needs_decision";
@@ -118,8 +122,10 @@ export interface MoneyRecord {
   id: string;
   label: string;
   amount: number;
+  currency?: string;
   status: "Expected" | "Overdue" | "Pending" | "Paid" | "Upcoming";
   detail: string;
+  workItemId?: string;
 }
 
 export interface MoneySnapshot {
@@ -135,6 +141,12 @@ export interface MoneySnapshot {
 export interface CapturePayload {
   text: string;
   tab: CaptureTab;
+}
+
+export interface CaptureResult {
+  close?: boolean;
+  message: string;
+  tone?: "success" | "error";
 }
 
 export interface MvpMetrics {
@@ -172,4 +184,35 @@ export interface AgencyAssignment {
     status: "Sent" | "Seen" | "Confirmed" | "Waiting";
     lastUpdate: string;
   }[];
+}
+
+export type AssertionKind = "observed" | "inference" | "user_confirmed";
+
+export type DraftFieldId = "client" | "type" | "date" | "time" | "money";
+
+export interface DraftField {
+  id: DraftFieldId;
+  label: string;
+  value: string;
+  kind: AssertionKind;
+  missing: boolean;
+}
+
+export interface Artifact {
+  id: string;
+  kind: "text";
+  rawContent: string;
+  sourceChannel: CaptureTab;
+  context: CaptureContext;
+  ingestedAt: string;
+}
+
+export interface DraftSituation {
+  work: WorkItem;
+  fields: DraftField[];
+  confidence: ConfidenceLevel;
+  missingFields: string[];
+  rawText: string;
+  sourceTab: CaptureTab;
+  edited: boolean;
 }
