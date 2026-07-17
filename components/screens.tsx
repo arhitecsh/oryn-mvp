@@ -17,6 +17,7 @@ import { agencyAssignments, modeOptions, userProfile } from "@/lib/mock-data";
 import type {
   AgencyAssignment,
   ModeKey,
+  MoneyBucket,
   MoneyRecord,
   MoneySnapshot,
   Person,
@@ -45,6 +46,7 @@ import {
 
 export { TodayScreen } from "./screens/TodayScreen";
 import { SituationDetailScreen, type AddWatchInput } from "./screens/SituationDetailScreen";
+import { computeMoneySnapshot, getMoneyBreakdown } from "@/lib/money-utils";
 
 const statusOrder: WorkStatus[] = ["New", "Waiting", "Option", "Confirmed", "Done", "Paid"];
 const shortModeLabel: Record<ModeKey, string> = {
@@ -605,8 +607,8 @@ export function MoneyScreen({
     ? Math.min(100, Math.round((money.currentBalance / money.monthlyTarget) * 100))
     : 0;
   const remainingToGoal = Math.max(money.monthlyTarget - money.currentBalance, 0);
-  const unpaid = records.filter((record) => ["Overdue", "Pending", "Upcoming"].includes(record.status));
-  const expected = records.filter((record) => record.status === "Expected" || record.status === "Upcoming");
+  const breakdown = getMoneyBreakdown(records);
+  const snapshot = computeMoneySnapshot(records, money);
 
   useEffect(() => {
     setBalanceDraft(String(money.currentBalance));
@@ -676,33 +678,65 @@ export function MoneyScreen({
 
       {detailsOpen ? (
         <>
-          <section>
-            <SectionHeader title="Unpaid first" />
-            <Card className="bg-peach p-2 shadow-none">
-              {unpaid.map((record) => (
-                <MoneyRecordRow key={record.id} record={record} onMarkPaid={onMarkRecordPaid} onOpenWork={onOpenWork} />
-              ))}
+          {breakdown.map((bucket) => (
+            <MoneyBucketSection
+              key={bucket.key}
+              bucket={bucket}
+              onMarkPaid={onMarkRecordPaid}
+              onOpenWork={onOpenWork}
+            />
+          ))}
+          {!breakdown.length ? (
+            <Card className="bg-mist text-center shadow-none">
+              <p className="text-sm text-muted">No money linked to situations yet.</p>
             </Card>
-          </section>
-
-          <section>
-            <SectionHeader title="Expected next" />
-            <Card className="bg-sky p-2 shadow-none">
-              {expected.map((record) => (
-                <MoneyRecordRow key={record.id} record={record} onMarkPaid={onMarkRecordPaid} onOpenWork={onOpenWork} />
-              ))}
-            </Card>
-          </section>
+          ) : null}
 
           <div className="grid grid-cols-2 gap-3">
-            <MoneyStat label="Confirmed" value={formatCurrency(money.confirmed)} />
-            <MoneyStat label="Expected" value={formatCurrency(money.expected)} />
-            <MoneyStat label="Pending" value={formatCurrency(money.pending)} />
-            <MoneyStat label="Overdue" value={formatCurrency(money.overdue)} />
+            <MoneyStat label="Confirmed" value={formatCurrency(snapshot.confirmed)} />
+            <MoneyStat label="Expected" value={formatCurrency(snapshot.expected)} />
+            <MoneyStat label="Invoiced" value={formatCurrency(snapshot.pending)} />
+            <MoneyStat label="Overdue" value={formatCurrency(snapshot.overdue)} />
           </div>
         </>
       ) : null}
     </div>
+  );
+}
+
+function MoneyBucketSection({
+  bucket,
+  onMarkPaid,
+  onOpenWork
+}: {
+  bucket: MoneyBucket;
+  onMarkPaid: (record: MoneyRecord) => void;
+  onOpenWork?: (workId: string) => void;
+}) {
+  const [open, setOpen] = useState(bucket.key === "overdue");
+
+  return (
+    <section>
+      <button
+        onClick={() => setOpen((value) => !value)}
+        className="flex w-full items-center justify-between gap-3 rounded-[22px] bg-white/62 px-4 py-3 text-left active:scale-[0.99]"
+      >
+        <div className="flex items-center gap-2">
+          <StatusLabel tone={bucket.tone}>{bucket.label}</StatusLabel>
+          <span className="text-xs text-muted">
+            {bucket.records.length} situation{bucket.records.length === 1 ? "" : "s"}
+          </span>
+        </div>
+        <p className="text-sm font-semibold text-ink">{formatCurrency(bucket.total)}</p>
+      </button>
+      {open ? (
+        <Card className="mt-2 bg-white/40 p-2 shadow-none">
+          {bucket.records.map((record) => (
+            <MoneyRecordRow key={record.id} record={record} onMarkPaid={onMarkPaid} onOpenWork={onOpenWork} />
+          ))}
+        </Card>
+      ) : null}
+    </section>
   );
 }
 

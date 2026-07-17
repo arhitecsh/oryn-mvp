@@ -137,6 +137,7 @@ export function SituationDetailScreen({
     () =>
       moneyRecords.filter(
         (record) =>
+          record.situationId === work.id ||
           record.workItemId === work.id ||
           record.id === `money-${work.id}` ||
           (record.label && record.label === work.client)

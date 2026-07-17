@@ -384,28 +384,35 @@ export const initialMoneyRecords: MoneyRecord[] = [
     label: "Sample booking fee",
     amount: 840,
     status: "Overdue",
-    detail: "Fee 24 days overdue"
+    detail: "Fee 24 days overdue",
+    situationId: "sample-booking-fee-card",
+    kind: "overdue"
   },
   {
     id: "pending-test-payment",
     label: "Pending test payment",
     amount: 420,
     status: "Pending",
-    detail: "Awaiting confirmation"
+    detail: "Awaiting confirmation",
+    situationId: "creative-collab-test",
+    kind: "invoiced"
   },
   {
     id: "example-payout",
     label: "Example payout",
     amount: 650,
     status: "Upcoming",
-    detail: "Due in 7 days"
+    detail: "Due in 7 days",
+    kind: "expected"
   },
   {
     id: "confirmed-sample-booking",
     label: "Confirmed sample booking",
     amount: 1260,
     status: "Expected",
-    detail: "Jul 3-5 booking"
+    detail: "Jul 3-5 booking",
+    situationId: "northline-booking",
+    kind: "expected"
   }
 ];
 

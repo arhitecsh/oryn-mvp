@@ -145,6 +145,8 @@ export interface Person {
   totalMoneyReceived?: number;
 }
 
+export type MoneyKind = "expected" | "invoiced" | "received" | "overdue" | "expense";
+
 export interface MoneyRecord {
   id: string;
   label: string;
@@ -153,6 +155,18 @@ export interface MoneyRecord {
   status: "Expected" | "Overdue" | "Pending" | "Paid" | "Upcoming";
   detail: string;
   workItemId?: string;
+  situationId?: string;
+  kind?: MoneyKind;
+}
+
+export type MoneyBucketKey = "expected" | "invoiced" | "received" | "overdue";
+
+export interface MoneyBucket {
+  key: MoneyBucketKey;
+  label: string;
+  tone: "open" | "risk" | "paid";
+  total: number;
+  records: MoneyRecord[];
 }
 
 export interface MoneySnapshot {
