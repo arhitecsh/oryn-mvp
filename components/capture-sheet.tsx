@@ -1,16 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Clipboard, ImageUp, MessageCircleQuestion, Mic, X } from "lucide-react";
-import type { CaptureContext, CapturePayload, CaptureTab } from "@/lib/types";
+import type { CaptureContext, CapturePayload, CaptureResult, CaptureTab } from "@/lib/types";
 import { cn, PrimaryButton, SecondaryButton } from "./ui";
 
-const tabs: { label: CaptureTab; icon: typeof Mic }[] = [
-  { label: "Speak", icon: Mic },
-  { label: "Paste", icon: Clipboard },
-  { label: "Screenshot", icon: ImageUp },
-  { label: "Ask", icon: MessageCircleQuestion }
+const tabs: { label: CaptureTab; displayLabel: string; icon: typeof Mic }[] = [
+  { label: "Speak", displayLabel: "Speak", icon: Mic },
+  { label: "Paste", displayLabel: "Text", icon: Clipboard },
+  { label: "Screenshot", displayLabel: "Screenshot", icon: ImageUp },
+  { label: "Ask", displayLabel: "Ask", icon: MessageCircleQuestion }
 ];
+
+function captureSourceLabel(tab: CaptureTab) {
+  return tab === "Paste" ? "Text" : tab;
+}
 
 export function CaptureSheet({
   context,
@@ -25,18 +29,20 @@ export function CaptureSheet({
   initialTab: CaptureTab;
   open: boolean;
   onClose: () => void;
-  onConfirm: (context: CaptureContext, payload: CapturePayload) => string;
+  onConfirm: (context: CaptureContext, payload: CapturePayload) => CaptureResult;
 }) {
   const [activeTab, setActiveTab] = useState<CaptureTab>(initialTab);
   const [input, setInput] = useState("");
   const [processed, setProcessed] = useState(false);
-  const [success, setSuccess] = useState("");
+  const [result, setResult] = useState<CaptureResult | null>(null);
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     if (open) {
       setActiveTab(initialTab);
       setProcessed(false);
-      setSuccess("");
+      setResult(null);
+      submittingRef.current = false;
       setInput(
         initialText ||
           (context === "money"
@@ -68,18 +74,30 @@ export function CaptureSheet({
           "Add payment follow-up when money is owed."
         ]
       : [
-          `Source: ${activeTab}.`,
+          `Source: ${captureSourceLabel(activeTab)}.`,
           "Create editable job card.",
           "Mark missing fields for manual check.",
           "Add next action and follow-up."
         ];
 
   function handleConfirm() {
-    const message = onConfirm(context, {
+    if (submittingRef.current) {
+      return;
+    }
+
+    submittingRef.current = true;
+    const nextResult = onConfirm(context, {
       tab: activeTab,
       text: previewText
     });
-    setSuccess(message);
+    setResult(nextResult);
+
+    if (nextResult.close) {
+      onClose();
+      return;
+    }
+
+    submittingRef.current = false;
     setProcessed(false);
   }
 
@@ -113,7 +131,7 @@ export function CaptureSheet({
                   onClick={() => {
                     setActiveTab(tab.label);
                     setProcessed(false);
-                    setSuccess("");
+                    setResult(null);
                   }}
                   className={cn(
                     "flex min-h-16 flex-col items-center justify-center gap-1 rounded-[22px] text-xs font-medium transition active:scale-[0.98]",
@@ -121,7 +139,7 @@ export function CaptureSheet({
                   )}
                 >
                   <Icon size={18} strokeWidth={1.75} />
-                  {tab.label}
+                  {tab.displayLabel}
                 </button>
               );
             })}
@@ -146,11 +164,11 @@ export function CaptureSheet({
 
             {activeTab === "Paste" ? (
               <label className="block">
-                <span className="text-xs font-medium text-muted">Message or note</span>
+                <span className="text-xs font-medium text-muted">Paste or type a work message</span>
                 <textarea
                   value={input}
                   onChange={(event) => setInput(event.target.value)}
-                  placeholder="Paste a client message, booking note or payment update."
+                  placeholder="Paste or type a work message"
                   className="mt-2 min-h-32 w-full resize-none rounded-[22px] bg-mist p-3 text-sm leading-6 text-ink outline-none focus:bg-white"
                 />
               </label>
@@ -201,14 +219,14 @@ export function CaptureSheet({
             </div>
           ) : null}
 
-          {success ? (
-            <div className="mt-4 flex items-start gap-3 rounded-[24px] bg-mint p-4">
+          {result ? (
+            <div className={cn("mt-4 flex items-start gap-3 rounded-[24px] p-4", result.tone === "error" ? "bg-peach" : "bg-mint")}>
               <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/72">
                 <Check size={14} strokeWidth={1.75} />
               </div>
               <div>
-                <p className="text-sm font-semibold text-ink">Updated</p>
-                <p className="mt-1 text-sm leading-6 text-muted">{success}</p>
+                <p className="text-sm font-semibold text-ink">{result.tone === "error" ? "Check input" : "Updated"}</p>
+                <p className="mt-1 text-sm leading-6 text-muted">{result.message}</p>
               </div>
             </div>
           ) : null}

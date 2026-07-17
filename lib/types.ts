@@ -43,7 +43,10 @@ export interface WorkItem {
   status: WorkStatus;
   date: string;
   time: string;
+  startTime?: string;
+  endTime?: string;
   rate: string;
+  rateUnit?: "hour" | "day" | "flat";
   gross: number;
   net: number;
   currency: string;
@@ -118,8 +121,10 @@ export interface MoneyRecord {
   id: string;
   label: string;
   amount: number;
+  currency?: string;
   status: "Expected" | "Overdue" | "Pending" | "Paid" | "Upcoming";
   detail: string;
+  workItemId?: string;
 }
 
 export interface MoneySnapshot {
@@ -135,6 +140,12 @@ export interface MoneySnapshot {
 export interface CapturePayload {
   text: string;
   tab: CaptureTab;
+}
+
+export interface CaptureResult {
+  close?: boolean;
+  message: string;
+  tone?: "success" | "error";
 }
 
 export interface MvpMetrics {

@@ -427,7 +427,7 @@ export function BoardScreen({
           className="inline-flex items-center gap-2 rounded-[18px] bg-mist px-3 py-2 text-sm font-medium active:scale-[0.98]"
         >
           <ChevronLeft size={16} strokeWidth={1.75} />
-          Cards
+          Work
         </button>
 
         <section>
@@ -460,10 +460,12 @@ export function BoardScreen({
 
         <Card className="bg-white/62 p-0 shadow-none">
           <StatLine label="Dates" value={selectedWork.date} />
+          {selectedWork.startTime ? <StatLine label="Start" value={selectedWork.startTime} /> : null}
+          {selectedWork.endTime ? <StatLine label="End" value={selectedWork.endTime} /> : null}
           <StatLine label="Rate" value={selectedWork.rate} />
-          <StatLine label="Gross" value={formatCurrency(selectedWork.gross)} />
+          <StatLine label="Gross" value={formatCurrency(selectedWork.gross, selectedWork.currency)} />
           <StatLine label="Agency commission" value="See terms" />
-          <StatLine label="Net estimate" value={formatCurrency(selectedWork.net)} />
+          <StatLine label="Net estimate" value={formatCurrency(selectedWork.net, selectedWork.currency)} />
           <StatLine label="Location" value={selectedWork.location} />
           <StatLine label="Usage" value={selectedWork.usage} />
           <StatLine label="Agent" value={selectedWork.client} />
@@ -562,7 +564,7 @@ export function BoardScreen({
     <div className="space-y-6">
       <section>
         <p className="text-sm text-muted">Parsed from messages</p>
-        <h1 className="mt-2 font-serif text-4xl leading-tight">Job cards</h1>
+        <h1 className="mt-2 font-serif text-4xl leading-tight">Work</h1>
         <p className="mt-3 text-sm leading-6 text-muted">
           {copy.boardIntro} Open one status at a time, or switch to calendar.
         </p>
@@ -629,7 +631,7 @@ export function BoardScreen({
                 ))}
               {!workItems.some((item) => item.status === activeStatus) ? (
                 <Card className="bg-mist text-center shadow-none">
-                  <p className="text-sm text-muted">No cards here.</p>
+                  <p className="text-sm text-muted">No work here.</p>
                 </Card>
               ) : null}
             </div>
@@ -949,12 +951,14 @@ export function MoneyScreen({
   money,
   onMarkRecordPaid,
   onMoneyCapture,
+  onOpenWork,
   onUpdateMoneySettings,
   records
 }: {
   money: MoneySnapshot;
   onMarkRecordPaid: (record: MoneyRecord) => void;
   onMoneyCapture: () => void;
+  onOpenWork?: (workId: string) => void;
   onUpdateMoneySettings: (values: { currentBalance: number; monthlyTarget: number }) => void;
   records: MoneyRecord[];
 }) {
@@ -1041,7 +1045,7 @@ export function MoneyScreen({
             <SectionHeader title="Unpaid first" />
             <Card className="bg-peach p-2 shadow-none">
               {unpaid.map((record) => (
-                <MoneyRecordRow key={record.id} record={record} onMarkPaid={onMarkRecordPaid} />
+                <MoneyRecordRow key={record.id} record={record} onMarkPaid={onMarkRecordPaid} onOpenWork={onOpenWork} />
               ))}
             </Card>
           </section>
@@ -1050,7 +1054,7 @@ export function MoneyScreen({
             <SectionHeader title="Expected next" />
             <Card className="bg-sky p-2 shadow-none">
               {expected.map((record) => (
-                <MoneyRecordRow key={record.id} record={record} onMarkPaid={onMarkRecordPaid} />
+                <MoneyRecordRow key={record.id} record={record} onMarkPaid={onMarkRecordPaid} onOpenWork={onOpenWork} />
               ))}
             </Card>
           </section>
@@ -1142,7 +1146,7 @@ export function PeopleScreen({
         <p className="text-sm text-muted">People</p>
         <h1 className="mt-2 font-serif text-4xl leading-tight">Contacts</h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          People connected to cards and replies.
+          People connected to work and replies.
         </p>
       </section>
 
@@ -1170,7 +1174,7 @@ export function PortfolioScreen({
         <p className="text-sm text-muted">Archive</p>
         <h1 className="mt-2 font-serif text-4xl leading-tight">Work history</h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          A quiet record of completed cards. Not the core loop.
+          A quiet record of completed work. Not the core loop.
         </p>
       </section>
 
