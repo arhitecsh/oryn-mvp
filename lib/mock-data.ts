@@ -97,12 +97,23 @@ export const initialWorkItems: WorkItem[] = [
     sourceChannel: "Telegram forward",
     sourceSnippet: "Casting tomorrow 11:30 for Opal ecom. Location and rate to follow.",
     notes: "Bring updated digitals and simple black look.",
+    outcome: "Confirm the casting details before committing tomorrow morning.",
     assertions: [
       {
         id: "opal-call-time",
         label: "Call time moved to 11:30",
+        kind: "observed",
+        source: "Casting tomorrow 11:30 for Opal ecom.",
+        confidence: "High",
         confirmed: true,
         confirmedAt: recentIso
+      },
+      {
+        id: "opal-location-guess",
+        label: "Likely at the Opal studio (unconfirmed)",
+        kind: "inference",
+        source: "Location and rate to follow.",
+        confidence: "Low"
       }
     ],
     todayStatus: "needs_decision"
@@ -133,6 +144,23 @@ export const initialWorkItems: WorkItem[] = [
     sourceSnippet:
       "Northline confirmed 3 days, 420/day. Usage and final call time still missing.",
     notes: "Booker: Sample Booker. Three day booking. Commission estimate is 20%.",
+    outcome: "Lock usage and call time so the three-day hold is safe to keep.",
+    assertions: [
+      {
+        id: "northline-rate",
+        label: "Rate agreed at $420/day for 3 days",
+        kind: "observed",
+        source: "Northline confirmed 3 days, 420/day.",
+        confidence: "High"
+      },
+      {
+        id: "northline-usage",
+        label: "Usage still unconfirmed",
+        kind: "hypothesis",
+        source: "Usage and final call time still missing.",
+        confidence: "Low"
+      }
+    ],
     proposedAction: {
       id: "northline-call-sheet-reply",
       label: "Send reply: 'Ok, waiting for call sheet'",
@@ -164,10 +192,14 @@ export const initialWorkItems: WorkItem[] = [
     sourceChannel: "Email",
     sourceSnippet: "Call sheet attached. Friday 08:00, Studio 42, campaign social usage.",
     notes: "Call sheet received.",
+    outcome: "Everything confirmed — just review the call sheet before Friday.",
     assertions: [
       {
         id: "blue-hour-call-sheet",
         label: "Call sheet received for Friday 08:00",
+        kind: "observed",
+        source: "Call sheet attached. Friday 08:00, Studio 42.",
+        confidence: "High",
         confirmed: true,
         confirmedAt: recentIso
       }

@@ -47,10 +47,14 @@ import type {
   MvpMetrics,
   Person,
   PortfolioItem,
+  SituationEvent,
+  SituationEventKind,
   TabKey,
   TodaySignals,
+  TodayWatch,
   WorkItem
 } from "@/lib/types";
+import type { AddWatchInput } from "@/components/screens/SituationDetailScreen";
 
 type Stage = "landing" | "onboarding" | "app";
 
@@ -161,6 +165,10 @@ export function OrynPrototype() {
   const selectedPerson = useMemo(
     () => people.find((person) => person.id === selectedPersonId) || null,
     [people, selectedPersonId]
+  );
+  const selectedWorkPerson = useMemo(
+    () => (selectedWork ? people.find((person) => person.id === selectedWork.personId) || null : null),
+    [people, selectedWork]
   );
 
   useEffect(() => {
@@ -441,7 +449,16 @@ export function OrynPrototype() {
 
     setWorkItems((items) =>
       items.map((item) =>
-        item.id === work.id ? { ...item, status: "Paid", paymentStatus: "Paid", missingFields: [], risks: [] } : item
+        item.id === work.id
+          ? {
+              ...item,
+              status: "Paid",
+              paymentStatus: "Paid",
+              missingFields: [],
+              risks: [],
+              history: [makeEvent("marked_paid", "Marked paid", new Date().toISOString()), ...(item.history || [])]
+            }
+          : item
       )
     );
     setMoneyRecords((records) =>
@@ -495,6 +512,101 @@ export function OrynPrototype() {
       ...current,
       cardsCorrected: current.cardsCorrected + 1
     }));
+  }
+
+  function makeEvent(kind: SituationEventKind, label: string, at: string): SituationEvent {
+    return {
+      id: `event-${kind}-${Date.now()}-${Math.round(Math.random() * 1000)}`,
+      kind,
+      label,
+      at
+    };
+  }
+
+  function confirmAssertion(workId: string, assertionId: string) {
+    const at = new Date().toISOString();
+    setWorkItems((items) =>
+      items.map((item) => {
+        if (item.id !== workId) {
+          return item;
+        }
+
+        const target = (item.assertions || []).find((assertion) => assertion.id === assertionId);
+        return {
+          ...item,
+          assertions: (item.assertions || []).map((assertion) =>
+            assertion.id === assertionId
+              ? { ...assertion, confirmed: true, retracted: false, confirmedAt: at }
+              : assertion
+          ),
+          history: [makeEvent("assertion_confirmed", `Confirmed: ${target?.label ?? "assertion"}`, at), ...(item.history || [])]
+        };
+      })
+    );
+  }
+
+  function retractAssertion(workId: string, assertionId: string) {
+    const at = new Date().toISOString();
+    setWorkItems((items) =>
+      items.map((item) => {
+        if (item.id !== workId) {
+          return item;
+        }
+
+        const target = (item.assertions || []).find((assertion) => assertion.id === assertionId);
+        return {
+          ...item,
+          assertions: (item.assertions || []).map((assertion) =>
+            assertion.id === assertionId
+              ? { ...assertion, confirmed: false, retracted: true }
+              : assertion
+          ),
+          history: [makeEvent("assertion_retracted", `Retracted: ${target?.label ?? "assertion"}`, at), ...(item.history || [])]
+        };
+      })
+    );
+  }
+
+  function addWatch(workId: string, input: AddWatchInput) {
+    const at = new Date().toISOString();
+    const dueAt = new Date(Date.now() + Math.max(input.dueInDays, 1) * 24 * 60 * 60 * 1000).toISOString();
+    const watch: TodayWatch = {
+      id: `watch-${Date.now()}`,
+      label: input.label,
+      condition: input.condition || undefined,
+      dueAt,
+      active: true,
+      status: "active"
+    };
+    setWorkItems((items) =>
+      items.map((item) =>
+        item.id === workId
+          ? {
+              ...item,
+              watches: [watch, ...(item.watches || [])],
+              history: [makeEvent("watch_added", `Watch added: ${input.label}`, at), ...(item.history || [])]
+            }
+          : item
+      )
+    );
+  }
+
+  function approveAction(workId: string, label: string) {
+    const at = new Date().toISOString();
+    setWorkItems((items) =>
+      items.map((item) =>
+        item.id === workId
+          ? { ...item, history: [makeEvent("action_approved", `Approved: ${label}`, at), ...(item.history || [])] }
+          : item
+      )
+    );
+  }
+
+  function openPersonFromSituation(personId: string) {
+    setSelectedPersonId(personId);
+    setSelectedWorkId(null);
+    setActiveTab("people");
+    setShowAgency(false);
   }
 
   function deleteWork(workId: string) {
@@ -660,19 +772,26 @@ export function OrynPrototype() {
             <BoardScreen
               isCleanTesterMode={cleanTesterMode}
               mode={mode}
+              moneyRecords={moneyRecords}
               onAddFollowUp={addWorkFollowUp}
               onAddToPortfolio={addToPortfolio}
+              onAddWatch={addWatch}
               onAddWork={() => openCapture("work", "Paste")}
+              onApproveAction={approveAction}
               onBackFromDetail={() => setSelectedWorkId(null)}
+              onConfirmAssertion={confirmAssertion}
               onDeleteRawSource={deleteRawSource}
               onDeleteWork={deleteWork}
               onMarkPaid={markPaid}
+              onOpenPerson={openPersonFromSituation}
               onOpenWork={setSelectedWorkId}
               onPasteMessage={pasteTesterMessage}
               onResetData={resetPrototypeData}
+              onRetractAssertion={retractAssertion}
               onStartMvpTest={startMvpTest}
               onUpdateWork={updateWork}
               selectedWork={selectedWork}
+              selectedWorkPerson={selectedWorkPerson}
               workItems={workItems}
             />
           ) : null}
