@@ -34,6 +34,13 @@ import {
 import { applyDraftCorrections, draftHasEdits, makeArtifactFromCapture } from "@/lib/capture-adapter";
 import { getTodaySignals } from "@/lib/today-signals";
 import { derivePeople } from "@/lib/people-utils";
+import {
+  isSituationPaidAfterRecord,
+  markMoneyRecordsPaidForSituation,
+  markWorkItemPaid,
+  unpaidAmountForSituation
+} from "@/lib/payment-sync";
+import { linkedSituationId } from "@/lib/money-utils";
 import type {
   Artifact,
   CapturePayload,
@@ -452,34 +459,21 @@ export function OrynPrototype() {
       return;
     }
 
+    const paidAt = new Date().toISOString();
+    const eventId = `event-marked_paid-${Date.now()}-${Math.round(Math.random() * 1000)}`;
+    const paidAmount = unpaidAmountForSituation(moneyRecords, work.id);
+
     setWorkItems((items) =>
       items.map((item) =>
         item.id === work.id
-          ? {
-              ...item,
-              status: "Paid",
-              paymentStatus: "Paid",
-              missingFields: [],
-              risks: [],
-              history: [makeEvent("marked_paid", "Marked paid", new Date().toISOString()), ...(item.history || [])]
-            }
+          ? markWorkItemPaid(item, paidAt, eventId)
           : item
       )
     );
-    setMoneyRecords((records) =>
-      records.map((record) =>
-        record.label === work.client || record.id === `money-${work.id}`
-          ? { ...record, status: "Paid" as const, detail: "Marked paid" }
-          : record
-      )
-    );
+    setMoneyRecords((records) => markMoneyRecordsPaidForSituation(records, work.id));
     setMoney((current) => ({
       ...current,
-      currentBalance: current.currentBalance + work.net,
-      paid: current.paid + work.net,
-      expected: work.paymentStatus === "Expected" ? Math.max(current.expected - work.gross, 0) : current.expected,
-      pending: work.paymentStatus === "Pending" ? Math.max(current.pending - work.gross, 0) : current.pending,
-      overdue: work.paymentStatus === "Overdue" ? Math.max(current.overdue - work.gross, 0) : current.overdue
+      currentBalance: current.currentBalance + paidAmount
     }));
     setMetrics((current) => ({
       ...current,
@@ -492,18 +486,21 @@ export function OrynPrototype() {
       return;
     }
 
+    const situationId = linkedSituationId(record);
+    const paidAt = new Date().toISOString();
+    const eventId = `event-marked_paid-${Date.now()}-${Math.round(Math.random() * 1000)}`;
+
     setMoneyRecords((records) =>
       records.map((item) => (item.id === record.id ? { ...item, status: "Paid", detail: "Marked paid" } : item))
     );
+    if (situationId && isSituationPaidAfterRecord(moneyRecords, situationId, record.id)) {
+      setWorkItems((items) =>
+        items.map((item) => (item.id === situationId ? markWorkItemPaid(item, paidAt, eventId) : item))
+      );
+    }
     setMoney((current) => ({
       ...current,
-      currentBalance: current.currentBalance + record.amount,
-      paid: current.paid + record.amount,
-      pending: record.status === "Pending" ? Math.max(current.pending - record.amount, 0) : current.pending,
-      overdue: record.status === "Overdue" ? Math.max(current.overdue - record.amount, 0) : current.overdue,
-      expected: record.status === "Expected" || record.status === "Upcoming"
-        ? Math.max(current.expected - record.amount, 0)
-        : current.expected
+      currentBalance: current.currentBalance + record.amount
     }));
     setMetrics((current) => ({
       ...current,

@@ -24,6 +24,7 @@ import type {
   WorkItem,
   WorkStatus
 } from "@/lib/types";
+import { isMoneyRecordLinkedToSituation } from "@/lib/payment-sync";
 import {
   ActionRow,
   AIInsight,
@@ -134,15 +135,8 @@ export function SituationDetailScreen({
     : `Thanks, I have the key details for ${work.title}.`;
 
   const linkedMoney = useMemo(
-    () =>
-      moneyRecords.filter(
-        (record) =>
-          record.situationId === work.id ||
-          record.workItemId === work.id ||
-          record.id === `money-${work.id}` ||
-          (record.label && record.label === work.client)
-      ),
-    [moneyRecords, work.client, work.id]
+    () => moneyRecords.filter((record) => isMoneyRecordLinkedToSituation(record, work.id)),
+    [moneyRecords, work.id]
   );
 
   const moneyBuckets = useMemo(() => {

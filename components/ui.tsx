@@ -3,6 +3,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { AlertCircle, ArrowRight, Check, Clock, Copy, DollarSign, UserRound } from "lucide-react";
 import type { MoneyRecord, Person, PortfolioItem, WorkItem } from "@/lib/types";
+import { linkedSituationId } from "@/lib/money-utils";
 
 export function cn(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
@@ -305,7 +306,7 @@ export function MoneyRecordRow({
   record: MoneyRecord;
 }) {
   const isRisk = record.status === "Overdue";
-  const targetId = record.situationId || record.workItemId;
+  const targetId = linkedSituationId(record);
   const linked = Boolean(targetId && onOpenWork);
   const Element = linked ? "button" : "div";
 
