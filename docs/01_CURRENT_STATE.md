@@ -4,19 +4,24 @@ Last updated: 2026-07-11
 
 ## Status
 
-ORYN MVP 0.1 already exists as a frontend prototype.
+ORYN MVP 0.1 exists as a frontend prototype.
 
-The next step is not to start from zero.
+### Recent Work (Not Merged)
 
-The next step is to push the existing source code to GitHub, add structured project memory docs, deploy to Vercel, and prepare for testing.
+**branch: feature/B1-situations-data-model** (unpushed)
 
-## Current implementation
+- Created `docs/V1_DEVELOPMENT_TREE.md` — full development tree B1-B15 with leaf tasks
+- Created `handoffs/B1_HANDOFF.md` — notes on B1 scope and rollout plan
+- Attempted B1 (types migration) — reverted to HEAD to preserve existing code
+
+**No code changes merged.** The prototype is unchanged from `main`.
+
+### What actually exists in code
 
 Implemented:
-
 - Next.js app
 - React components
-- TypeScript types
+- TypeScript types (original: ModeKey, TabKey, WorkStatus, PaymentStatus, CaptureContext, CaptureTab, UserProfile, ModeOption, WorkItem, Person, MoneyRecord, PortfolioItem)
 - Tailwind styling
 - mobile-first app shell
 - landing screen
@@ -28,46 +33,25 @@ Implemented:
 - People tab
 - Archive screen reachable from a secondary Today action
 - Capture bottom sheet
-- polished protruding central Capture button with soft event-horizon styling
+- polished protruding central Capture button
 - compact multi-select onboarding and work-mode switcher
 - simple local parser
-- improved Capture date and missing-field parsing for English/Russian tester examples
-- expanded deterministic Capture parsing for Russian money, currency, hourly-rate, time-range, and brand/client examples
-- Capture closes after successful work, money, or duplicate-confirm actions while staying open for insufficient input
-- duplicate prevention for repeated Capture card confirmation
-- linked Money records can open their source Work detail when a work item created the payment row
-- dynamic current date on Today
-- neutral fictional mock data
-- clean tester mode at `?test=clean`
-- empty tester state with separate localStorage
-- compact tester intro card in empty Today/Work
-- first-test naming pass: Radar is now visible as Today, Cards as Work, and Capture Paste as Text
-- reset test data action for clean tester mode
-- lightweight parser smoke test script
 - localStorage persistence
-- local reset flow
 - phone testing command
 
 Not implemented:
-
-- backend
-- auth
-- Supabase
-- OpenAI API
+- backend, auth, database
 - real AI extraction
-- database
 - file/image parsing
-- notifications
-- calendar sync
-- WhatsApp/Telegram/email integration
 - payments
+- Telegram/WhatsApp integration
+- Watch/glasses
 
-## Current design direction
+### Current design direction
 
 Use soft premium mobile-first design.
 
 Preserve:
-
 - white/cream base
 - pastel fills
 - rounded UI
@@ -79,14 +63,13 @@ Preserve:
 - Work with status/calendar views
 
 Avoid:
-
 - dark cyber dashboard
 - generic CRM look
 - finance/accounting feel
 - dense stats on first screen
 - too many numbers in Today
 
-## Current code map
+### Current code map
 
 Main files:
 
