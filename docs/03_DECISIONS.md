@@ -1,97 +1,118 @@
 # Product Decisions
 
-## Decision 001 — ORYN is not starting as a generic life OS
+Last updated: 2026-07-18
 
-ORYN should start as a focused creative-work assistant.
+## Decision 001 - ORYN starts with professional continuity, not a generic life OS
 
-Reason:
+ORYN begins with work-related opportunities, people, money, commitments, and
+outcomes for independent professionals.
 
-A generic life OS is too broad and competes directly with large AI platforms.
+The long-term system can expand across professions and surfaces, but every
+addition must strengthen the same state model rather than create an unrelated
+module.
 
-A creative-work assistant has a clearer pain:
+## Decision 002 - Preserve calm, premium, mobile-first behavior
 
-- missed bookings
-- scattered messages
-- unpaid work
-- usage uncertainty
-- follow-up chaos
+ORYN should feel closer to a trustworthy system layer than a noisy AI product or
+corporate CRM. Calm is behavioral, not merely visual: bounded density, material
+change, clear responsibility, and no manufactured engagement.
 
----
+## Decision 003 - Capture is the primary input action
 
-## Decision 002 — Preserve the current mobile-first soft premium direction
+The user should be able to hand ORYN fragmented context faster than manually
+maintaining Notes, a spreadsheet, or CRM. Capture is not the entire value; it is
+the entrance to maintained continuity.
 
-The current visual direction should stay soft, calm, premium, and mobile-first.
+## Decision 004 - Today replaces Radar; People and Money are Situation views
 
-Reason:
+Radar/Cards are legacy product language.
 
-The target user is creative. A heavy black dashboard or accounting tool will feel wrong.
+- Today shows Know / Decide / Do / Watch as a State Delta.
+- Work contains living Situations.
+- People and Money remain clear dedicated surfaces, but derive meaning from
+  Situations rather than becoming independent systems.
 
-Preserve:
+## Decision 005 - Preserve source and epistemic status
 
-- pastel fills
-- rounded controls
-- minimal first-screen density
-- black Record button
-- soft cards
+Raw Artifacts are stored separately from interpretation. Important claims keep
+their source span, confidence, status, and correction history. Observed facts,
+inferences, recommendations, and user decisions must not collapse into one AI
+summary.
 
----
+## Decision 006 - High-impact actions use bounded autonomy
 
-## Decision 003 — Capture is the core action
+ORYN can prepare and monitor. Sending messages, changing commitments, moving
+money, or performing other consequential external actions requires explicit
+approval until a later, separately approved policy exists.
 
-The main behavior is not chat.
+## Decision 007 - Four months means App Store V1
 
-The user should quickly capture a work message and receive a structured job card.
+Date: 2026-07-18. Owner: Valeriy.
 
-Reason:
+The target is a working App Store V1 within four months, including iOS packaging,
+TestFlight, submission preparation, and App Store submission. It must not be
+silently reinterpreted as a closed web V1 followed by an unspecified launch.
 
-Manual CRM entry is too much friction.
+Engineering must report schedule risk honestly and reduce implementation scope
+where necessary without removing the reliable core, security baseline,
+notifications, minimal useful widget, or launch work.
 
-Capture must feel faster than writing things into Notes or a spreadsheet.
+Any change to this target requires a new explicit founder decision in this file.
 
----
+## Decision 008 - ORYN State OS is the internal product model
 
-## Decision 004 — Radar and Money must stay separate
+The canonical loop is:
 
-Radar is for urgency and work risk.
+`Capture -> Understanding -> Situation -> Action -> Watch -> Memory`
 
-Money is for balance, goals, unpaid, expected, and progress.
+The underlying trust model is:
 
-Reason:
+`Artifact -> Observation -> Entity -> Assertion -> Situation -> Decision -> Approved Action -> Outcome`
 
-Putting everything on the first screen makes the app feel noisy and finance-heavy.
+This model guides architecture and product behavior. It is not required as
+consumer-facing terminology.
 
----
+## Decision 009 - Professional Continuity is the primary category hypothesis
 
-## Decision 005 — Backend comes after prototype validation
+`State OS` explains the system internally. `Professional Continuity` currently
+best expresses the user value: work keeps context and momentum when the user
+stops carrying it all in working memory.
 
-Do not rush Supabase/auth/database before validating that users understand and want the workflow.
+This remains a category hypothesis to develop with product evidence and
+marketing work. `Situation Intelligence` is the reserve option.
 
-Reason:
+## Decision 010 - Watches create a Continuity Contract
 
-The current bottleneck is product clarity and usage habit, not backend infrastructure.
+A Watch is not a reminder label. It is an explicit transfer of monitoring
+responsibility with a condition, deadline, trigger, status, and visible reason
+for resurfacing.
 
----
+The intended user feeling is: **"ORYN has it."**
 
-## Decision 006 — First validation audience
+## Decision 011 - Today is a State Delta
 
-Start with 5-10 models, creators, photographers, stylists, or freelancers.
+Today prioritizes what changed since the user last looked. It should not repeat
+the full database or reward frequent checking. A quiet day is a valid and
+valuable state.
 
-Ask them to paste a real-ish booking/work message and observe behavior.
+## Decision 012 - ORYN follows an Attention Covenant
 
-Reason:
+ORYN interrupts only for material change, deadline risk, an approved Watch, or a
+decision that genuinely requires the user. Notification volume is not a success
+metric.
 
-The highest-risk question is whether users understand and trust the capture-to-card workflow.
+## Decision 013 - Compounding memory is the long-term moat hypothesis
 
----
+The defensible asset is not raw message storage. It is the permissioned chain:
 
-## Decision 007 — App Store only after B15
+`source -> interpretation -> correction -> decision -> outcome -> learned rule`
 
-Date: 2026-07-17. Author: Valeriy.
+Decision Memory, Personal Rulebook, and Professional Operating Baseline are
+later product expressions of this chain. V1 should preserve the data needed for
+them without forcing all three into the first release UI.
 
-V1 scope is the development tree B1–B15 (docs/V1_DEVELOPMENT_TREE.md): closed web/TestFlight version, fully built and user-tested.
+## Decision 014 - GitHub is the operational source of truth
 
-App Store preparation (native shell, push notifications, submission) starts only after B15 is completed and tested. The "4 months to App Store" target from the master context is reinterpreted as "4 months to tested closed V1"; App Store submission is a separate phase after it.
-
-Reason:
-
-The B1–B15 tree sums to 10–16 weeks without native shell, push infrastructure, or App Store review. Shipping an unreliable extraction product to the App Store is a bigger risk than shipping later.
+Code, decisions, current state, roadmap, and handoffs must agree. Completion is
+determined by code and acceptance criteria, not by branch or PR names. Meaningful
+changes update documentation in the same PR.

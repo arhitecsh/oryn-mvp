@@ -5,6 +5,12 @@
 **Authors:** Valeriy (founder) + Arseniy (dev)  
 **Context:** Master Context v4, current prototype (Next.js 15, React 19, TypeScript, Tailwind, localStorage, mock data)
 
+**Release constraint:** This tree supports, but does not replace,
+`ROADMAP_4_MONTH_APP_STORE.md`. The V1 target is App Store submission within 16
+weeks. B1-B15 alone are not release completion; iOS/TestFlight/submission work is
+required in B16-B18 below. Phase estimates must be timeboxed and may overlap on
+independent tracks.
+
 ---
 
 ## Общие правила дерева
@@ -476,7 +482,8 @@
 
 ## ФАЗА 4 — Security, QA, Launch (2–3 недели)
 
-> **Цель:** Production-ready closed V1. Security baseline, observability, user testing.
+> **Цель:** Production-ready release candidate. Security baseline,
+> observability, TestFlight-oriented usage, and blocker fixes before launch.
 
 ---
 
@@ -507,7 +514,7 @@
 - Нет PII в событиях
 
 **Риски:**
-- Ad blockers блокируют PostHog → не критично для closed V1
+- Ad blockers блокируют PostHog → не критично для release candidate
 
 **Rollback:** Удалить пакеты, оставить console.log.
 
@@ -585,6 +592,39 @@
 
 ---
 
+## ФАЗА 5 — iOS & App Store Launch (overlapping, complete by week 16)
+
+> **Цель:** Превратить reliable core в публичную iPhone V1 и отправить её в App
+> Store в пределах четырёх месяцев.
+
+### B16 — iOS Shell + TestFlight
+
+**Цель:** Выбрать и реализовать минимальный production iOS shell, signing,
+permissions и TestFlight distribution.
+
+**Acceptance:** clean install открывает основной flow; auth/session работают;
+safe areas и keyboard проверены; signed build доступен в TestFlight.
+
+### B17 — Notifications + Minimal Widget
+
+**Цель:** Доставлять только material Watch changes и дать один полезный widget с
+quick Capture/следующим важным состоянием.
+
+**Acceptance:** push permission и delivery работают; duplicate triggers
+предотвращены; widget обновляется; причины уведомления понятны; quiet behavior
+проверено.
+
+### B18 — Security, Legal, Store Submission
+
+**Цель:** Privacy/security review, export/delete verification, App Store assets,
+privacy labels, reviewer account, final build и submission.
+
+**Acceptance:** нет известных critical security/data-loss issues; launch
+checklist подписан Валерием и Арсением; приложение отправлено на App Review до
+конца недели 16.
+
+---
+
 ## Cross-cutting — Engineering Rules
 
 ### Anti-goals (не делаем в V1)
@@ -650,6 +690,7 @@
 - Фаза 2: B7 → B8 → B9 → B10
 - Фаза 3: B11 → B12
 - Фаза 4: B13 → B14 → B15
+- Фаза 5: B16 → B17 → B18 (частично параллельно Фазам 3–4)
 
 ### Чек-лист перед стартом каждой фазы
 - [ ] Предыдущая фаза merged и задеплоена на preview

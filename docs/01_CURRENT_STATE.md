@@ -1,62 +1,91 @@
 # Current State
 
-Last updated: 2026-07-17
+Last updated: 2026-07-18
 
 ## Status
 
-ORYN MVP 0.1 is a frontend prototype for validating Capture, Today, Work, Money, and People with real creative freelancers.
+ORYN is a mobile-first frontend prototype transitioning from a booking-card
+model to ORYN State OS.
 
-The V1 Development Tree (B1-B15) and shared project context are now in `main`.
+The product currently demonstrates Today, Work, Capture, Situation Detail,
+People, and Money. Production persistence, auth, sync, native iOS packaging,
+notifications, and App Store distribution are not implemented.
 
-- B2 Today Surface is merged.
-- B3 Capture -> Draft Situation is merged.
-- B4 Situation Detail Screen is merged.
-- B5 People <-> Situation Link is merged.
-- B6 Money Layer <-> Situation Link is implemented on `feature/B6-money-link` (pending review). This completes Phase 1 (B1-B6).
-- PR #1 completed roadmap and documentation setup only.
-- The full B1 Situation data-model migration is still planned; the app remains primarily `WorkItem`-backed.
+## Repository truth
 
-## Current implementation
+Implemented on `main`:
 
-Implemented:
+- Next.js, React, TypeScript, Tailwind, mobile app shell;
+- Today surface with Know / Decide / Do / Watch signals;
+- Work list and Situation Detail behavior;
+- Capture -> editable draft with source, confidence, corrections, and duplicate
+  prevention;
+- local Artifact storage;
+- People <-> Situation navigation and derived money summaries;
+- Money <-> Situation drill-down and local payment-state updates;
+- localStorage persistence and clean tester mode;
+- deterministic Russian/English parser;
+- initial AI Capture API/fallback implementation and Zod schemas.
+- Vercel/build repair on PR #8: lockfile synchronized with the added `zod`
+  dependency, AI route schema import corrected, and unreachable Capture checks
+  removed; typecheck, production build, and existing smoke tests pass locally.
 
-- Next.js, React, TypeScript, Tailwind, mobile-first app shell
-- Today, Work, Capture, Money, People, and Archive surfaces
-- localStorage persistence and clean tester mode at `?test=clean`
-- deterministic Russian/English Capture parsing with parser smoke tests
-- editable Capture draft with confidence, source snippet, inline corrections, and duplicate prevention
-- text Artifacts stored locally and linked to captured work cards
-- Situation Detail screen (B4): assertions with confirm/retract, linked person, money breakdown, watches with add-watch, proposed action approval, and event history/timeline
-- People <-> Situation link (B5): person detail shows linked situations, expected/received money, and opens a situation; people derived live from situations so links never go stale
-- Money <-> Situation link (B6): Money details show Overdue/Invoiced/Expected/Received buckets with totals and per-situation drill-down; tapping a record opens its situation; snapshot stats derived from records
-- local Money and follow-up flows
+Important inconsistency:
+
+- the runtime remains substantially `WorkItem`-backed;
+- the full canonical Artifact / Observation / Entity / Assertion / Situation /
+  Watch model is not yet the single application data contract;
+- PR #6 is titled as a B1 Situation data-model migration, but its merged content
+  is primarily the initial AI Capture layer. Treat completion by acceptance
+  criteria and code, not by PR title.
 
 Not implemented:
 
-- backend, auth, database, or Supabase
-- real AI extraction or model-provider integration
-- image or file parsing
-- notifications, calendar sync, messaging integrations, or payments
+- production database and migrations;
+- authentication and per-user authorization;
+- server-backed CRUD and synchronization;
+- production-grade AI extraction evaluation and observability;
+- image, file, or production voice ingestion;
+- push notifications and background Watch execution;
+- widget, Share Extension, App Intents, or native iOS shell;
+- subscription, privacy/legal launch package, TestFlight, or App Store submission.
 
 ## Current code map
 
 - `components/oryn-prototype.tsx` - app state and orchestration
-- `components/capture-sheet.tsx` - Capture flow and editable draft preview
-- `components/app-shell.tsx` - mobile frame and navigation
-- `components/screens.tsx` - Today, Work, Money, People, and Archive screens
-- `components/screens/SituationDetailScreen.tsx` - Situation detail (assertions, people, money, watches, actions, history) + card edit panel
-- `lib/people-utils.ts` - derives People from Situations (link + money summary)
-- `lib/money-utils.ts` - Money aggregation buckets + snapshot from records
-- `lib/capture-parser.ts` - deterministic prototype parser
-- `lib/capture-adapter.ts` - draft and Artifact adapter over the local parser
-- `lib/types.ts` - current TypeScript product types
-- `docs/V1_DEVELOPMENT_TREE.md` - canonical task order and acceptance criteria
+- `components/capture-sheet.tsx` - Capture and editable draft preview
+- `components/app-shell.tsx` - mobile frame and Today / Work / Money / People nav
+- `components/screens.tsx` - primary surfaces
+- `components/screens/SituationDetailScreen.tsx` - assertions, people, money,
+  watches, actions, and history
+- `lib/types.ts` - current application types, still including legacy WorkItem
+- `lib/capture-parser.ts` - deterministic parser
+- `lib/capture-adapter.ts` - local draft and Artifact adapter
+- `lib/ai-capture-api.ts` and `app/api/ai-capture/route.ts` - initial AI layer
+- `docs/V1_DEVELOPMENT_TREE.md` - planned engineering sequence
 
 ## Immediate next step
 
-1. Review + manual mobile QA for B6: open Money, Show details, expand a bucket (Overdue/Invoiced/Expected/Received), tap a linked record to open its situation, mark one paid and confirm it moves to Received.
-2. Phase 1 (B1-B6) is functionally complete; next is Phase 2 (B7 Supabase schema). Do not start backend before the mobile QA pass across B4-B6 and a green product review.
+Before adding Supabase schema, reconcile the real data contract and verify the
+merged frontend/AI flows:
+
+1. Run build, typecheck, parser/AI checks, and manual mobile QA for Today,
+   Capture, Situation Detail, People, and Money.
+2. Compare the real `lib/types.ts` contract with B1 acceptance criteria.
+3. Decide and document the minimal canonical V1 schema before B7 migrations.
+4. Preserve the four-month App Store target by timeboxing reconciliation; do not
+   turn it into a redesign cycle.
 
 ## Product direction
 
-Keep the mobile-first soft-premium experience. Do not add backend, payments, messenger integrations, or complex AI infrastructure before the core Capture flow is validated with 5-10 real users.
+The product direction is ORYN State OS with Professional Continuity as the
+current category hypothesis. The next product improvements should reinforce:
+
+- State Delta instead of dashboard scanning;
+- clear source/fact/inference/decision layers;
+- an explicit "ORYN has it" responsibility moment for Watches;
+- material-change-only notifications;
+- compounding memory through corrections, decisions, and outcomes.
+
+The full research is stored in
+`docs/research/ORYN_VALUE_UNIQUENESS_PSYCHOLOGY_2026.md`.

@@ -1,128 +1,93 @@
-# Test Plan
+# ORYN Test Plan
 
-## Technical checks
+Last updated: 2026-07-18
 
-Run:
+## Automated baseline
+
+Run the repository-supported checks:
 
 ```bash
 pnpm install
 pnpm build
 pnpm typecheck
-pnpm dev
 ```
 
-Phone test:
+Run parser/AI scripts and relevant tests when those files change. Test data must
+be synthetic or sanitized.
 
-```bash
-pnpm dev:phone
-```
+## Core journey
 
-Then open the phone URL on the same Wi-Fi.
+1. Start from a clean install/state.
+2. Capture an English or Russian work message.
+3. Verify source preservation and extracted people/date/money/commitment.
+4. Correct an uncertain field.
+5. Save or update a Situation without duplication.
+6. Open it from Work and Today.
+7. Approve a useful action or assign a Watch.
+8. Confirm "ORYN has it" responsibility is understandable.
+9. Trigger or resolve the Watch.
+10. Verify People and Money remain synchronized with the Situation.
 
-## Manual UX tests
+## Trust tests
 
-### Test 1 — Landing
+- Observed fact, inference, recommendation, and user decision are distinguishable.
+- Important assertions link to source evidence.
+- Corrections preserve the original and create history.
+- Low confidence cannot silently set high-impact money/date/recipient state.
+- AI/provider failure falls back without data loss.
+- Repeating the same Artifact does not create duplicate Situations.
 
-Expected:
+## Today / State Delta tests
 
-- user understands product in under 10 seconds
-- CTA is clear
-- app does not feel like finance software
+- Only material change appears.
+- Know explains what changed.
+- Decide requires a real user decision.
+- Do offers a concrete prepared action.
+- Watch shows what ORYN is carrying and why it returned.
+- Total density remains bounded.
+- A no-change day can remain quiet.
 
-### Test 2 — Onboarding
+## Security tests
 
-Expected:
+- User A cannot read or mutate User B data.
+- Missing/expired sessions are rejected server-side.
+- Captured prompt-injection text is treated as Artifact data.
+- Invalid AI/API payloads fail schema validation.
+- External actions require approval and are idempotent.
+- Logs, analytics, fixtures, and errors contain no raw PII.
+- Export contains owned source and derived data.
+- Delete removes or schedules deletion for both source and derived data.
+- Secrets are absent from client bundles and git history.
 
-- user can choose role
-- role labels make sense
-- user reaches app without confusion
+## Mobile/iOS tests
 
-### Test 3 — Capture work message
+- supported iPhone sizes and safe areas;
+- keyboard and Capture sheet behavior;
+- dynamic type and long text;
+- loading, empty, error, retry, and offline states;
+- push permission, delivery, grouping, and duplicate prevention;
+- widget rendering, refresh, deep link, and quick Capture;
+- clean install, relaunch, login refresh, and TestFlight update.
 
-Input example:
+## Release criteria
 
-"Beymen option tomorrow 11:30, 420 per day, location and usage not clear."
+- no known critical security, data-loss, or cross-account issue;
+- core journey works from clean install;
+- Capture failure has a usable recovery path;
+- Watches survive restart and trigger correctly;
+- notifications follow the Attention Covenant;
+- crash/error monitoring works without PII;
+- privacy/export/delete behavior is verified;
+- App Store reviewer account and review notes work.
 
-Expected:
+## Product-use evidence
 
-- card created
-- client detected
-- money detected if possible
-- missing fields shown
-- follow-up added
+TestFlight usage is for observing the real flow, not asking whether the idea
+sounds good. Useful measures include:
 
-### Test 4 — Capture Russian message
-
-Input example:
-
-"Беймен опшен на вторник, ставка 420 в день, локация и usage пока непонятны."
-
-Expected:
-
-- card created
-- app does not break
-- missing fields are still useful
-- parser can improve later if imperfect
-
-### Test 5 — Money screen
-
-Expected:
-
-- user finds balance and goal without explanation
-- details can stay hidden
-- unpaid/expected state is understandable
-
-### Test 6 — Cards screen
-
-Expected:
-
-- user understands statuses
-- user can open detail
-- user can mark paid
-- user can add follow-up
-
-### Test 7 — People screen
-
-Expected:
-
-- feels like contact memory
-- suggested message is understandable
-
-### Test 8 — Reset/demo flow
-
-Expected:
-
-- user can reset prototype data
-- tester can restart cleanly
-
-## User testing script
-
-Test with 5-10 people.
-
-Ask:
-
-1. What do you think this app does?
-2. Paste or invent a booking/work message.
-3. What card did it create?
-4. What is missing?
-5. Where would you check money?
-6. Would you trust it to remember work details?
-7. What would you pay for this if it saved you one missed payment or booking?
-8. What feels confusing?
-9. What feels unnecessary?
-
-## MVP validation criteria
-
-Strong signal:
-
-- user understands Capture without long explanation
-- user sees value in job cards
-- user cares about payment/follow-up tracking
-- user asks to use it with real WhatsApp/Telegram/email messages
-
-Weak signal:
-
-- user treats it as another notes app
-- user cannot understand Radar
-- user does not care about Cards
-- user sees Money as irrelevant or too manual
+- Capture completion and correction by important field;
+- duplicate/false assertion rate;
+- useful action approval/adaptation rate;
+- Watch creation, trigger precision, and resolution;
+- cases where ORYN surfaced a material risk or recovered context;
+- return driven by maintained Situations rather than notification pressure.

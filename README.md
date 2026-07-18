@@ -1,124 +1,114 @@
-# ORYN MVP
+# ORYN State OS
 
-ORYN is a mobile-first AI booking assistant and work operating system for models, creators, photographers, stylists, freelancers, and small creative teams.
+ORYN is a mobile-first personal work-state system for people whose work, money,
+relationships, commitments, and opportunities live across messages,
+screenshots, voice notes, email, and documents.
 
-Working name: ORYN. The name may change later.
+ORYN turns unstructured work context into living Situations, proposes the next
+useful action, watches important outcomes, and builds a private professional
+memory over time.
 
-## Core idea
+## Product language
 
-The user forwards, pastes, speaks, or uploads a work-related message.
+- **Brand:** ORYN
+- **Internal product model:** ORYN State OS
+- **Category hypothesis:** Professional Continuity
+- **Brand promise:** **Your work remembers everything.**
+- **Acquisition hook:** **Stop losing work in chat.**
 
-ORYN turns that input into:
+`State OS` describes how the product works. `Professional Continuity` describes
+the value a user buys: the ability to stop carrying work in their head without
+losing control.
 
-- clean job cards
-- missing-information checks
-- follow-ups
-- payment tracking
-- contact memory
-- private work archive
-- simple tactical guidance
+## Core loop
 
-## Current product status
+`Capture -> Understanding -> Situation -> Action -> Watch -> Memory`
 
-The current version is a polished frontend prototype for UX/product testing.
+1. The user shares a message, screenshot, note, or voice input.
+2. ORYN preserves the source and separates observed facts from interpretation.
+3. ORYN creates or updates a living Situation.
+4. ORYN proposes the smallest useful next action.
+5. With user approval, ORYN accepts responsibility for watching the outcome.
+6. Decisions, corrections, and outcomes improve the user's professional memory.
 
-It is not a production backend app yet.
+## Core surfaces
+
+- **Today** - a calm State Delta: what changed, what needs a decision, what can
+  be done, and what ORYN is already watching.
+- **Work** - living Situations rather than static task cards.
+- **Capture** - the primary input action, not a generic chatbot.
+- **People** - relationship context derived from Situations.
+- **Money** - expected, invoiced, received, and overdue money connected to work.
+- **Memory** - source-linked history, decisions, corrections, and outcomes. It
+  should mostly work in the background rather than become another busy tab.
+
+## Current implementation
+
+The repository currently contains a mobile-first Next.js prototype with Today,
+Work, Capture, Situation Detail, People, Money, local persistence, deterministic
+parsing, and an initial AI Capture implementation. The code is still partly
+`WorkItem`-backed and does not yet have production auth, database, sync, or iOS
+distribution.
 
 Current stack:
 
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-- lucide-react icons
-- local mock data
-- browser localStorage persistence
+- Next.js, React, TypeScript, Tailwind CSS
+- local mock data and localStorage
+- local parser with an initial AI Capture endpoint and fallback
 
-Not implemented yet:
+Read [docs/01_CURRENT_STATE.md](docs/01_CURRENT_STATE.md) before relying on a
+feature or branch name.
 
-- backend
-- auth
-- real AI API
-- database
-- payments
-- production data sync
+## Release target
 
-## Main navigation
+The founder-approved target is an App Store V1 within four months. V1, V2, and
+V3 are release packages, not reasons to postpone launch.
 
-Current mobile tabs:
+V1 includes the reliable core loop, backend/auth, AI extraction, security and
+privacy baseline, notifications, a minimal useful widget, iOS packaging,
+TestFlight, and App Store submission. Later packages deepen connectivity and
+ambient behavior without weakening the core.
 
-- Radar
-- Cards
-- Money
-- People
-- Archive
+See [docs/V1_DEVELOPMENT_TREE.md](docs/V1_DEVELOPMENT_TREE.md) for engineering
+order and acceptance criteria.
 
-## Current design direction
+## Non-negotiable principles
 
-Preserve:
-
-- mobile-first layout
-- soft pastel premium palette
-- rounded controls
-- minimal first-screen density
-- black Record button with inner white dot and gradient ring
-- simplified Radar / Money separation
-- Cards status and calendar views
-- People as avatar rows
-
-Avoid:
-
-- generic CRM feel
-- heavy accounting / finance software feel
-- dense dashboard full of numbers
-- dark cyber dashboard direction
-- too many stats on Radar
-- hard borders everywhere
+- Calm technology: earn attention; do not manufacture engagement.
+- Preserve the raw source and show why ORYN believes something.
+- Facts, inferences, recommendations, and user decisions are distinct.
+- High-impact external actions require explicit approval.
+- A Watch is a responsibility contract, not a decorative reminder.
+- Prefer State Delta over dashboard density.
+- Build compounding value through corrections, decisions, outcomes, and learned
+  personal rules.
+- Keep GitHub documentation and the real code synchronized.
 
 ## Project docs
 
-Read these before working:
+Read before working:
 
-- AGENTS.md
-- CLAUDE.md
-- docs/00_PRODUCT_BRIEF.md
-- docs/01_CURRENT_STATE.md
-- docs/02_BACKLOG.md
-- docs/03_DECISIONS.md
-- docs/04_ARCHITECTURE.md
-- docs/05_DATA_MODEL.md
-- docs/06_UI_SPEC.md
-- docs/07_AI_LOGIC.md
-- docs/08_TEST_PLAN.md
-- docs/09_HANDOFF_TEMPLATE.md
+- `AGENTS.md`
+- `CLAUDE.md`
+- `docs/00_PRODUCT_BRIEF.md`
+- `docs/01_CURRENT_STATE.md`
+- `docs/02_BACKLOG.md`
+- `docs/03_DECISIONS.md`
+- `docs/04_ARCHITECTURE.md`
+- `docs/05_DATA_MODEL.md`
+- `docs/06_UI_SPEC.md`
+- `docs/07_AI_LOGIC.md`
+- `docs/08_TEST_PLAN.md`
+- `docs/ORYN_MASTER_CONTEXT.md`
+- `docs/ROADMAP_4_MONTH_APP_STORE.md`
+- `docs/V1_DEVELOPMENT_TREE.md`
+- `docs/research/ORYN_VALUE_UNIQUENESS_PSYCHOLOGY_2026.md`
 
-## How to run
-
-Install dependencies:
+## Run and verify
 
 ```bash
 pnpm install
-```
-
-Run locally:
-
-```bash
 pnpm dev
-```
-
-Run for phone testing on same Wi-Fi:
-
-```bash
-pnpm dev:phone
-```
-
-Verify:
-
-```bash
 pnpm build
 pnpm typecheck
 ```
-
-## Current priority
-
-Push the existing prototype to GitHub, deploy to Vercel, and run light testing with 5-10 real users before adding backend complexity.
