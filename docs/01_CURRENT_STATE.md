@@ -26,6 +26,9 @@ Implemented on `main`:
 - localStorage persistence and clean tester mode;
 - deterministic Russian/English parser;
 - initial AI Capture API/fallback implementation and Zod schemas.
+- Vercel/build repair on PR #8: lockfile synchronized with the added `zod`
+  dependency, AI route schema import corrected, and unreachable Capture checks
+  removed; typecheck, production build, and existing smoke tests pass locally.
 
 Important inconsistency:
 

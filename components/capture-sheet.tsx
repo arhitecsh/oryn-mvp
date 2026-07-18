@@ -90,44 +90,40 @@ export function CaptureSheet({
   async function startPreview() {
     if (draftEnabled) {
       // Try AI processing first
-      if (context !== "money" && activeTab !== "Ask") {
-        setAiProcessing(true);
-        setAiError(null);
-        
-        try {
-          const response = await fetch('/api/ai-capture', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              text: previewText,
-              context,
-              tab: activeTab
-            })
-          });
-          
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
-          
-          const aiResult = await response.json();
-          
-          // Create draft from AI result
-          setDraft({
-            ...aiResult,
-            edited: false
-          });
-        } catch (error) {
-          console.error('AI processing error:', error);
-          setAiError('AI processing failed. Using local parser.');
-          // Fallback to local parser
-          setDraft(parseCaptureToDraftSituation({ tab: activeTab, text: previewText }, context));
-        } finally {
-          setAiProcessing(false);
+      setAiProcessing(true);
+      setAiError(null);
+
+      try {
+        const response = await fetch('/api/ai-capture', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            text: previewText,
+            context,
+            tab: activeTab
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
-      } else {
+
+        const aiResult = await response.json();
+
+        // Create draft from AI result
+        setDraft({
+          ...aiResult,
+          edited: false
+        });
+      } catch (error) {
+        console.error('AI processing error:', error);
+        setAiError('AI processing failed. Using local parser.');
+        // Fallback to local parser
         setDraft(parseCaptureToDraftSituation({ tab: activeTab, text: previewText }, context));
+      } finally {
+        setAiProcessing(false);
       }
     }
     setProcessed(true);
