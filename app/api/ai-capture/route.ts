@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { AIResponseSchema, validateAIResponse } from '@/lib/zod-schemas';
+import { validateAIResponse } from '../../../lib/zod-schemas';
 
 // Mock AI service - in real implementation this would call OpenAI
 async function mockAIProcess(text: string, context: string) {

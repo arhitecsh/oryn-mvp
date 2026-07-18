@@ -125,6 +125,8 @@ export function CaptureSheet({
       } finally {
         setAiProcessing(false);
       }
+    } else {
+      setDraft(parseCaptureToDraftSituation({ tab: activeTab, text: previewText }, context));
     }
     setProcessed(true);
   }
