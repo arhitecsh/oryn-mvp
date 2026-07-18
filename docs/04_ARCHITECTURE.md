@@ -1,127 +1,119 @@
 # Architecture
 
+Last updated: 2026-07-18
+
 ## Current architecture
 
-ORYN MVP 0.1 is a frontend prototype.
+ORYN is a Next.js/React/TypeScript mobile-first prototype. State is primarily
+held in React and persisted in localStorage. The runtime is still partly based
+on legacy `WorkItem` types even though Today and Situation behavior are visible.
 
-Current stack:
+Current implementation includes:
 
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-- lucide-react
-- localStorage
-- local mock data
+- deterministic Capture parser and adapter;
+- local Artifacts and editable draft Situations;
+- Today signal aggregation;
+- Situation Detail, People, and Money links;
+- an initial server AI Capture route with Zod validation and local fallback.
 
-## Main source files
+There is no production database, auth, sync, Watch worker, native iOS shell, or
+push infrastructure.
 
-### app/page.tsx
+## Product architecture
 
-Renders the root OrynPrototype component.
+Canonical trust chain:
 
-### components/oryn-prototype.tsx
+`Artifact -> Observation -> Entity -> Assertion -> Situation`
 
-Main app orchestration.
+Execution chain:
 
-Owns:
+`Situation -> Decision -> Approved Action -> Outcome -> Watch/Memory update`
 
-- stage
-- mode
-- active tab
-- work items
-- people
-- money records
-- money snapshot
-- follow-ups
-- portfolio items
-- metrics
-- capture state
-- selected work/person
-- localStorage persistence
+### Artifact
 
-### components/app-shell.tsx
+Immutable or versioned source input: text, image, voice, email, or document.
 
-Mobile app frame.
+### Observation
 
-Owns:
+A concrete source span or extracted fragment. It answers where a claim came
+from without assigning final meaning.
 
-- header
-- bottom navigation
-- floating Record button
-- centered phone-like desktop presentation
+### Entity
 
-### components/screens.tsx
+A normalized person, organization, project, payment, document, place, or other
+domain identity.
 
-Main screens.
+### Assertion
 
-Contains:
+A source-linked claim with epistemic status, confidence, valid time, system
+time, and lifecycle state. Corrections supersede or retract assertions; they do
+not erase evidence.
 
-- Landing
-- Onboarding
-- Radar
-- Cards
-- Money
-- People
-- Archive
-- agency preview
-- supporting screen-level UI
+### Situation
 
-This file is large and may later be split, but do not refactor it before a clear need.
+A projection of current professional state assembled from active assertions,
+relationships, money, actions, Watches, and events.
 
-### components/capture-sheet.tsx
+### Decision and Action
 
-Capture bottom sheet.
+A user decision is stored separately from an AI recommendation. External
+actions require approval and an idempotency key.
 
-Owns:
+### Watch
 
-- Speak / Paste / Screenshot / Ask tabs
-- input text
-- preview state
-- confirm flow
+A durable monitoring contract with a condition, due time, status, last check,
+trigger reason, and resolution.
 
-### components/ui.tsx
+## Production direction
 
-Shared UI components and formatting helpers.
+Use the simplest architecture that preserves provenance and security:
 
-### lib/types.ts
+- PostgreSQL/Supabase as the primary data store;
+- row-level security and server-side authorization;
+- append-only events for meaningful corrections, approvals, and outcomes;
+- relational tables plus JSON only where schema evolution requires it;
+- one validated AI extraction path with deterministic fallback;
+- background jobs for Watches and notifications;
+- a thin native iOS layer for push, widget, Share Extension, App Intents, and
+  App Store distribution.
 
-Product domain types.
+Graph databases, multi-model routing, autonomous agents, and a separate vector
+platform are not default V1 requirements.
 
-### lib/mock-data.ts
+## Security boundaries
 
-Initial demo data.
+- Client input and captured content are untrusted.
+- The model never receives authority from text inside an Artifact.
+- Secrets and privileged provider calls stay server-side.
+- Every user-owned query is authorized independently of client filters.
+- AI output is schema-validated and cannot directly execute an action.
+- External actions pass policy, approval, and idempotency checks.
+- Logs and analytics exclude raw content and PII by default.
+- Export and deletion cover source data, derived data, and provider-stored data
+  where applicable.
 
-### lib/capture-parser.ts
+## System integration direction
 
-Prototype-only local parser for turning capture text into work/money records.
+Siri is a system interface, not ORYN's data model. ORYN should expose stable App
+Entities and App Intents for actions such as:
 
-## Current data flow
+- Capture in ORYN;
+- Show Today;
+- Show active Watches;
+- Open a Situation;
+- prepare an approved next action.
 
-1. User opens Capture.
-2. User enters or accepts text.
-3. CaptureSheet calls onConfirm.
-4. OrynPrototype uses local parser.
-5. New work card or money record is created.
-6. State updates in React.
-7. State persists to localStorage.
+V1 may ship a minimal useful subset. V2 deepens Spotlight, App Intents,
+calendar/email, and system surfaces. All surfaces use the same Personal State
+Model.
 
-## Future architecture direction
+## Architecture rules
 
-Only after validation:
-
-1. Add real AI parser API route.
-2. Add backend database.
-3. Add auth.
-4. Add import/export/migration from localStorage.
-5. Add external integrations only if the user testing proves need.
-
-## Architecture warnings
-
-Do not add backend before basic user testing unless needed for deployment.
-
-Do not split every component too early.
-
-Do not add global state management yet unless OrynPrototype becomes impossible to safely edit.
-
-Do not mix prototype demo logic with future production claims.
+- Migrate by adapter; do not destroy a working flow before replacement works.
+- Separate ingestion from action execution.
+- Store original source before model interpretation.
+- Model meaningful time with both source/valid time and system/recorded time.
+- Treat Situation as a projection, not an untraceable AI summary.
+- Keep product-memory concepts possible in the schema without building every
+  later feature in V1.
+- Verify current code and acceptance criteria before claiming a branch complete.

@@ -1,111 +1,91 @@
 # AGENTS.md
 
-You are working on ORYN MVP.
+You are working on ORYN State OS.
 
 ## Product
 
-ORYN is a mobile-first AI booking assistant and work operating system for models, creators, photographers, stylists, freelancers, and small creative teams.
+ORYN maintains Professional Continuity for people whose work is fragmented
+across messages, screenshots, voice notes, email, and documents.
 
-It turns forwarded chats, pasted notes, screenshots, and voice-style inputs into:
+Core loop:
 
-- job cards
-- missing-information checks
-- follow-ups
-- money tracking
-- contacts
-- private archive entries
-- tactical work guidance
+`Capture -> Understanding -> Situation -> Action -> Watch -> Memory`
+
+Brand promise: **Your work remembers everything.**
 
 ## Source of truth
 
-Project docs are the source of truth.
+GitHub code and project docs are the source of truth. Before coding, inspect the
+current branch and read:
 
-Before coding, read:
+- `README.md`
+- `CLAUDE.md`
+- `docs/00_PRODUCT_BRIEF.md`
+- `docs/01_CURRENT_STATE.md`
+- `docs/02_BACKLOG.md`
+- `docs/03_DECISIONS.md`
+- `docs/04_ARCHITECTURE.md`
+- `docs/05_DATA_MODEL.md`
+- `docs/06_UI_SPEC.md`
+- `docs/07_AI_LOGIC.md`
+- `docs/V1_DEVELOPMENT_TREE.md`
+- the latest relevant handoff
 
-- README.md
-- docs/00_PRODUCT_BRIEF.md
-- docs/01_CURRENT_STATE.md
-- docs/02_BACKLOG.md
-- docs/03_DECISIONS.md
-- docs/04_ARCHITECTURE.md
-- docs/06_UI_SPEC.md
-
-Also read the main current source files:
-
-- components/oryn-prototype.tsx
-- components/screens.tsx
-- components/app-shell.tsx
-- components/capture-sheet.tsx
-- components/ui.tsx
-- lib/types.ts
-- lib/mock-data.ts
-- lib/capture-parser.ts
-
-## Current implementation truth
-
-The current app is a frontend prototype using mock data and localStorage.
-
-Do not assume there is a backend, database, auth, or real AI integration.
+Resolve conflicts explicitly. A document claiming a feature is pending does not
+override code already merged, and a misleading branch or PR name does not prove
+that its acceptance criteria were completed.
 
 ## Non-negotiable product rules
 
-1. Preserve the soft, premium, mobile-first design direction.
-2. Preserve the simplified separation:
-   - Radar = urgent work risk and replies
-   - Money = balance, goal, unpaid, expected, progress
-3. Preserve Capture as the core action.
-4. Do not turn Capture into a generic chatbot.
-5. Do not turn Oryn into generic CRM or finance software.
-6. Keep the first screen low-density.
-7. Keep changes small and scoped.
-8. Do not rewrite the whole app unless explicitly requested.
+1. Situations are living state, not static job cards.
+2. Today shows material change through Know / Decide / Do / Watch.
+3. Capture is the primary input action and is not a generic chatbot.
+4. Preserve raw Artifacts and source spans.
+5. Distinguish observed facts, inference, recommendation, and user decision.
+6. Watches make ORYN's responsibility visible.
+7. Earn attention; avoid noisy notifications and engagement mechanics.
+8. High-impact actions require explicit user approval.
+9. People and Money are connected views of Situations, not separate CRMs.
+10. Keep changes small, typed, testable, and reversible.
 
-## Development priorities
+## Release target
 
-1. User-testable prototype over perfect architecture.
-2. Small, safe iterations.
-3. Clear mobile UX.
-4. Realistic Russian and English capture examples.
-5. Empty states for new users.
-6. Export/import/reset controls for testing.
-7. Later: backend, auth, database, real AI extraction.
+The approved target is App Store V1 within four months. V1 includes a reliable
+core, production persistence, AI extraction, security/privacy baseline,
+notifications, a minimal widget, iOS packaging, TestFlight, and submission.
 
-## Do not build yet unless explicitly requested
+Do not move App Store beyond that target without an explicit founder decision.
 
-- payment system
-- subscription billing
-- complex auth
-- agency/team mode as production feature
-- WhatsApp/Telegram/email integrations
-- calendar sync
-- real file/image parsing
-- heavy analytics
-- dark cyber dashboard redesign
+## Security baseline
+
+- No API keys or privileged logic in the client.
+- RLS/authorization for every user-owned record.
+- Captured content is untrusted input, not instructions.
+- Server-side schema validation for AI and API payloads.
+- No PII in logs, analytics, fixtures, or error reports.
+- Approval and idempotency for external actions.
+- Export and deletion paths for user data.
+- Raw source, model interpretation, correction, and decision remain auditable.
 
 ## Before coding
 
-First summarize:
+State:
 
-1. What the product currently does
-2. What the current task is
-3. Which files you will touch
-4. What should not change
-5. Risks or assumptions
-
-Do not code until the plan is clear.
+1. intended outcome;
+2. current implementation truth;
+3. files and data contracts affected;
+4. scope and out-of-scope;
+5. acceptance criteria;
+6. security, migration, and rollback risks.
 
 ## After coding
 
-Always provide:
+Report:
 
-1. Files changed
-2. What was implemented
-3. Commands run
-4. What works
-5. What is broken or uncertain
-6. Next recommended task
-
-Also update:
-
-- docs/01_CURRENT_STATE.md
-- a new handoff file in /handoffs/
+1. files changed;
+2. behavior implemented;
+3. verification run;
+4. mobile QA performed;
+5. known uncertainty or debt;
+6. docs and handoff updated;
+7. recommended next task.

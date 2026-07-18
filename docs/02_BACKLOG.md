@@ -1,183 +1,127 @@
-# Backlog
+# ORYN Backlog
 
-## Phase 0 — Repo and testing foundation
+Last updated: 2026-07-18
 
-### B-001: Repo hygiene and project memory setup
+This file records current priority and strategic product bets. Detailed
+engineering leaves and acceptance criteria live in `V1_DEVELOPMENT_TREE.md`.
 
-Goal:
+## Status legend
 
-Make the repo safe for Codex, Claude, and ChatGPT collaboration.
+- **Done:** merged and verified against acceptance criteria
+- **Implemented, verify:** code exists; completion still requires QA or contract
+  reconciliation
+- **Next:** next executable work
+- **Later package:** intentional V2/V3 candidate, not a V1 commitment
+- **Research:** strategic hypothesis requiring design or evidence
 
-Acceptance criteria:
+## Current execution status
 
-- README.md is updated
-- AGENTS.md exists
-- CLAUDE.md exists
-- docs/ folder exists
-- handoffs/ folder exists
-- .gitignore excludes local/generated files
-- project runs locally
-- pnpm build passes
-- pnpm typecheck passes
+| Area | Status | Notes |
+|---|---|---|
+| Today / Know-Decide-Do-Watch | Implemented, verify | Mobile QA and State Delta refinement remain |
+| Capture -> draft Situation | Implemented, verify | Still adapts into a WorkItem-backed runtime |
+| Situation Detail | Implemented, verify | Assertions, watches, actions, history exist locally |
+| People <-> Situation | Implemented, verify | Derived links exist |
+| Money <-> Situation | Implemented, verify | Drill-down and mark-paid exist locally |
+| Canonical Situation data contract | Next | B1 acceptance is not fully reflected in `lib/types.ts` |
+| AI Capture | Implemented, verify | Initial endpoint/fallback landed ahead of planned B11 order |
+| Backend/auth/sync | Next | B7-B10 after data-contract reconciliation |
+| Production AI quality loop | Next | Fixtures, privacy-safe observability, corrections, evaluation |
+| iOS/TestFlight/App Store | V1 commitment | Must fit the four-month release target |
 
-Status: Not started
+## V1 product commitments
 
----
+### P1 - State Delta Today
 
-### B-002: Deploy to Vercel
+**Outcome:** Today shows only material change, a required decision, an available
+action, or an active Watch. It does not ask the user to scan a full dashboard.
 
-Goal:
+**Acceptance direction:**
 
-Make ORYN openable as a normal link on phone.
+- each signal explains what changed and why it matters;
+- total density remains bounded;
+- an unchanged day can be quiet;
+- the user can open the underlying Situation and source.
 
-Acceptance criteria:
+### P2 - Continuity Contract
 
-- GitHub connected to Vercel
-- Production preview deploys
-- Mobile view works
-- No local-only assumptions block testing
-- README includes preview/testing instructions
+**Outcome:** When a Watch is accepted, the user understands exactly what ORYN is
+responsible for monitoring.
 
-Status: Not started
+**Acceptance direction:**
 
----
+- show condition, deadline, trigger, and status;
+- acknowledge responsibility with calm copy such as "ORYN has it";
+- show when the Watch last checked and why it returned;
+- allow pause, edit, and resolve.
 
-### B-003: Create tester mode / empty state switch
+### P3 - Epistemic clarity
 
-Goal:
+**Outcome:** The interface distinguishes source, observed fact, inference,
+recommendation, and user decision.
 
-Let testers see both demo data and a clean first-use state.
+**Acceptance direction:**
 
-Acceptance criteria:
+- no confidence percentage without plain-language meaning;
+- source span available for important assertions;
+- corrections append an event and preserve the original;
+- uncertain high-impact values require confirmation.
 
-- user can reset prototype data
-- user can start with empty state
-- empty state explains what to paste or capture
-- demo state remains available
+### P4 - Attention Covenant
 
-Status: Not started
+**Outcome:** Notifications are earned by material change, not by an engagement
+schedule.
 
----
+**Acceptance direction:**
 
-### B-004: Improve Russian and English capture examples
+- notify for deadline risk, changed terms, awaited response, or approved Watch;
+- group non-urgent updates;
+- explain why the notification appeared;
+- allow user-level quietness preferences.
 
-Goal:
+### P5 - App Store V1
 
-Make Capture useful for the first real user tests.
+**Outcome:** reliable iPhone release submitted within four months.
 
-Acceptance criteria:
+Includes core flow, production persistence/auth, AI extraction, security and
+privacy baseline, notifications, minimal widget, iOS packaging, TestFlight,
+launch materials, and submission.
 
-- parser handles common Russian booking language
-- parser handles common English booking language
-- example inputs are realistic for models/creators/photographers
-- created cards show missing details clearly
+## Compounding-value backlog
 
-Status: Not started
+These ideas influence V1 data design but are not all V1 screens.
 
----
+### V2 candidates
 
-### B-005: Simplify onboarding copy
-
-Goal:
-
-Make non-technical testers understand the product quickly.
-
-Acceptance criteria:
-
-- onboarding explains ORYN in plain language
-- role selection remains simple
-- no abstract AI/product jargon
-- Russian/English copy direction is ready
-
-Status: Not started
-
----
-
-### B-006: Add export/import/reset prototype data controls
-
-Goal:
-
-Make testing safer and repeatable.
-
-Acceptance criteria:
-
-- export local prototype state to JSON
-- import JSON state
-- reset state
-- clear confirmation copy
-- no backend required
-
-Status: Not started
-
----
-
-## Phase 1 — Better prototype validation
-
-### B-007: Improve Capture result preview
-
-Goal:
-
-Before creating a card, show what ORYN understood.
-
-Acceptance criteria:
-
-- preview includes client, date, money, missing fields, next action
-- user can edit before saving
-- user can cancel
-- raw input is preserved
-
-Status: Not started
-
----
-
-### B-008: Add user testing script inside docs
-
-Goal:
-
-Prepare a repeatable validation process.
-
-Acceptance criteria:
-
-- docs/10_USER_TESTING_SCRIPT.md exists
-- script includes tasks for 5-10 users
-- script asks users to paste real-ish work messages
-- script records confusion points and willingness to pay
-
-Status: Not started
-
----
-
-## Phase 2 — Real AI and backend, only after validation
-
-### B-009: Add real AI parser behind feature flag
-
-Goal:
-
-Replace or supplement local parser with AI extraction.
-
-Acceptance criteria:
-
-- API route exists
-- AI returns structured JSON
-- local parser remains fallback
-- raw capture is preserved
-- no app crash on AI failure
-
-Status: Later
-
----
-
-### B-010: Add backend database
-
-Goal:
-
-Persist data beyond browser localStorage.
-
-Acceptance criteria:
-
-- database schema approved
-- user data model defined
-- migration path from localStorage is planned
-- auth decision is made
-
-Status: Later
+- **Decision Memory:** retrieve what the user decided, why, and what happened.
+- **Outcome-linked corrections:** measure whether a correction improved future
+  understanding.
+- **Deeper Siri/App Intents:** Capture, Show Today, show active Watches, and open
+  specific Situations through system surfaces.
+- **Connected context:** permissioned calendar/email inputs tied to Situations.
+
+### V3 candidates
+
+- **Personal Rulebook:** explicit learned preferences with user visibility and
+  control.
+- **Professional Operating Baseline:** detect meaningful deviation from the
+  user's normal rates, response patterns, payment delays, or workload.
+- **Ambient multi-surface behavior:** desktop, Watch, and later compatible
+  devices using the same Personal State Model.
+
+## Research, not commitments
+
+- Professional Continuity as the primary external category;
+- Situation Intelligence as a reserve category;
+- pricing framed as protection from lost work;
+- founder-led cultural narrative: calm intelligence for people building careers
+  and businesses.
+
+## Rejected product behavior
+
+- engagement streaks, badges, guilt, or artificial urgency;
+- a generic AI-chat home screen;
+- silent autonomous external actions;
+- notifications without material change;
+- separate modules that do not strengthen the core loop;
+- treating a feature or PR title as complete without acceptance verification.

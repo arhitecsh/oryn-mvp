@@ -1,133 +1,139 @@
 # UI Specification
 
-## Current UI direction
+Last updated: 2026-07-18
 
-Soft, premium, mobile-first.
+## Experience direction
 
-The app should feel like a calm work assistant for creatives, not a finance dashboard or corporate CRM.
+ORYN is calm, premium, mobile-first, and system-like. It should feel like relief
+and reliable delegation, not another productivity dashboard requiring care.
 
-## Visual rules
+Calm is expressed through behavior:
 
-Preserve:
-
-- white/cream base
-- soft pastel fills
-- rounded cards and controls
-- gradient progress bars
-- minimal first-screen density
-- black Record button with inner white dot and gradient ring
-- mobile-first layout
-- desktop phone frame
-
-Avoid:
-
-- heavy dark cyber UI
-- harsh black/white-only dashboard
-- hard borders everywhere
-- dense tables
-- too many stats
-- generic SaaS CRM look
-- accounting software feel
+- show material change, not every stored fact;
+- keep a stable information hierarchy;
+- explain why an item appeared;
+- make responsibility and uncertainty visible;
+- allow the interface to be quiet when nothing needs attention.
 
 ## Navigation
 
-Current tabs:
+Current primary surfaces:
 
-- Radar
-- Cards
+- Today
+- Work
+- Capture
 - Money
 - People
-- Archive
 
-## Radar
+Memory and archive behavior should be accessible through Situations, People,
+search, and history rather than forcing another high-priority tab.
 
-Purpose:
+## Today - State Delta
 
-Urgent work risk and replies.
+Purpose: answer "What changed, what needs me, and what is ORYN watching?"
 
-Should show:
+Signal types:
 
-- work-only capture entry
-- at-risk cards
-- replies needed
-- tiny digest
-- one AI-style insight
+- **Know:** confirmed material change;
+- **Decide:** a bounded decision only the user can make;
+- **Do:** a prepared, useful next action;
+- **Watch:** responsibility ORYN is actively carrying.
 
-Should not show:
+Rules:
 
-- full balance
-- goal details
-- too many money stats
-- all data
+- 3-5 important items, not a complete dashboard;
+- each item states why it matters;
+- changed information links to its source and Situation;
+- unchanged Watches do not demand attention;
+- quiet/clear state is a successful outcome.
 
-## Cards
+## Work - Situations
 
-Purpose:
+Purpose: show living professional state.
 
-Work pipeline.
+Each Situation should communicate:
 
-Should support:
+- current outcome/status;
+- latest material change;
+- people and money involved;
+- open decision or action;
+- active Watch;
+- confidence/source where relevant.
 
-- status view
-- calendar view
-- one active status at a time
-- status filters
-- editable detail view
-- suggested reply
-- mark paid
-- add follow-up
-- save to archive
-- delete raw source
-- delete card
+Avoid treating Situations as visually renamed task cards.
 
-## Money
+## Situation Detail
 
-Purpose:
+Recommended hierarchy:
 
-Simple money control without accounting feel.
+1. current state and outcome;
+2. material change / decision / next action;
+3. active Watches and responsibility;
+4. people and money;
+5. evidence and assertions;
+6. decision/outcome history.
 
-First screen should show:
+Epistemic presentation:
 
-- current balance
-- goal progress
-- remaining to goal
-- Record
-- Edit goal
-- Show details
-
-Details are hidden by default.
-
-## People
-
-Purpose:
-
-Contact memory.
-
-Should feel like a clean contact list, not heavy CRM cards.
-
-Use:
-
-- circular pastel avatars
-- contact rows
-- detail with summary, notes, suggested message
-
-## Archive
-
-Purpose:
-
-Private work history and selected public-preview style work.
+- source text or evidence is clearly available;
+- observed fact, inference, recommendation, and user decision use distinct
+  language and treatment;
+- uncertainty is explained in plain language, not only as a percentage;
+- correction is easy and preserves history.
 
 ## Capture
 
-Purpose:
+Purpose: transfer fragmented context into maintained continuity.
 
-Core product action.
+Capture accepts text first and expands to screenshot, voice, file, Share
+Extension, and system intents as implemented.
 
-Tabs:
+The peak moment is not "AI parsed a message." It is:
 
-- Speak
-- Paste
-- Screenshot
-- Ask
+1. ORYN shows what it understood;
+2. the user corrects or confirms important uncertainty;
+3. ORYN creates/updates the Situation;
+4. ORYN proposes the next action;
+5. the user assigns a Watch and sees **"ORYN has it."**
 
-Capture should feel like turning a message into action, not chatting with a bot.
+## People
+
+Purpose: relationship continuity, not CRM administration.
+
+Show shared Situations, current open loops, money context, recent decisions, and
+the next relevant interaction. Avoid contact-card decoration without useful
+state.
+
+## Money
+
+Purpose: understandable financial state attached to professional work.
+
+Show expected, invoiced, received, and overdue money with Situation drill-down.
+Trust requires source, status, date, and correction. Avoid accounting complexity
+that is unrelated to continuity.
+
+## Notifications and widget
+
+Notifications follow the Attention Covenant:
+
+- material change, approved Watch trigger, deadline risk, or required decision;
+- explain why now;
+- group non-urgent information;
+- no engagement reminders or guilt.
+
+The minimal V1 widget should expose a tiny useful state, such as the next
+material item or active Watches, and provide quick Capture. It must not become a
+dense miniature dashboard.
+
+## Visual rules
+
+- Native-feeling typography, spacing, controls, and motion.
+- Restrained multi-color palette; no generic AI gradients as the identity.
+- Cards only for real objects or controls, not every page section.
+- Compact panel typography; no hero-sized text inside app surfaces.
+- Stable control dimensions and mobile safe areas.
+- Clear source and status icons with tooltips/accessibility labels.
+- High contrast, dynamic type resilience, keyboard/focus support where relevant.
+
+The existing palette and Record control may evolve. They are not more important
+than clarity, trust, and native-feeling behavior.
