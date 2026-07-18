@@ -90,22 +90,21 @@ export function CaptureSheet({
   async function startPreview() {
     if (draftEnabled) {
       // Try AI processing first
-      if (context !== "money" && activeTab !== "Ask") {
-        setAiProcessing(true);
-        setAiError(null);
-        
-        try {
-          const response = await fetch('/api/ai-capture', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              text: previewText,
-              context,
-              tab: activeTab
-            })
-          });
+      setAiProcessing(true);
+      setAiError(null);
+      
+      try {
+        const response = await fetch('/api/ai-capture', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            text: previewText,
+            context,
+            tab: activeTab
+          })
+        });
           
           if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
