@@ -37,6 +37,8 @@ export function CaptureSheet({
   const [processed, setProcessed] = useState(false);
   const [result, setResult] = useState<CaptureResult | null>(null);
   const [draft, setDraft] = useState<DraftSituation | null>(null);
+  const [aiProcessing, setAiProcessing] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
   const submittingRef = useRef(false);
 
   useEffect(() => {
@@ -85,9 +87,48 @@ export function CaptureSheet({
 
   const draftEnabled = context !== "money" && activeTab !== "Ask";
 
-  function startPreview() {
+  async function startPreview() {
     if (draftEnabled) {
-      setDraft(parseCaptureToDraftSituation({ tab: activeTab, text: previewText }, context));
+      // Try AI processing first
+      if (context !== "money" && activeTab !== "Ask") {
+        setAiProcessing(true);
+        setAiError(null);
+        
+        try {
+          const response = await fetch('/api/ai-capture', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              text: previewText,
+              context,
+              tab: activeTab
+            })
+          });
+          
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          
+          const aiResult = await response.json();
+          
+          // Create draft from AI result
+          setDraft({
+            ...aiResult,
+            edited: false
+          });
+        } catch (error) {
+          console.error('AI processing error:', error);
+          setAiError('AI processing failed. Using local parser.');
+          // Fallback to local parser
+          setDraft(parseCaptureToDraftSituation({ tab: activeTab, text: previewText }, context));
+        } finally {
+          setAiProcessing(false);
+        }
+      } else {
+        setDraft(parseCaptureToDraftSituation({ tab: activeTab, text: previewText }, context));
+      }
     }
     setProcessed(true);
   }
@@ -236,6 +277,21 @@ export function CaptureSheet({
                 />
               </label>
             ) : null}
+
+            {aiProcessing && (
+              <div className="mt-4 rounded-[24px] bg-lilac p-4">
+                <p className="text-sm font-semibold text-ink">AI Processing...</p>
+                <p className="mt-2 text-sm text-muted">Analyzing your message with AI...</p>
+              </div>
+            )}
+
+            {aiError && (
+              <div className="mt-4 rounded-[24px] bg-peach p-4">
+                <p className="text-sm font-semibold text-ink">AI Error</p>
+                <p className="mt-2 text-sm text-muted">{aiError}</p>
+                <p className="mt-1 text-xs text-muted">Using fallback parser instead.</p>
+              </div>
+            )}
           </div>
 
           {processed && draft ? (
