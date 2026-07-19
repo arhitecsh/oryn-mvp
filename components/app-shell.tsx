@@ -12,8 +12,8 @@ import type { ModeKey, TabKey } from "@/lib/types";
 import { cn } from "./ui";
 
 const navItems: { key: TabKey; label: string; icon: typeof CalendarDays }[] = [
-  { key: "today", label: "Radar", icon: CalendarDays },
-  { key: "board", label: "Cards", icon: BriefcaseBusiness },
+  { key: "today", label: "Today", icon: CalendarDays },
+  { key: "board", label: "Work", icon: BriefcaseBusiness },
   { key: "money", label: "Money", icon: CircleDollarSign },
   { key: "people", label: "People", icon: UsersRound }
 ];

@@ -17,7 +17,6 @@ import {
 import { agencyAssignments, modeOptions, userProfile } from "@/lib/mock-data";
 import type {
   AgencyAssignment,
-  FollowUp,
   ModeKey,
   MoneyRecord,
   MoneySnapshot,
@@ -47,6 +46,8 @@ import {
   cn
 } from "./ui";
 
+export { TodayScreen } from "./screens/TodayScreen";
+
 const statusOrder: WorkStatus[] = ["New", "Waiting", "Option", "Confirmed", "Done", "Paid"];
 const paymentStatusOptions: PaymentStatus[] = ["Expected", "Pending", "Overdue", "Paid"];
 const shortModeLabel: Record<ModeKey, string> = {
@@ -57,14 +58,6 @@ const shortModeLabel: Record<ModeKey, string> = {
   freelancer: "Freelance",
   team: "Team"
 };
-
-function formatRadarDate() {
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric"
-  }).format(new Date());
-}
 
 function statusChipClass(status: WorkStatus, active: boolean) {
   if (!active) {
@@ -357,126 +350,6 @@ function ModeTileGrid({
   );
 }
 
-export function TodayScreen({
-  followUps,
-  isCleanTesterMode = false,
-  mode,
-  onOpenArchive,
-  onOpenWork,
-  onPasteMessage,
-  onResetData,
-  onStartMvpTest,
-  workItems
-}: {
-  followUps: FollowUp[];
-  isCleanTesterMode?: boolean;
-  mode: ModeKey;
-  onOpenArchive: () => void;
-  onOpenWork: (workId: string) => void;
-  onPasteMessage: () => void;
-  onResetData: () => void;
-  onStartMvpTest: () => void;
-  workItems: WorkItem[];
-}) {
-  const copy = modeCopy[mode];
-  const atRisk = workItems
-    .filter((item) => item.risks.length > 0 || item.paymentStatus === "Overdue")
-    .slice(0, 2);
-  const missingFieldCount = workItems.reduce((total, item) => total + item.missingFields.length, 0);
-  const openToday = followUps.filter((item) => item.due === "Today").length;
-  const radarDate = formatRadarDate();
-  const cleanEmpty = isCleanTesterMode && workItems.length === 0 && followUps.length === 0;
-
-  return (
-    <div className="space-y-6">
-      <section>
-        <p className="text-sm text-muted">{radarDate}</p>
-        <h1 className="mt-2 font-serif text-4xl leading-tight">Radar</h1>
-        <p className="mt-3 max-w-[320px] text-base leading-7 text-muted">
-          Only the things that can cost you a booking today.
-        </p>
-      </section>
-
-      {cleanEmpty ? (
-        <TesterIntroCard
-          onPasteMessage={onPasteMessage}
-          onResetData={onResetData}
-          onTrySample={onStartMvpTest}
-        />
-      ) : null}
-
-      {!cleanEmpty ? (
-      <Card className="bg-aqua shadow-none">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase text-muted">Work-only capture</p>
-            <p className="mt-2 text-lg font-semibold text-ink">No full inbox access needed.</p>
-            <p className="mt-2 text-sm leading-6 text-muted">
-              Forward one work message or screenshot. Oryn turns it into a card you can check.
-            </p>
-            <div className="mt-4 flex gap-2">
-              <SecondaryButton onClick={onStartMvpTest} className="min-h-9 px-3 text-xs">
-                Try sample
-              </SecondaryButton>
-              <button
-                onClick={onResetData}
-                className="rounded-full bg-white/62 px-3 text-xs font-medium text-muted active:scale-[0.98]"
-              >
-                {isCleanTesterMode ? "Reset test data" : "Reset"}
-              </button>
-              <button
-                onClick={onOpenArchive}
-                className="rounded-full bg-white/62 px-3 text-xs font-medium text-muted active:scale-[0.98]"
-              >
-                Archive
-              </button>
-            </div>
-          </div>
-          <StatusLabel>Beta</StatusLabel>
-        </div>
-      </Card>
-      ) : null}
-
-      {!cleanEmpty ? (
-      <section>
-        <SectionHeader title="At risk" subtitle={`${missingFieldCount} missing fields across active cards`} />
-        <div className="space-y-3">
-          {atRisk.map((item) => (
-            <WorkCard key={item.id} item={item} onClick={() => onOpenWork(item.id)} />
-          ))}
-        </div>
-      </section>
-      ) : null}
-
-      {!cleanEmpty ? (
-      <section>
-        <SectionHeader title="Needs reply" subtitle={copy.boardIntro} />
-        <Card className="bg-sky p-2 shadow-none">
-          {followUps.slice(0, 3).map((item) => (
-            <ActionRow key={item.id} label={item.label} detail={`${item.target} · ${item.due}`} />
-          ))}
-        </Card>
-      </section>
-      ) : null}
-
-      {!cleanEmpty ? (
-      <section>
-        <SectionHeader title="Tiny digest" />
-        <Card className="bg-cream p-2 shadow-none">
-          <ActionRow label={`${openToday} replies need attention`} detail="Start with the closest booking risk" />
-          <ActionRow label={`${missingFieldCount} missing fields`} detail="Check rate, call time, usage and payment terms" />
-          <ActionRow label={`${atRisk.length} cards need review`} detail="Open the card, check the missing field, send one reply" />
-        </Card>
-      </section>
-      ) : null}
-
-      {!cleanEmpty ? (
-        <AIInsight>Main risk: a confirmed sample booking still needs usage and call time confirmation.</AIInsight>
-      ) : null}
-    </div>
-  );
-}
-
 export function BoardScreen({
   isCleanTesterMode = false,
   mode,
@@ -554,7 +427,7 @@ export function BoardScreen({
           className="inline-flex items-center gap-2 rounded-[18px] bg-mist px-3 py-2 text-sm font-medium active:scale-[0.98]"
         >
           <ChevronLeft size={16} strokeWidth={1.75} />
-          Cards
+          Work
         </button>
 
         <section>
@@ -587,10 +460,12 @@ export function BoardScreen({
 
         <Card className="bg-white/62 p-0 shadow-none">
           <StatLine label="Dates" value={selectedWork.date} />
+          {selectedWork.startTime ? <StatLine label="Start" value={selectedWork.startTime} /> : null}
+          {selectedWork.endTime ? <StatLine label="End" value={selectedWork.endTime} /> : null}
           <StatLine label="Rate" value={selectedWork.rate} />
-          <StatLine label="Gross" value={formatCurrency(selectedWork.gross)} />
+          <StatLine label="Gross" value={formatCurrency(selectedWork.gross, selectedWork.currency)} />
           <StatLine label="Agency commission" value="See terms" />
-          <StatLine label="Net estimate" value={formatCurrency(selectedWork.net)} />
+          <StatLine label="Net estimate" value={formatCurrency(selectedWork.net, selectedWork.currency)} />
           <StatLine label="Location" value={selectedWork.location} />
           <StatLine label="Usage" value={selectedWork.usage} />
           <StatLine label="Agent" value={selectedWork.client} />
@@ -689,7 +564,7 @@ export function BoardScreen({
     <div className="space-y-6">
       <section>
         <p className="text-sm text-muted">Parsed from messages</p>
-        <h1 className="mt-2 font-serif text-4xl leading-tight">Job cards</h1>
+        <h1 className="mt-2 font-serif text-4xl leading-tight">Work</h1>
         <p className="mt-3 text-sm leading-6 text-muted">
           {copy.boardIntro} Open one status at a time, or switch to calendar.
         </p>
@@ -756,7 +631,7 @@ export function BoardScreen({
                 ))}
               {!workItems.some((item) => item.status === activeStatus) ? (
                 <Card className="bg-mist text-center shadow-none">
-                  <p className="text-sm text-muted">No cards here.</p>
+                  <p className="text-sm text-muted">No work here.</p>
                 </Card>
               ) : null}
             </div>
@@ -1076,12 +951,14 @@ export function MoneyScreen({
   money,
   onMarkRecordPaid,
   onMoneyCapture,
+  onOpenWork,
   onUpdateMoneySettings,
   records
 }: {
   money: MoneySnapshot;
   onMarkRecordPaid: (record: MoneyRecord) => void;
   onMoneyCapture: () => void;
+  onOpenWork?: (workId: string) => void;
   onUpdateMoneySettings: (values: { currentBalance: number; monthlyTarget: number }) => void;
   records: MoneyRecord[];
 }) {
@@ -1168,7 +1045,7 @@ export function MoneyScreen({
             <SectionHeader title="Unpaid first" />
             <Card className="bg-peach p-2 shadow-none">
               {unpaid.map((record) => (
-                <MoneyRecordRow key={record.id} record={record} onMarkPaid={onMarkRecordPaid} />
+                <MoneyRecordRow key={record.id} record={record} onMarkPaid={onMarkRecordPaid} onOpenWork={onOpenWork} />
               ))}
             </Card>
           </section>
@@ -1177,7 +1054,7 @@ export function MoneyScreen({
             <SectionHeader title="Expected next" />
             <Card className="bg-sky p-2 shadow-none">
               {expected.map((record) => (
-                <MoneyRecordRow key={record.id} record={record} onMarkPaid={onMarkRecordPaid} />
+                <MoneyRecordRow key={record.id} record={record} onMarkPaid={onMarkRecordPaid} onOpenWork={onOpenWork} />
               ))}
             </Card>
           </section>
@@ -1269,7 +1146,7 @@ export function PeopleScreen({
         <p className="text-sm text-muted">People</p>
         <h1 className="mt-2 font-serif text-4xl leading-tight">Contacts</h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          People connected to cards and replies.
+          People connected to work and replies.
         </p>
       </section>
 
@@ -1297,7 +1174,7 @@ export function PortfolioScreen({
         <p className="text-sm text-muted">Archive</p>
         <h1 className="mt-2 font-serif text-4xl leading-tight">Work history</h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          A quiet record of completed cards. Not the core loop.
+          A quiet record of completed work. Not the core loop.
         </p>
       </section>
 
