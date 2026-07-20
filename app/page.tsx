@@ -1,5 +1,5 @@
-import { OrynPrototype } from "@/components/oryn-prototype";
+import { TelltrackPrototype } from "@/components/oryn-prototype";
 
 export default function Home() {
-  return <OrynPrototype />;
+  return <TelltrackPrototype />;
 }

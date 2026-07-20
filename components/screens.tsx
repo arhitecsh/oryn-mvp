@@ -134,8 +134,8 @@ export function LandingScreen({
         <LandingProductScene />
         <div className="relative z-10 mx-auto flex min-h-[calc(82svh-48px)] max-w-5xl flex-col justify-between">
           <nav className="flex items-center justify-between">
-            <p className="font-serif text-3xl leading-none">Oryn</p>
-            <p className="hidden text-sm text-muted sm:block">AI booking assistant for work in messages.</p>
+            <p className="font-serif text-3xl leading-none">telltrack</p>
+            <p className="text-sm text-muted">AI booking assistant for work in messages.</p>
           </nav>
 
           <div className="max-w-3xl pb-8 pt-20 md:pt-28">
@@ -143,8 +143,9 @@ export function LandingScreen({
               Never lose a booking, reply or payment.
             </h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-ink md:text-lg">
-              Oryn turns forwarded chats, screenshots and voice notes into clean job cards,
-              reminders and money follow-ups.
+              telltrack turns unstructured work context into living Situations, proposes the next
+              useful action, watches important outcomes, and builds a private professional
+              memory over time.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <PrimaryButton onClick={onOpen} icon={<ArrowRight size={16} strokeWidth={1.75} />}>
@@ -152,9 +153,7 @@ export function LandingScreen({
               </PrimaryButton>
               <SecondaryButton onClick={onDemo}>View demo flow</SecondaryButton>
             </div>
-            <p className="mt-6 text-sm text-muted sm:hidden">
-              AI booking assistant for work in messages.
-            </p>
+
           </div>
         </div>
       </section>
@@ -218,12 +217,12 @@ export function OnboardingScreen({
     <main className="min-h-[100svh] bg-paper px-4 py-5 text-ink md:flex md:items-center md:justify-center md:bg-mist">
       <section className="mx-auto w-full max-w-[430px] bg-paper md:rounded-[40px] md:p-5 md:shadow-[0_24px_70px_rgba(70,48,28,0.10)]">
         <div className="mb-5 flex items-center justify-between">
-          <p className="font-serif text-3xl leading-none">Oryn</p>
+          <p className="font-serif text-3xl leading-none">telltrack</p>
           <StatusLabel>Setup</StatusLabel>
         </div>
         <h1 className="font-serif text-3xl leading-tight">What work do you receive?</h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          Pick one or more modes. Oryn will keep cards and reminders focused.
+          Pick one or more modes. telltrack will keep cards and reminders focused.
         </p>
 
         <ModeTileGrid

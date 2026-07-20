@@ -73,10 +73,12 @@ export function Card({
 
 export function StatusLabel({
   children,
-  tone = "neutral"
+  tone = "neutral",
+  className = ""
 }: {
   children: ReactNode;
   tone?: "neutral" | "risk" | "paid" | "open";
+  className?: string;
 }) {
   return (
     <span
@@ -85,7 +87,8 @@ export function StatusLabel({
         tone === "neutral" && "bg-cream text-ink",
         tone === "risk" && "bg-peach text-ink",
         tone === "paid" && "bg-mint text-ink",
-        tone === "open" && "bg-sky text-ink"
+        tone === "open" && "bg-sky text-ink",
+        className
       )}
     >
       {children}
