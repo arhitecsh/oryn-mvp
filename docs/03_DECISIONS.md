@@ -101,6 +101,22 @@ ORYN interrupts only for material change, deadline risk, an approved Watch, or a
 decision that genuinely requires the user. Notification volume is not a success
 metric.
 
+The highest-risk question is whether users understand and trust the capture-to-card workflow.
+
+---
+
+## Decision 007 — App Store only after B15
+
+Date: 2026-07-17. Author: Valeriy.
+
+V1 scope is the development tree B1–B15 (docs/V1_DEVELOPMENT_TREE.md): closed web/TestFlight version, fully built and user-tested.
+
+App Store preparation (native shell, push notifications, submission) starts only after B15 is completed and tested. The "4 months to App Store" target from the master context is reinterpreted as "4 months to tested closed V1"; App Store submission is a separate phase after it.
+
+Reason:
+
+The B1–B15 tree sums to 10–16 weeks without native shell, push infrastructure, or App Store review. Shipping an unreliable extraction product to the App Store is a bigger risk than shipping later.
+
 ## Decision 013 - Compounding memory is the long-term moat hypothesis
 
 The defensible asset is not raw message storage. It is the permissioned chain:

@@ -66,8 +66,8 @@ import type { AddWatchInput } from "@/components/screens/SituationDetailScreen";
 
 type Stage = "landing" | "onboarding" | "app";
 
-const DEMO_STORAGE_KEY = "oryn-mvp-state-v4";
-const CLEAN_TEST_STORAGE_KEY = "oryn-mvp-clean-test-state-v1";
+const DEMO_STORAGE_KEY = "telltrack-mvp-state-v4";
+const CLEAN_TEST_STORAGE_KEY = "telltrack-mvp-clean-test-state-v1";
 
 const defaultMetrics: MvpMetrics = {
   captures: 0,
@@ -144,7 +144,7 @@ function buildModeSummary(selectedModes: ModeKey[], primaryMode: ModeKey) {
     : `${modeLabel[first]} + ${ordered.length - 1}`;
 }
 
-export function OrynPrototype() {
+export function TelltrackPrototype() {
   const [stage, setStage] = useState<Stage>("landing");
   const [mode, setMode] = useState<ModeKey>("model");
   const [selectedModes, setSelectedModes] = useState<ModeKey[]>(["model"]);
@@ -182,6 +182,10 @@ export function OrynPrototype() {
     () => (selectedWork ? derivedPeople.find((person) => person.id === selectedWork.personId) || null : null),
     [derivedPeople, selectedWork]
   );
+
+  useEffect(() => {
+    setTodaySignals(getTodaySignals(workItems));
+  }, [workItems]);
 
   useEffect(() => {
     setTodaySignals(getTodaySignals(workItems));
@@ -717,8 +721,7 @@ export function OrynPrototype() {
   }
 
   if (!storageReady) {
-    return <main className="min-h-[100svh] bg-paper" aria-label="Loading Oryn" />;
-  }
+    return <main className="min-h-[100svh] bg-paper" aria-label="Loading telltrack" />;  }
 
   if (stage === "landing") {
     return (
