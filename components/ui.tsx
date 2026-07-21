@@ -3,6 +3,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { AlertCircle, ArrowRight, Check, Clock, Copy, DollarSign, UserRound } from "lucide-react";
 import type { MoneyRecord, Person, PortfolioItem, WorkItem } from "@/lib/types";
+import { linkedSituationId } from "@/lib/money-utils";
 
 export function cn(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
@@ -236,7 +237,15 @@ export function WorkCard({ item, onClick }: { item: WorkItem; onClick?: () => vo
   );
 }
 
-export function PersonCard({ person, onClick }: { person: Person; onClick?: () => void }) {
+export function PersonCard({
+  person,
+  onClick,
+  situationCount
+}: {
+  person: Person;
+  onClick?: () => void;
+  situationCount?: number;
+}) {
   const status = person.status.toLowerCase();
   const tone = status.includes("overdue")
     ? "risk"
@@ -266,6 +275,7 @@ export function PersonCard({ person, onClick }: { person: Person; onClick?: () =
         </div>
         <p className="mt-1 text-sm text-ink">{person.openLoops}</p>
         <p className="mt-1 text-xs text-muted">
+          {typeof situationCount === "number" ? `${situationCount} situation${situationCount === 1 ? "" : "s"} · ` : ""}
           {person.lastInteraction} · {person.moneyConnected}
         </p>
       </div>
@@ -299,14 +309,15 @@ export function MoneyRecordRow({
   record: MoneyRecord;
 }) {
   const isRisk = record.status === "Overdue";
-  const linked = Boolean(record.workItemId && onOpenWork);
+  const targetId = linkedSituationId(record);
+  const linked = Boolean(targetId && onOpenWork);
   const Element = linked ? "button" : "div";
 
   return (
     <Element
       onClick={() => {
-        if (record.workItemId) {
-          onOpenWork?.(record.workItemId);
+        if (targetId) {
+          onOpenWork?.(targetId);
         }
       }}
       className="mb-2 flex w-full items-center justify-between gap-3 rounded-[20px] bg-white/58 px-4 py-3 text-left last:mb-0 active:scale-[0.99]"

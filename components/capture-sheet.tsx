@@ -92,7 +92,8 @@ export function CaptureSheet({
       // Try AI processing first
       setAiProcessing(true);
       setAiError(null);
-      
+
+
       try {
         const response = await fetch('/api/ai-capture', {
           method: 'POST',
@@ -105,26 +106,26 @@ export function CaptureSheet({
             tab: activeTab
           })
         });
-          
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
-          
-          const aiResult = await response.json();
-          
-          // Create draft from AI result
-          setDraft({
-            ...aiResult,
-            edited: false
-          });
-        } catch (error) {
-          console.error('AI processing error:', error);
-          setAiError('AI processing failed. Using local parser.');
-          // Fallback to local parser
-          setDraft(parseCaptureToDraftSituation({ tab: activeTab, text: previewText }, context));
-        } finally {
-          setAiProcessing(false);
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
+
+        const aiResult = await response.json();
+
+        // Create draft from AI result
+        setDraft({
+          ...aiResult,
+          edited: false
+        });
+      } catch (error) {
+        console.error('AI processing error:', error);
+        setAiError('AI processing failed. Using local parser.');
+        // Fallback to local parser
+        setDraft(parseCaptureToDraftSituation({ tab: activeTab, text: previewText }, context));
+      } finally {
+        setAiProcessing(false);
+      }
     } else {
       setDraft(parseCaptureToDraftSituation({ tab: activeTab, text: previewText }, context));
     }

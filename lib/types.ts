@@ -66,13 +66,36 @@ export interface WorkItem {
   proposedAction?: string | TodayProposedAction;
   todayStatus?: "needs_decision";
   watches?: TodayWatch[];
+  outcome?: string;
+  history?: SituationEvent[];
 }
+
+export type AssertionDisplayKind = "observed" | "inference" | "hypothesis";
 
 export interface TodayAssertion {
   id: string;
   label: string;
+  kind?: AssertionDisplayKind;
+  source?: string;
+  confidence?: ConfidenceLevel;
   confirmed?: boolean;
   confirmedAt?: string;
+  retracted?: boolean;
+}
+
+export type SituationEventKind =
+  | "created"
+  | "assertion_confirmed"
+  | "assertion_retracted"
+  | "watch_added"
+  | "action_approved"
+  | "marked_paid";
+
+export interface SituationEvent {
+  id: string;
+  kind: SituationEventKind;
+  label: string;
+  at: string;
 }
 
 export interface TodayProposedAction {
@@ -116,7 +139,13 @@ export interface Person {
   status: string;
   notes: string;
   suggestedMessage: string;
+  situationIds?: string[];
+  lastSituationAt?: string;
+  totalMoneyExpected?: number;
+  totalMoneyReceived?: number;
 }
+
+export type MoneyKind = "expected" | "invoiced" | "received" | "overdue" | "expense";
 
 export interface MoneyRecord {
   id: string;
@@ -126,6 +155,18 @@ export interface MoneyRecord {
   status: "Expected" | "Overdue" | "Pending" | "Paid" | "Upcoming";
   detail: string;
   workItemId?: string;
+  situationId?: string;
+  kind?: MoneyKind;
+}
+
+export type MoneyBucketKey = "expected" | "invoiced" | "received" | "overdue";
+
+export interface MoneyBucket {
+  key: MoneyBucketKey;
+  label: string;
+  tone: "open" | "risk" | "paid";
+  total: number;
+  records: MoneyRecord[];
 }
 
 export interface MoneySnapshot {

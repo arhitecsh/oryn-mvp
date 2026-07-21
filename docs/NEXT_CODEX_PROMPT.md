@@ -1,46 +1,36 @@
-# Next Codex Prompt
+# Next Codex Task - Reconcile V1 Data Contract
 
-Use this after the GitHub repo is created and the source code is pushed.
+Use this only after the source-of-truth documentation PR is merged.
 
-```txt
-You are working on ORYN MVP.
+```text
+You are working on ORYN State OS.
 
-Before coding, read:
-- README.md
-- AGENTS.md
-- docs/00_PRODUCT_BRIEF.md
-- docs/01_CURRENT_STATE.md
-- docs/02_BACKLOG.md
-- docs/03_DECISIONS.md
-- docs/04_ARCHITECTURE.md
-- docs/06_UI_SPEC.md
-- components/oryn-prototype.tsx
-- components/screens.tsx
-- components/app-shell.tsx
-- components/capture-sheet.tsx
-- components/ui.tsx
-- lib/types.ts
-- lib/mock-data.ts
-- lib/capture-parser.ts
+Before changing code, read README.md, AGENTS.md, CLAUDE.md,
+docs/01_CURRENT_STATE.md, docs/03_DECISIONS.md,
+docs/ROADMAP_4_MONTH_APP_STORE.md, docs/V1_DEVELOPMENT_TREE.md,
+docs/04_ARCHITECTURE.md, and docs/05_DATA_MODEL.md. Inspect recent commits and
+the actual current types/API code.
 
-Task: implement B-001 — Repo hygiene and project memory setup.
+Task: reconcile the canonical V1 data contract before B7 database migrations.
 
-Scope:
-1. Add or update project docs if missing.
-2. Verify .gitignore excludes node_modules, .next, env files, tsconfig.tsbuildinfo, .DS_Store.
-3. Run pnpm install if needed.
-4. Run pnpm build.
-5. Run pnpm typecheck.
-6. Do not redesign the app.
-7. Do not add backend.
-8. Do not add Supabase yet.
-9. Do not rewrite components unless required to fix build/typecheck.
+Outcome:
+- produce an evidence-based gap map between `lib/types.ts`, Capture/Today/
+  Situation Detail behavior, AI Capture schemas, and B1 acceptance criteria;
+- recommend the smallest typed migration that gives B7 one canonical schema;
+- identify misleading completion claims or incompatible field names;
+- define migration/adapter and rollback steps;
+- do not implement Supabase or redesign UI in this task.
 
-After implementation:
-- update docs/01_CURRENT_STATE.md
-- create /handoffs/YYYY-MM-DD-session-01.md
-- list changed files
-- list commands run
-- list remaining issues
-- recommend one next task
+Deliverables:
+1. current entity/type map;
+2. required canonical V1 fields;
+3. legacy fields and adapter strategy;
+4. API/AI schema conflicts;
+5. security and migration risks;
+6. acceptance criteria for the implementation PR;
+7. exact files the implementation will touch.
+
+Do not treat PR/branch names as proof of completion. Run build/typecheck and
+relevant existing scripts to verify the repository. Update current-state docs
+only if you discover factual inaccuracies.
 ```

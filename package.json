@@ -10,7 +10,10 @@
     "start:phone": "next start --hostname 0.0.0.0 --port 3000",
     "ip": "ipconfig getifaddr en0",
     "typecheck": "tsc --noEmit",
-    "test:parser": "node scripts/parser-smoke-test.mjs"
+    "test:parser": "node scripts/parser-smoke-test.mjs",
+    "test:signals": "node scripts/situation-signals-smoke.mjs",
+    "test:people": "node scripts/people-link-smoke.mjs",
+    "test:money": "node scripts/money-link-smoke.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

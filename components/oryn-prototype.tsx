@@ -33,6 +33,14 @@ import {
 } from "@/lib/capture-parser";
 import { applyDraftCorrections, draftHasEdits, makeArtifactFromCapture } from "@/lib/capture-adapter";
 import { getTodaySignals } from "@/lib/today-signals";
+import { derivePeople } from "@/lib/people-utils";
+import {
+  isSituationPaidAfterRecord,
+  markMoneyRecordsPaidForSituation,
+  markWorkItemPaid,
+  unpaidAmountForSituation
+} from "@/lib/payment-sync";
+import { linkedSituationId } from "@/lib/money-utils";
 import type {
   Artifact,
   CapturePayload,
@@ -47,10 +55,14 @@ import type {
   MvpMetrics,
   Person,
   PortfolioItem,
+  SituationEvent,
+  SituationEventKind,
   TabKey,
   TodaySignals,
+  TodayWatch,
   WorkItem
 } from "@/lib/types";
+import type { AddWatchInput } from "@/components/screens/SituationDetailScreen";
 
 type Stage = "landing" | "onboarding" | "app";
 
@@ -158,10 +170,22 @@ export function TelltrackPrototype() {
   const [selectedPersonId, setSelectedPersonId] = useState<string | null>(null);
 
   const selectedWork = useSelectedWork(workItems, selectedWorkId);
-  const selectedPerson = useMemo(
-    () => people.find((person) => person.id === selectedPersonId) || null,
-    [people, selectedPersonId]
+  const derivedPeople = useMemo(
+    () => derivePeople(people, workItems, moneyRecords),
+    [people, workItems, moneyRecords]
   );
+  const selectedPerson = useMemo(
+    () => derivedPeople.find((person) => person.id === selectedPersonId) || null,
+    [derivedPeople, selectedPersonId]
+  );
+  const selectedWorkPerson = useMemo(
+    () => (selectedWork ? derivedPeople.find((person) => person.id === selectedWork.personId) || null : null),
+    [derivedPeople, selectedWork]
+  );
+
+  useEffect(() => {
+    setTodaySignals(getTodaySignals(workItems));
+  }, [workItems]);
 
   useEffect(() => {
     setTodaySignals(getTodaySignals(workItems));
@@ -439,25 +463,21 @@ export function TelltrackPrototype() {
       return;
     }
 
+    const paidAt = new Date().toISOString();
+    const eventId = `event-marked_paid-${Date.now()}-${Math.round(Math.random() * 1000)}`;
+    const paidAmount = unpaidAmountForSituation(moneyRecords, work.id);
+
     setWorkItems((items) =>
       items.map((item) =>
-        item.id === work.id ? { ...item, status: "Paid", paymentStatus: "Paid", missingFields: [], risks: [] } : item
+        item.id === work.id
+          ? markWorkItemPaid(item, paidAt, eventId)
+          : item
       )
     );
-    setMoneyRecords((records) =>
-      records.map((record) =>
-        record.label === work.client || record.id === `money-${work.id}`
-          ? { ...record, status: "Paid" as const, detail: "Marked paid" }
-          : record
-      )
-    );
+    setMoneyRecords((records) => markMoneyRecordsPaidForSituation(records, work.id));
     setMoney((current) => ({
       ...current,
-      currentBalance: current.currentBalance + work.net,
-      paid: current.paid + work.net,
-      expected: work.paymentStatus === "Expected" ? Math.max(current.expected - work.gross, 0) : current.expected,
-      pending: work.paymentStatus === "Pending" ? Math.max(current.pending - work.gross, 0) : current.pending,
-      overdue: work.paymentStatus === "Overdue" ? Math.max(current.overdue - work.gross, 0) : current.overdue
+      currentBalance: current.currentBalance + paidAmount
     }));
     setMetrics((current) => ({
       ...current,
@@ -470,18 +490,21 @@ export function TelltrackPrototype() {
       return;
     }
 
+    const situationId = linkedSituationId(record);
+    const paidAt = new Date().toISOString();
+    const eventId = `event-marked_paid-${Date.now()}-${Math.round(Math.random() * 1000)}`;
+
     setMoneyRecords((records) =>
       records.map((item) => (item.id === record.id ? { ...item, status: "Paid", detail: "Marked paid" } : item))
     );
+    if (situationId && isSituationPaidAfterRecord(moneyRecords, situationId, record.id)) {
+      setWorkItems((items) =>
+        items.map((item) => (item.id === situationId ? markWorkItemPaid(item, paidAt, eventId) : item))
+      );
+    }
     setMoney((current) => ({
       ...current,
-      currentBalance: current.currentBalance + record.amount,
-      paid: current.paid + record.amount,
-      pending: record.status === "Pending" ? Math.max(current.pending - record.amount, 0) : current.pending,
-      overdue: record.status === "Overdue" ? Math.max(current.overdue - record.amount, 0) : current.overdue,
-      expected: record.status === "Expected" || record.status === "Upcoming"
-        ? Math.max(current.expected - record.amount, 0)
-        : current.expected
+      currentBalance: current.currentBalance + record.amount
     }));
     setMetrics((current) => ({
       ...current,
@@ -495,6 +518,101 @@ export function TelltrackPrototype() {
       ...current,
       cardsCorrected: current.cardsCorrected + 1
     }));
+  }
+
+  function makeEvent(kind: SituationEventKind, label: string, at: string): SituationEvent {
+    return {
+      id: `event-${kind}-${Date.now()}-${Math.round(Math.random() * 1000)}`,
+      kind,
+      label,
+      at
+    };
+  }
+
+  function confirmAssertion(workId: string, assertionId: string) {
+    const at = new Date().toISOString();
+    setWorkItems((items) =>
+      items.map((item) => {
+        if (item.id !== workId) {
+          return item;
+        }
+
+        const target = (item.assertions || []).find((assertion) => assertion.id === assertionId);
+        return {
+          ...item,
+          assertions: (item.assertions || []).map((assertion) =>
+            assertion.id === assertionId
+              ? { ...assertion, confirmed: true, retracted: false, confirmedAt: at }
+              : assertion
+          ),
+          history: [makeEvent("assertion_confirmed", `Confirmed: ${target?.label ?? "assertion"}`, at), ...(item.history || [])]
+        };
+      })
+    );
+  }
+
+  function retractAssertion(workId: string, assertionId: string) {
+    const at = new Date().toISOString();
+    setWorkItems((items) =>
+      items.map((item) => {
+        if (item.id !== workId) {
+          return item;
+        }
+
+        const target = (item.assertions || []).find((assertion) => assertion.id === assertionId);
+        return {
+          ...item,
+          assertions: (item.assertions || []).map((assertion) =>
+            assertion.id === assertionId
+              ? { ...assertion, confirmed: false, retracted: true }
+              : assertion
+          ),
+          history: [makeEvent("assertion_retracted", `Retracted: ${target?.label ?? "assertion"}`, at), ...(item.history || [])]
+        };
+      })
+    );
+  }
+
+  function addWatch(workId: string, input: AddWatchInput) {
+    const at = new Date().toISOString();
+    const dueAt = new Date(Date.now() + Math.max(input.dueInDays, 1) * 24 * 60 * 60 * 1000).toISOString();
+    const watch: TodayWatch = {
+      id: `watch-${Date.now()}`,
+      label: input.label,
+      condition: input.condition || undefined,
+      dueAt,
+      active: true,
+      status: "active"
+    };
+    setWorkItems((items) =>
+      items.map((item) =>
+        item.id === workId
+          ? {
+              ...item,
+              watches: [watch, ...(item.watches || [])],
+              history: [makeEvent("watch_added", `Watch added: ${input.label}`, at), ...(item.history || [])]
+            }
+          : item
+      )
+    );
+  }
+
+  function approveAction(workId: string, label: string) {
+    const at = new Date().toISOString();
+    setWorkItems((items) =>
+      items.map((item) =>
+        item.id === workId
+          ? { ...item, history: [makeEvent("action_approved", `Approved: ${label}`, at), ...(item.history || [])] }
+          : item
+      )
+    );
+  }
+
+  function openPersonFromSituation(personId: string) {
+    setSelectedPersonId(personId);
+    setSelectedWorkId(null);
+    setActiveTab("people");
+    setShowAgency(false);
   }
 
   function deleteWork(workId: string) {
@@ -659,19 +777,26 @@ export function TelltrackPrototype() {
             <BoardScreen
               isCleanTesterMode={cleanTesterMode}
               mode={mode}
+              moneyRecords={moneyRecords}
               onAddFollowUp={addWorkFollowUp}
               onAddToPortfolio={addToPortfolio}
+              onAddWatch={addWatch}
               onAddWork={() => openCapture("work", "Paste")}
+              onApproveAction={approveAction}
               onBackFromDetail={() => setSelectedWorkId(null)}
+              onConfirmAssertion={confirmAssertion}
               onDeleteRawSource={deleteRawSource}
               onDeleteWork={deleteWork}
               onMarkPaid={markPaid}
+              onOpenPerson={openPersonFromSituation}
               onOpenWork={setSelectedWorkId}
               onPasteMessage={pasteTesterMessage}
               onResetData={resetPrototypeData}
+              onRetractAssertion={retractAssertion}
               onStartMvpTest={startMvpTest}
               onUpdateWork={updateWork}
               selectedWork={selectedWork}
+              selectedWorkPerson={selectedWorkPerson}
               workItems={workItems}
             />
           ) : null}
@@ -689,8 +814,13 @@ export function TelltrackPrototype() {
             <PeopleScreen
               onBack={() => setSelectedPersonId(null)}
               onOpenPerson={setSelectedPersonId}
-              people={people}
+              onOpenWork={(workId) => {
+                setSelectedWorkId(workId);
+                setActiveTab("board");
+              }}
+              people={derivedPeople}
               selectedPerson={selectedPerson}
+              workItems={workItems}
             />
           ) : null}
           {activeTab === "portfolio" ? <PortfolioScreen items={portfolioItems} money={money} /> : null}
