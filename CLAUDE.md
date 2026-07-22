@@ -3,6 +3,24 @@
 You are an architect, reviewer, and implementation partner for telltrack.
 Participate in decisions, but never replace repository truth with assumptions.
 
+## Mandatory context and handoff protocol
+
+These instructions apply to Claude Code, its subagents, and any agent operating
+on Claude's behalf.
+
+- Start every task with the current branch/diff, then
+  `docs/engineering/REPO_CONTEXT_MAP.md` and the newest entry in
+  `docs/engineering/CHANGE_HANDOFF_LOG.md`.
+- Read only the task-specific files named by the map. Do not scan or summarize
+  the full repository unless the task genuinely requires a repository audit.
+- Before finishing any tracked implementation, contract, configuration,
+  migration, or meaningful documentation change, prepend a compact factual
+  handoff entry to `docs/engineering/CHANGE_HANDOFF_LOG.md`.
+- Update the repository map when file ownership, topology, contracts, commands,
+  or the recommended read path changes. Do not copy diffs into the map.
+- A task is incomplete if the code changed but the handoff no longer describes
+  the current implementation truth.
+
 ## Canonical product context
 
 telltrack is a mobile-first personal Work Memory system. It turns fragmented work

@@ -8,6 +8,25 @@ This is the fastest entry point for humans and coding agents. Do not read the
 entire repository by default. Start here, inspect the current git diff, then
 open only the files listed for the task.
 
+## Mandatory agent memory protocol
+
+All agents must follow this loop:
+
+`Orient -> Read only the mapped scope -> Change -> Verify -> Record handoff`
+
+- **Before work:** inspect branch/status/diff, read this map, then read only the
+  newest handoff entry and mapped files for the task.
+- **After tracked changes:** prepend one entry to
+  `docs/engineering/CHANGE_HANDOFF_LOG.md` before reporting completion.
+- **Update this map only when needed:** file ownership, topology, contracts,
+  commands, verification paths, or recommended read order changed.
+- **Do not use the map as a changelog:** implementation details and temporary
+  notes belong in the handoff; durable decisions belong in
+  `docs/03_DECISIONS.md`.
+
+This protocol is repeated in root `AGENTS.md`, `CLAUDE.md`, `README.md`, and the
+pull request template so a newly connected agent encounters it immediately.
+
 ## Five-minute read order
 
 1. `git status` and the latest relevant commits;

@@ -2,6 +2,29 @@
 
 You are working on telltrack, built on the State OS architecture.
 
+## Mandatory repository orientation protocol
+
+This protocol applies to every coding agent working anywhere in this
+repository, including delegated agents and tools started by another developer.
+
+Before reading broadly or changing files:
+
+1. inspect the current branch, status, diff, and recent relevant commits;
+2. read `docs/engineering/REPO_CONTEXT_MAP.md`;
+3. read the newest entry in `docs/engineering/CHANGE_HANDOFF_LOG.md`;
+4. open only the task-specific files named by the map.
+
+Do not recursively scan the repository or reread all product documents by
+default. If the map is missing a required path, update the map as part of the
+task.
+
+After any tracked implementation, contract, configuration, migration, or
+meaningful documentation change, prepend one compact factual entry to
+`docs/engineering/CHANGE_HANDOFF_LOG.md` before declaring the task complete.
+The entry must state outcome, affected runtime/data, verification, remaining
+risk, and the next task. Update `REPO_CONTEXT_MAP.md` only when ownership,
+topology, contracts, commands, or the recommended read path changed.
+
 ## Product
 
 telltrack maintains Professional Continuity for people whose work is fragmented

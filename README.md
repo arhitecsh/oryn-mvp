@@ -1,5 +1,11 @@
 # telltrack
 
+> **Coding agents:** before exploring the repository, follow the mandatory
+> protocol in [`AGENTS.md`](AGENTS.md). Start with the
+> [`Repository Context Map`](docs/engineering/REPO_CONTEXT_MAP.md) and latest
+> [`Change Handoff`](docs/engineering/CHANGE_HANDOFF_LOG.md). After tracked
+> changes, update the handoff before finishing.
+
 telltrack is a mobile-first Work Memory system for people whose work, money,
 relationships, commitments, and opportunities live across messages,
 screenshots, voice notes, email, and documents.

@@ -4,6 +4,22 @@ Compact, append-only context for the next human or coding agent. Newest entries
 go first. Keep each entry under twelve lines; detailed decisions belong in
 `docs/03_DECISIONS.md`.
 
+Every agent must prepend an entry after tracked implementation, contract,
+configuration, migration, or meaningful documentation changes. A final answer
+or PR description is not a substitute for this repository-local handoff.
+
+## 2026-07-22 - mandatory agent orientation protocol
+
+- Outcome: make context-map reading and compact handoff writing mandatory for
+  every coding agent and delegated subagent.
+- Runtime/data changes: none.
+- Docs: protocol surfaced in `AGENTS.md`, `CLAUDE.md`, `README.md`, this log,
+  the repository map, and the pull request template.
+- Verification: documentation links and git diff checked.
+- Remaining risk: compliance is procedural; reviewers must keep the PR
+  checklist honest.
+- Next: use the protocol for the backend auth/schema/RLS vertical slice.
+
 ## 2026-07-22 - telltrack pre-backend readiness
 
 - Outcome: remove the profession gate and establish a neutral Capture-first
