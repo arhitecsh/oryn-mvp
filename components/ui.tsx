@@ -125,7 +125,7 @@ export function PrimaryButton({ children, className = "", icon, ...props }: Butt
   return (
     <button
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-paper shadow-[0_12px_28px_rgba(33,26,23,0.18)] transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 hover:bg-pine",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-paper shadow-[0_12px_28px_rgba(33,26,23,0.18)] transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40",
         className
       )}
       {...props}
@@ -140,7 +140,7 @@ export function SecondaryButton({ children, className = "", icon, ...props }: Bu
   return (
     <button
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-mist px-5 text-sm font-medium text-ink transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 hover:bg-[rgba(92,174,114,0.12)]",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-mist px-5 text-sm font-medium text-ink transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40",
         className
       )}
       {...props}
@@ -157,7 +157,7 @@ export function ProgressBar({ value, className = "" }: { value: number; classNam
   return (
     <div className={cn("h-2.5 w-full overflow-hidden rounded-full bg-soft", className)}>
       <div
-        className="h-full rounded-full bg-gradient-to-r from-[#5cae72] via-[#4a9a66] to-[#3a7f55]"
+        className=        "h-full rounded-full bg-gradient-to-r from-mint via-sky to-lilac"
         style={{ width: `${safeValue}%` }}
       />
     </div>
