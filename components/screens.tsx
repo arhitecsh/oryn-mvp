@@ -66,16 +66,16 @@ function statusChipClass(status: WorkStatus, active: boolean) {
   }
 
   if (status === "Waiting") {
-    return "border border-white/85 bg-white/62 text-ink glass-accent-know";
+    return "border border-white/85 bg-white/62 text-ink shadow-[0_0_0_2px_rgba(92,174,114,0.12)]";
   }
   if (status === "Option") {
-    return "border border-white/85 bg-white/62 text-ink glass-accent-decide";
+    return "border border-white/85 bg-white/62 text-ink shadow-[0_0_0_2px_rgba(130,98,246,0.12)]";
   }
   if (status === "Done" || status === "Paid") {
-    return "border border-white/85 bg-white/62 text-ink glass-accent-do";
+    return "border border-white/85 bg-white/62 text-ink shadow-[0_0_0_2px_rgba(92,174,114,0.18)]";
   }
   if (status === "Confirmed") {
-    return "border border-white/85 bg-white/62 text-ink glass-accent-know";
+    return "border border-white/85 bg-white/62 text-ink shadow-[0_0_0_2px_rgba(92,174,114,0.12)]";
   }
   return "border border-white/85 bg-white/62 text-ink shadow-[0_8px_20px_rgba(17,24,32,0.07)]";
 }

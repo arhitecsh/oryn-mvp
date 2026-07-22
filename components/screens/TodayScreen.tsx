@@ -138,10 +138,11 @@ function SituationCard({
   return (
     <button
       onClick={() => onOpenWork(focusSignal.situationId)}
-      className="glass-panel-strong situation-glass w-full rounded-[31px] px-5 pb-5 pt-6 text-left transition active:scale-[0.995]"
+      className="glass-panel-strong situation-glass w-full rounded-[31px] px-5 pb-5 pt-6 text-left transition active:scale-[0.995] shadow-[0_28px_60px_rgba(42,38,40,0.18),0_0_30px_rgba(92,174,114,0.06),0_0_0_1px_rgba(255,255,255,0.3)]"
     >
       <p className="text-[9px] font-semibold uppercase text-muted">Situation</p>
-      <h2 className="mt-5 truncate text-[27px] font-normal leading-none text-ink">
+      <span className="mt-1 block h-px w-6 rounded-full bg-[#5cae72]" aria-hidden />
+      <h2 className="mt-4 truncate text-[27px] font-normal leading-none text-ink">
         {focusWork?.title || focusSignal.situationTitle}
       </h2>
       <p className="mt-2 truncate text-[15px] font-normal text-muted">
