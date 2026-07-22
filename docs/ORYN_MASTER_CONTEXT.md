@@ -1,5 +1,7 @@
 # ORYN Master Context (Historical)
 
+> **Note:** The separate file `TELLTRACK_MASTER_CONTEXT_ADDENDUM_2026-07-21.md` contains newer brand-context decisions. Where that addendum conflicts with this file, the addendum takes precedence.
+
 Version: 2.0
 Date: 2026-07-18
 Status: superseded for naming and current product direction by

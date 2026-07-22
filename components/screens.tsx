@@ -144,28 +144,28 @@ export function LandingScreen({
       <section className="relative min-h-[82svh] overflow-hidden px-5 py-6 md:px-10">
         <LandingProductScene />
         <div className="relative z-10 mx-auto flex min-h-[calc(82svh-48px)] max-w-5xl flex-col justify-between">
-          <nav className="flex items-center justify-between">
-            <p className="font-serif text-3xl leading-none">telltrack</p>
-            <p className="hidden text-sm text-muted sm:block">Your work remembers everything.</p>
+            <nav className="flex items-center justify-between">
+              <p className="font-serif text-3xl leading-none">telltrack</p>
+              <p className="hidden text-sm text-muted sm:block">Your work remembers everything.</p>
           </nav>
 
           <div className="max-w-3xl pb-8 pt-20 md:pt-28">
             <h1 className="max-w-2xl font-serif text-5xl leading-[0.98] text-ink md:text-7xl">
               Never lose a booking, reply or payment.
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-ink md:text-lg">
-              Send one work message. telltrack keeps the source, builds the situation and
-              shows what needs you next.
+              </h1>
+              <p className="mt-6 max-w-xl text-base leading-7 text-ink md:text-lg">
+                Send one work message. telltrack keeps the source, builds the situation and
+                shows what needs you next.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <PrimaryButton onClick={onOpen} icon={<ArrowRight size={16} strokeWidth={1.75} />}>
                 Start with a message
               </PrimaryButton>
               <SecondaryButton onClick={onDemo}>View demo flow</SecondaryButton>
-            </div>
-            <p className="mt-6 text-sm text-muted sm:hidden">
-              Your work remembers everything.
-            </p>
+              </div>
+              <p className="mt-6 text-sm text-muted sm:hidden">
+                Your work remembers everything.
+              </p>
           </div>
         </div>
       </section>

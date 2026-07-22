@@ -51,13 +51,13 @@ function SignalCard({
         onClick={() => onOpenWork(signal.situationId)}
         className="flex w-full items-start justify-between gap-3 text-left active:scale-[0.99]"
       >
-        <div className="min-w-0">
-          <p className="text-sm font-semibold leading-5 text-ink">{signal.title}</p>
-          <p className="mt-1 text-xs leading-4 text-muted">
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold leading-5 text-ink truncate">{signal.title}</p>
+          <p className="mt-1 text-xs leading-4 text-muted truncate">
             {signal.detail || signal.situationTitle}
           </p>
         </div>
-        <StatusLabel tone="open">{signal.situationTitle}</StatusLabel>
+        <StatusLabel tone="open" className="flex-shrink-0">{signal.situationTitle}</StatusLabel>
       </button>
       {children ? <div className="mt-3">{children}</div> : null}
     </Card>
@@ -188,10 +188,10 @@ export function TodayScreen({
       </section>
 
       {total === 0 ? (
-        <Card className="bg-aqua text-center shadow-none">
-          <p className="text-lg font-semibold text-ink">Capture your first work message</p>
-          <p className="mx-auto mt-2 max-w-[260px] text-sm leading-6 text-muted">
-            Paste a work message and telltrack will turn it into a Situation and Today signals.
+          <Card className="bg-aqua text-center shadow-none">
+            <p className="text-lg font-semibold text-ink">Capture your first work message</p>
+            <p className="mx-auto mt-2 max-w-[260px] text-sm leading-6 text-muted">
+              Paste a work message and telltrack will turn it into a Situation and Today signals.
           </p>
           <SecondaryButton onClick={onPasteMessage} className="mx-auto mt-4 min-h-9 px-3 text-xs">
             Paste message

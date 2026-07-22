@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "telltrack",
-  description: "A mobile-first AI booking assistant prototype for work that lives in messages."
+  title: "telltrack: work memory",
+  description: "A mobile-first personal work-memory system for people whose work, money, contacts, commitments, and opportunities live across messages, screenshots, voice notes, email, and documents."
 };
 
 export const viewport: Viewport = {

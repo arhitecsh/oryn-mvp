@@ -9,9 +9,9 @@ is a mobile-first frontend prototype transitioning from a booking-card model to
 the State OS architecture and Work Memory product direction.
 
 The visible telltrack rebrand is implemented in the primary runtime journey.
-Legacy ORYN filenames, component identifiers, historical docs, and the main
-localStorage key remain intentionally unchanged until a separate mechanical
-migration is justified.
+Legacy ORYN filenames, component identifiers, and historical docs remain until
+a separate mechanical migration is justified. The current telltrack storage
+key reads the legacy ORYN key as a compatibility fallback.
 
 The product currently demonstrates Today, Work, Capture, Situation Detail,
 People, and Money. Production persistence, auth, sync, native iOS packaging,
@@ -68,6 +68,24 @@ Not implemented:
 
 ## Current code map
 
+Preserve:
+- white/cream base
+- pastel fills
+- rounded UI
+- gradient progress bars
+- black Record button with white inner dot and gradient ring
+- minimal Today
+- Money details hidden by default
+- People as avatar rows
+- Work with status/calendar views
+
+Avoid:
+- dark cyber dashboard
+- generic CRM look
+- finance/accounting feel
+- dense stats on first screen
+- too many numbers in Today
+
 - `components/oryn-prototype.tsx` - app state and orchestration
 - `components/capture-sheet.tsx` - Capture and editable draft preview
 - `components/app-shell.tsx` - mobile frame and Today / Work / Money / People nav
@@ -105,6 +123,7 @@ The public product direction is `telltrack`, with `Work Memory` as the category
 hypothesis and `State OS` as the internal architecture. The next product
 improvements should reinforce:
 
+Product direction drivers:
 - State Delta instead of dashboard scanning;
 - clear source/fact/inference/decision layers;
 - an explicit `telltrack has it` responsibility moment for Tracks/Watches;

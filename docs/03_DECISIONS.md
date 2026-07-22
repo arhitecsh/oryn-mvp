@@ -101,6 +101,8 @@ ORYN interrupts only for material change, deadline risk, an approved Watch, or a
 decision that genuinely requires the user. Notification volume is not a success
 metric.
 
+The highest-risk question is whether users understand and trust the capture-to-card workflow.
+
 ## Decision 013 - Compounding memory is the long-term moat hypothesis
 
 The defensible asset is not raw message storage. It is the permissioned chain:

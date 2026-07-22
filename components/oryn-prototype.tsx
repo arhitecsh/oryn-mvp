@@ -66,8 +66,9 @@ import type { AddWatchInput } from "@/components/screens/SituationDetailScreen";
 
 type Stage = "landing" | "app";
 
-const DEMO_STORAGE_KEY = "oryn-mvp-state-v4";
-const CLEAN_TEST_STORAGE_KEY = "telltrack-clean-test-state-v1";
+const DEMO_STORAGE_KEY = "telltrack-mvp-state-v4";
+const CLEAN_TEST_STORAGE_KEY = "telltrack-mvp-clean-test-state-v1";
+const LEGACY_DEMO_STORAGE_KEY = "oryn-mvp-state-v4";
 
 const defaultMetrics: MvpMetrics = {
   captures: 0,
@@ -135,7 +136,7 @@ function buildModeSummary(selectedModes: ModeKey[], primaryMode: ModeKey) {
     : `${modeLabel[first]} + ${ordered.length - 1}`;
 }
 
-export function OrynPrototype() {
+export function TelltrackPrototype() {
   const [stage, setStage] = useState<Stage>("landing");
   const [mode, setMode] = useState<ModeKey>("general");
   const [selectedModes, setSelectedModes] = useState<ModeKey[]>(["general"]);
@@ -200,7 +201,9 @@ export function OrynPrototype() {
         setArtifacts([]);
       }
 
-      const stored = window.localStorage.getItem(storageKey);
+      const stored =
+        window.localStorage.getItem(storageKey) ||
+        (!isCleanTesterMode ? window.localStorage.getItem(LEGACY_DEMO_STORAGE_KEY) : null);
       if (stored) {
         const parsed = JSON.parse(stored) as Partial<StoredState>;
         if (parsed.workItems) {

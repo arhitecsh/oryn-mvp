@@ -8,6 +8,20 @@ Every agent must prepend an entry after tracked implementation, contract,
 configuration, migration, or meaningful documentation changes. A final answer
 or PR description is not a substitute for this repository-local handoff.
 
+## 2026-07-22 - reconcile pre-backend branch with latest main
+
+- Outcome: merge the latest T1/B3/AI Capture work from `main` without restoring
+  mandatory profession onboarding or the superseded post-B15 App Store delay.
+- Runtime: kept Capture-first first use, current telltrack storage keys with a
+  legacy ORYN fallback, source-linked Capture, and current Today/Situation UI.
+- Docs: retained the four-month App Store V1 decision and removed the duplicate
+  contradictory Decision 007 introduced by the incoming history.
+- Verification: typecheck, all pre-backend smoke tests, production build, merge
+  marker scan, contradiction scan, and diff check pass.
+- Remaining risk: external AI provider and canonical backend persistence remain
+  intentionally unimplemented.
+- Next: merge this reconciliation PR, then begin auth/schema/RLS vertical slice.
+
 ## 2026-07-22 - mandatory agent orientation protocol
 
 - Outcome: make context-map reading and compact handoff writing mandatory for

@@ -90,6 +90,7 @@ export function CaptureSheet({
       setAiProcessing(true);
       setAiError(null);
 
+
       try {
         const response = await fetch('/api/ai-capture', {
           method: 'POST',
@@ -170,10 +171,10 @@ export function CaptureSheet({
     setProcessed(false);
   }
 
-  return (
+return (
     <div className="absolute inset-0 z-50 flex items-end bg-ink/20 backdrop-blur-sm">
       <button className="absolute inset-0 cursor-default" onClick={onClose} aria-label="Close capture" />
-      <section className="relative max-h-[88%] w-full overflow-hidden rounded-t-[36px] bg-paper shadow-[0_-24px_70px_rgba(70,48,28,0.16)]">
+      <section className="relative max-h-full w-full overflow-hidden rounded-t-[36px] bg-paper shadow-[0_-24px_70px_rgba(70,48,28,0.16)]">
         <div className="flex items-center justify-between px-4 py-4">
           <div>
             <p className="text-xs font-semibold uppercase text-muted">Capture</p>
@@ -291,10 +292,10 @@ export function CaptureSheet({
             )}
           </div>
 
-          {processed && draft ? (
-            <div className="mt-4 rounded-[24px] bg-lilac p-4">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-semibold text-ink">telltrack understood:</p>
+            {processed && draft ? (
+              <div className="mt-4 rounded-[24px] bg-lilac p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-ink">telltrack understood:</p>
                 <span
                   className={cn(
                     "rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase",
@@ -331,9 +332,9 @@ export function CaptureSheet({
             </div>
           ) : null}
 
-          {processed && !draft ? (
-            <div className="mt-4 rounded-[24px] bg-lilac p-4">
-              <p className="text-sm font-semibold text-ink">telltrack understood:</p>
+            {processed && !draft ? (
+              <div className="mt-4 rounded-[24px] bg-lilac p-4">
+                <p className="text-sm font-semibold text-ink">telltrack understood:</p>
               <ol className="mt-3 space-y-2">
                 {previewLines.map((line, index) => (
                   <li key={line} className="flex gap-3 text-sm leading-6 text-ink">
