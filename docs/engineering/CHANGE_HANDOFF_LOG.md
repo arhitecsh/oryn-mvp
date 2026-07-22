@@ -8,6 +8,27 @@ Every agent must prepend an entry after tracked implementation, contract,
 configuration, migration, or meaningful documentation changes. A final answer
 or PR description is not a substitute for this repository-local handoff.
 
+## 2026-07-22 - B7A Supabase core schema and RLS
+
+- Outcome: first Supabase migration with profiles, artifacts, situations,
+  situation_artifacts assertions, owner-based RLS, and idempotency support.
+- Runtime/data changes: `supabase/config.toml` created;
+  `supabase/migrations/20260722000001_create_core_tables.sql` — 5 tables with
+  UUID PKs, schema_version, owner_id FK→auth.users, timestamps, dedup
+  constraint on artifacts(owner_id, client_request_id), assertion epistemic/
+  lifecycle status, confidence, source references, updated_at triggers.
+  RLS enabled on every table; policies enforce owner-only select/insert/update/
+  delete with auth.uid(). `test:migration` script added to validate schema;
+  `test:prebackend` extended to include it.
+- Docs: `REPO_CONTEXT_MAP.md` updated with backend schema row; `V1_DATA_CONTRACT.md`
+  annotated with B7A coverage table.
+- Verification: `pnpm typecheck`, `pnpm test:prebackend` (6 suites, all pass),
+  `pnpm build` pass. Live DB verification skipped — Docker not available locally.
+- Remaining risk: migration not applied against a live Supabase instance;
+  Docker availability required for `supabase start`. No people, money_records,
+  tracks, or events tables yet — covered in subsequent B? migrations.
+- Next: B8A — Supabase SSR auth, login, session persistence, protected routes.
+
 ## 2026-07-22 - reconcile pre-backend branch with latest main
 
 - Outcome: merge the latest T1/B3/AI Capture work from `main` without restoring
