@@ -1,10 +1,10 @@
 # Architecture
 
-Last updated: 2026-07-18
+Last updated: 2026-07-22
 
 ## Current architecture
 
-ORYN is a Next.js/React/TypeScript mobile-first prototype. State is primarily
+telltrack is a Next.js/React/TypeScript mobile-first prototype. State is primarily
 held in React and persisted in localStorage. The runtime is still partly based
 on legacy `WorkItem` types even though Today and Situation behavior are visible.
 
@@ -15,6 +15,8 @@ Current implementation includes:
 - Today signal aggregation;
 - Situation Detail, People, and Money links;
 - an initial server AI Capture route with Zod validation and local fallback.
+- canonical schema-v1 contracts, runtime Zod boundaries, and an adapter from
+  legacy `WorkItem` for the backend migration.
 
 There is no production database, auth, sync, Watch worker, native iOS shell, or
 push infrastructure.
@@ -94,10 +96,10 @@ platform are not default V1 requirements.
 
 ## System integration direction
 
-Siri is a system interface, not ORYN's data model. ORYN should expose stable App
+Siri is a system interface, not telltrack's data model. telltrack should expose stable App
 Entities and App Intents for actions such as:
 
-- Capture in ORYN;
+- Capture in telltrack;
 - Show Today;
 - Show active Watches;
 - Open a Situation;

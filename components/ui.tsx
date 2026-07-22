@@ -161,7 +161,7 @@ export function ProgressBar({ value, className = "" }: { value: number; classNam
   );
 }
 
-export function AIInsight({ children, title = "Oryn insight" }: { children: ReactNode; title?: string }) {
+export function AIInsight({ children, title = "telltrack insight" }: { children: ReactNode; title?: string }) {
   return (
     <Card className="bg-lilac shadow-none">
       <div className="flex items-start gap-3">

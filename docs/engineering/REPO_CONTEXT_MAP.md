@@ -1,0 +1,86 @@
+# Repository Context Map
+
+Last updated: 2026-07-22
+
+## Purpose
+
+This is the fastest entry point for humans and coding agents. Do not read the
+entire repository by default. Start here, inspect the current git diff, then
+open only the files listed for the task.
+
+## Five-minute read order
+
+1. `git status` and the latest relevant commits;
+2. this file;
+3. `docs/engineering/CHANGE_HANDOFF_LOG.md`;
+4. `docs/01_CURRENT_STATE.md`;
+5. the specific code and contract files named below.
+
+Read `docs/TELLTRACK_MASTER_CONTEXT.md` only for a product-level decision or a
+conflict that the compact files cannot resolve. Read research and backlog files
+only when the task explicitly concerns them.
+
+## Runtime map
+
+| Area | Entry points | Supporting logic | Verification |
+|---|---|---|---|
+| App orchestration | `components/oryn-prototype.tsx` | `lib/mock-data.ts`, `lib/types.ts` | `pnpm typecheck` |
+| Shell/navigation | `components/app-shell.tsx` | `components/ui.tsx`, `app/globals.css` | mobile QA |
+| First use/Capture | `components/capture-sheet.tsx` | `lib/capture-adapter.ts`, `lib/capture-parser.ts`, `lib/ai-capture-api.ts`, `app/api/ai-capture/route.ts` | `pnpm test:parser` |
+| Today/Work | `components/screens/TodayScreen.tsx`, `components/screens.tsx` | `lib/today-signals.ts`, `lib/duplicate-detection.ts` | `pnpm test:signals` |
+| Situation detail | `components/screens/SituationDetailScreen.tsx` | `lib/payment-sync.ts`, `lib/track-transitions.ts` | `pnpm test:money` |
+| People/Money | `components/screens.tsx` | `lib/people-utils.ts`, `lib/money-utils.ts`, `lib/payment-sync.ts` | `pnpm test:people`, `pnpm test:money` |
+| Canonical State OS contract | `lib/state-contracts.ts` | `lib/state-contract-schemas.ts`, `lib/work-item-state-adapter.ts` | `pnpm test:state-contract` |
+| Pre-backend design | `docs/engineering/V1_DATA_CONTRACT.md` | `docs/04_ARCHITECTURE.md`, `docs/05_DATA_MODEL.md`, `docs/engineering/PRE_BACKEND_AND_PHASE_2_PLAN.md` | `pnpm test:prebackend` |
+
+## Current implementation truth
+
+- Public brand: `telltrack`; internal architecture: State OS; category
+  hypothesis: Work Memory.
+- Runtime remains locally persisted and substantially `WorkItem`-backed.
+- Canonical Artifact / Assertion / Situation / Person / MoneyRecord / Track /
+  Event contracts exist as the backend boundary.
+- `workItemToStateBundle` is the temporary compatibility adapter. Do not add a
+  second adapter or silently write a third shape.
+- Profession selection is not onboarding. Work Context is optional, neutral by
+  default, and may tune parsing/configuration without forking schemas or UI.
+- Backend, auth, RLS, production sync, native packaging, notifications, widget,
+  and App Store delivery are not implemented yet.
+
+## Product and engineering invariants
+
+- Preserve the raw Artifact separately from AI interpretation.
+- Assertions point to evidence; uncertainty remains visible.
+- Situations are living state, not renamed task cards.
+- Capture never requires a profession choice before first value.
+- `Captured` is not `Tracking`; a Track requires an explicit responsibility
+  contract and valid status transition.
+- External side effects require approval and idempotency.
+- No secrets, real PII, or production content in git, fixtures, logs, or
+  analytics.
+
+## Task-specific source files
+
+| Task | Read first |
+|---|---|
+| Product/positioning | `docs/03_DECISIONS.md`, `docs/TELLTRACK_MASTER_CONTEXT.md` |
+| First-use or profession UX | `docs/strategy/PROFESSION_STRATEGY.md`, `docs/06_UI_SPEC.md`, `components/oryn-prototype.tsx`, `components/screens.tsx` |
+| AI extraction | `docs/07_AI_LOGIC.md`, `lib/state-contract-schemas.ts`, Capture files above |
+| Backend/auth/RLS | `docs/engineering/PRE_BACKEND_AND_PHASE_2_PLAN.md`, `docs/engineering/V1_DATA_CONTRACT.md`, `docs/04_ARCHITECTURE.md` |
+| iOS/Siri/widget | `docs/TELLTRACK_MASTER_CONTEXT.md`, `docs/ROADMAP_4_MONTH_APP_STORE.md` |
+| Pricing | `docs/strategy/FREEMIUM_AND_MONETIZATION.md` |
+| Deferred ideas | `docs/backlog/IDEA_BACKLOG_NOT_FOR_V1.md` |
+
+## Change protocol
+
+After meaningful work:
+
+1. update `docs/engineering/CHANGE_HANDOFF_LOG.md` with one compact entry;
+2. update `docs/01_CURRENT_STATE.md` if implementation truth changed;
+3. update this map only if file ownership, contracts, or read paths changed;
+4. record product/architecture decisions in `docs/03_DECISIONS.md`;
+5. run the smallest relevant test, then `pnpm test:prebackend` before backend or
+   release-boundary changes.
+
+Keep the handoff factual: outcome, files, verification, remaining risk, next
+task. Do not copy the full diff into documentation.

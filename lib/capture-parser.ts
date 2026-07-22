@@ -106,6 +106,13 @@ const genericClientTerms = [
   "job"
 ];
 
+const knownLocations = [
+  { label: "Istanbul", aliases: ["istanbul", "стамбул", "стамбуле"] },
+  { label: "Milan", aliases: ["milan", "milano", "милан", "милане"] },
+  { label: "Paris", aliases: ["paris", "париж", "париже"] },
+  { label: "London", aliases: ["london", "лондон", "лондоне"] }
+];
+
 export function slugify(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "item";
 }
@@ -225,7 +232,7 @@ export function buildWorkFromCapture(payload: CapturePayload, context: CaptureCo
     id: `capture-${slugify(client)}-${Date.now()}`,
     title: client === "New client" ? "Captured Job Card" : `${client} ${type}`,
     type,
-    segment: context === "work" ? "Creative / Commercial" : "Model / Booking",
+    segment: context === "work" ? "Creative / Commercial" : "Creative & Talent Work",
     client,
     personId: personIdForClient(client),
     status,
@@ -254,6 +261,10 @@ export function buildWorkFromCapture(payload: CapturePayload, context: CaptureCo
 
 function cleanClientName(value?: string) {
   return value
+    ?.replace(
+      /\s+\d{1,2}(?:-\d{1,2})?\s+(?:january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec|января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)(?=\s|,|\.|$).*$/iu,
+      ""
+    )
     ?.replace(
       /\s+\b(asks?|wants?|confirmed|booking|shoot|casting|fitting|callback|job|option|next|tomorrow|today|on|at|from|fee|rate|budget|payment|paid|pays?|оплата|ставка|платят|съемка|съёмка|фотосъемка|фотосъёмка|фитинг|примерка|кастинг|коллбек|работа|завтра|сегодня|послезавтра|с|до|на)\b.*$/iu,
       ""
@@ -448,6 +459,11 @@ function extractDayRate(text: string) {
 
 function extractDate(text: string) {
   const lower = normalizeText(text);
+  const explicitDate = extractExplicitCalendarDate(lower);
+  if (explicitDate) {
+    return explicitDate;
+  }
+
   if (hasAny(lower, ["day after tomorrow", "послезавтра"])) {
     return "Day after tomorrow";
   }
@@ -481,6 +497,10 @@ function extractDate(text: string) {
     return weekday.label;
   }
 
+  return "Date missing";
+}
+
+function extractExplicitCalendarDate(lower: string) {
   const englishMonthFirst = lower.match(
     /\b(january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\.?\s+(\d{1,2})(?:-(\d{1,2}))?\b/i
   );
@@ -503,11 +523,7 @@ function extractDate(text: string) {
   }
 
   const numericDate = lower.match(/\b(\d{1,2})[/.](\d{1,2})\b/);
-  if (numericDate) {
-    return formatMonthDate(numericDate[1], monthNameFromNumber(numericDate[2]));
-  }
-
-  return "Date missing";
+  return numericDate ? formatMonthDate(numericDate[1], monthNameFromNumber(numericDate[2])) : null;
 }
 
 function extractTime(text: string) {
@@ -533,6 +549,12 @@ function extractLocation(text: string) {
   const lower = normalizeText(text);
   if (lower.includes("remote")) {
     return "Remote";
+  }
+  const knownLocation = knownLocations.find((location) =>
+    location.aliases.some((alias) => new RegExp(`(?:^|[^\\p{L}])${alias}(?:$|[^\\p{L}])`, "iu").test(lower))
+  );
+  if (knownLocation) {
+    return knownLocation.label;
   }
   const locationMatch = text.match(/\b(?:at|location|studio|address|локация|адрес)\s+([\p{Lu}][\p{L}0-9 .-]{2,30})/u);
   return locationMatch?.[1]?.trim() || "Location TBC";
@@ -588,6 +610,12 @@ function missingFieldsFromText(text: string, amount: number, date: string) {
   if (lower.includes("call time") || lower.includes("time missing")) {
     fields.add("Call time");
   }
+  if (
+    hasAny(lower, ["shoot", "casting", "fitting", "съемка", "фотосъемка", "кастинг", "фитинг", "примерка"]) &&
+    extractTime(text) === "Time TBC"
+  ) {
+    fields.add("Time");
+  }
   if (hasAny(lower, ["location", "address", "локация", "адрес"])) {
     fields.add("Location");
   }
@@ -603,10 +631,6 @@ function missingFieldsFromText(text: string, amount: number, date: string) {
   const hasGeneralUnclearLanguage = hasAny(lower, ["not clear", "unclear", "tbc", "unknown", "missing", "непонят", "не ясно"]);
   if (hasGeneralUnclearLanguage && !fields.size) {
     fields.add("Scope");
-  }
-
-  if (!fields.size) {
-    fields.add("Confirm details");
   }
 
   return Array.from(fields);
@@ -643,7 +667,8 @@ function monthNameFromNumber(month: string) {
 
 function buildNextActions(missingFields: string[], client: string) {
   const firstFields = missingFields.slice(0, 2).map((field) => field.toLowerCase()).join(" and ");
-  return [`Ask ${firstFields || "details"}`, `Confirm ${client === "New client" ? "client" : client} terms`];
+  const confirmTerms = `Confirm ${client === "New client" ? "client" : client} terms`;
+  return firstFields ? [`Ask ${firstFields}`, confirmTerms] : [confirmTerms];
 }
 
 function personIdForClient(client: string) {
@@ -689,7 +714,7 @@ function sourceFromTab(tab: CaptureTab) {
     return "Screenshot";
   }
   if (tab === "Ask") {
-    return "Oryn question";
+    return "telltrack question";
   }
   return "Text capture";
 }

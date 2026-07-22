@@ -20,6 +20,12 @@ export const userProfile: UserProfile = {
 
 export const modeOptions: ModeOption[] = [
   {
+    id: "general",
+    title: "Creative work",
+    labels: ["Opportunities", "People", "Money", "Deadlines"],
+    sampleLine: "Start neutral. telltrack learns from the work you capture."
+  },
+  {
     id: "model",
     title: "Model",
     labels: ["Castings", "Options", "Bookings", "Usage", "Agency commission"],
@@ -44,16 +50,10 @@ export const modeOptions: ModeOption[] = [
     sampleLine: "Track pulls, shoot days, returns and production loops."
   },
   {
-    id: "freelancer",
-    title: "Freelancer",
-    labels: ["Projects", "Clients", "Invoices", "Deadlines"],
-    sampleLine: "Track clients, invoices, deadlines and follow-ups."
-  },
-  {
-    id: "team",
-    title: "Small team",
-    labels: ["Assignments", "Owners", "Approvals", "Payments"],
-    sampleLine: "Track work across a small creative team."
+    id: "agent",
+    title: "Agent / Manager",
+    labels: ["Talent", "Options", "Negotiations", "Collections"],
+    sampleLine: "Track talent requests, negotiations, logistics and collections."
   }
 ];
 

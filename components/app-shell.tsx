@@ -19,10 +19,12 @@ const navItems: { key: TabKey; label: string; icon: typeof CalendarDays }[] = [
 ];
 
 const modeLabel: Record<ModeKey, string> = {
+  general: "Work context",
   model: "Model",
   creator: "Creator",
   photographer: "Photo",
   stylist: "Stylist",
+  agent: "Agent",
   freelancer: "Freelance",
   team: "Team"
 };
@@ -56,7 +58,7 @@ export function AppShell({
               className="rounded-full px-2 py-1 text-left active:bg-mist"
               aria-label="Go to Today"
             >
-              <p className="font-serif text-2xl leading-none text-ink">Oryn</p>
+              <p className="font-serif text-2xl leading-none text-ink">telltrack</p>
             </button>
             <div className="flex items-center gap-2">
               <span className="hidden rounded-full bg-mint px-3 py-2 text-xs font-medium text-muted sm:inline-flex">

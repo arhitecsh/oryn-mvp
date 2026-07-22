@@ -1,10 +1,10 @@
 # AGENTS.md
 
-You are working on ORYN State OS.
+You are working on telltrack, built on the State OS architecture.
 
 ## Product
 
-ORYN maintains Professional Continuity for people whose work is fragmented
+telltrack maintains Professional Continuity for people whose work is fragmented
 across messages, screenshots, voice notes, email, and documents.
 
 Core loop:
@@ -16,20 +16,9 @@ Brand promise: **Your work remembers everything.**
 ## Source of truth
 
 GitHub code and project docs are the source of truth. Before coding, inspect the
-current branch and read:
-
-- `README.md`
-- `CLAUDE.md`
-- `docs/00_PRODUCT_BRIEF.md`
-- `docs/01_CURRENT_STATE.md`
-- `docs/02_BACKLOG.md`
-- `docs/03_DECISIONS.md`
-- `docs/04_ARCHITECTURE.md`
-- `docs/05_DATA_MODEL.md`
-- `docs/06_UI_SPEC.md`
-- `docs/07_AI_LOGIC.md`
-- `docs/V1_DEVELOPMENT_TREE.md`
-- the latest relevant handoff
+current branch/diff, then read `docs/engineering/REPO_CONTEXT_MAP.md`,
+`docs/engineering/CHANGE_HANDOFF_LOG.md`, `docs/01_CURRENT_STATE.md`, and only
+the task-specific files named by the map.
 
 Resolve conflicts explicitly. A document claiming a feature is pending does not
 override code already merged, and a misleading branch or PR name does not prove
@@ -42,7 +31,7 @@ that its acceptance criteria were completed.
 3. Capture is the primary input action and is not a generic chatbot.
 4. Preserve raw Artifacts and source spans.
 5. Distinguish observed facts, inference, recommendation, and user decision.
-6. Watches make ORYN's responsibility visible.
+6. Tracks make telltrack's accepted responsibility visible.
 7. Earn attention; avoid noisy notifications and engagement mechanics.
 8. High-impact actions require explicit user approval.
 9. People and Money are connected views of Situations, not separate CRMs.
@@ -89,3 +78,6 @@ Report:
 5. known uncertainty or debt;
 6. docs and handoff updated;
 7. recommended next task.
+
+Record the result in `docs/engineering/CHANGE_HANDOFF_LOG.md`. Update the
+repository map only when topology or contract ownership changes.

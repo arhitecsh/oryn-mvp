@@ -1,40 +1,41 @@
-# ORYN State OS
+# telltrack
 
-ORYN is a mobile-first personal work-state system for people whose work, money,
+telltrack is a mobile-first Work Memory system for people whose work, money,
 relationships, commitments, and opportunities live across messages,
 screenshots, voice notes, email, and documents.
 
-ORYN turns unstructured work context into living Situations, proposes the next
+telltrack turns unstructured work context into living Situations, proposes the next
 useful action, watches important outcomes, and builds a private professional
 memory over time.
 
 ## Product language
 
-- **Brand:** ORYN
-- **Internal product model:** ORYN State OS
-- **Category hypothesis:** Professional Continuity
+- **Brand:** telltrack
+- **Editorial/legal form:** Telltrack
+- **Internal product model:** State OS
+- **Category hypothesis:** Work Memory
 - **Brand promise:** **Your work remembers everything.**
 - **Acquisition hook:** **Stop losing work in chat.**
 
-`State OS` describes how the product works. `Professional Continuity` describes
-the value a user buys: the ability to stop carrying work in their head without
-losing control.
+`State OS` describes how the product works internally. `Work Memory` describes
+the product publicly: the ability to stop carrying work in your head without
+losing context or control.
 
 ## Core loop
 
 `Capture -> Understanding -> Situation -> Action -> Watch -> Memory`
 
 1. The user shares a message, screenshot, note, or voice input.
-2. ORYN preserves the source and separates observed facts from interpretation.
-3. ORYN creates or updates a living Situation.
-4. ORYN proposes the smallest useful next action.
-5. With user approval, ORYN accepts responsibility for watching the outcome.
+2. telltrack preserves the source and separates observed facts from interpretation.
+3. telltrack creates or updates a living Situation.
+4. telltrack proposes the smallest useful next action.
+5. With user approval, telltrack accepts responsibility for tracking the outcome.
 6. Decisions, corrections, and outcomes improve the user's professional memory.
 
 ## Core surfaces
 
 - **Today** - a calm State Delta: what changed, what needs a decision, what can
-  be done, and what ORYN is already watching.
+  be done, and what telltrack is already tracking.
 - **Work** - living Situations rather than static task cards.
 - **Capture** - the primary input action, not a generic chatbot.
 - **People** - relationship context derived from Situations.
@@ -75,7 +76,7 @@ order and acceptance criteria.
 ## Non-negotiable principles
 
 - Calm technology: earn attention; do not manufacture engagement.
-- Preserve the raw source and show why ORYN believes something.
+- Preserve the raw source and show why telltrack believes something.
 - Facts, inferences, recommendations, and user decisions are distinct.
 - High-impact external actions require explicit approval.
 - A Watch is a responsibility contract, not a decorative reminder.
@@ -86,23 +87,17 @@ order and acceptance criteria.
 
 ## Project docs
 
-Read before working:
+Fast entry point:
 
-- `AGENTS.md`
-- `CLAUDE.md`
-- `docs/00_PRODUCT_BRIEF.md`
-- `docs/01_CURRENT_STATE.md`
-- `docs/02_BACKLOG.md`
-- `docs/03_DECISIONS.md`
-- `docs/04_ARCHITECTURE.md`
-- `docs/05_DATA_MODEL.md`
-- `docs/06_UI_SPEC.md`
-- `docs/07_AI_LOGIC.md`
-- `docs/08_TEST_PLAN.md`
-- `docs/ORYN_MASTER_CONTEXT.md`
-- `docs/ROADMAP_4_MONTH_APP_STORE.md`
-- `docs/V1_DEVELOPMENT_TREE.md`
-- `docs/research/ORYN_VALUE_UNIQUENESS_PSYCHOLOGY_2026.md`
+- `AGENTS.md` or `CLAUDE.md`;
+- `docs/engineering/REPO_CONTEXT_MAP.md`;
+- `docs/engineering/CHANGE_HANDOFF_LOG.md`;
+- `docs/01_CURRENT_STATE.md`;
+- only the task-specific files named by the context map.
+
+The master context, development trees, research, strategy, and backlog remain
+available for deeper product or architecture work. They do not need to be read
+for every narrow code change.
 
 ## Run and verify
 

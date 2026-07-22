@@ -236,7 +236,7 @@ export function SituationDetailScreen({
       </Card>
 
       <section>
-        <SectionHeader title="Assertions" subtitle="What Oryn believes, with source and confidence." />
+        <SectionHeader title="Assertions" subtitle="What telltrack understands, with source and confidence." />
         <div className="space-y-2">
           {(work.assertions || []).map((assertion) => (
             <AssertionRow

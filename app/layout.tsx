@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Oryn Prototype",
+  title: "telltrack",
   description: "A mobile-first AI booking assistant prototype for work that lives in messages."
 };
 

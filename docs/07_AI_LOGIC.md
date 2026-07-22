@@ -4,9 +4,10 @@ Last updated: 2026-07-18
 
 ## Current state
 
-ORYN has a deterministic Russian/English parser and an initial server AI Capture
-implementation with Zod validation and fallback. This is not yet a validated
-production extraction system.
+telltrack has a deterministic Russian/English parser and a server Capture
+boundary with canonical request validation and legacy draft-response validation.
+No external model provider is connected yet. The endpoint intentionally returns
+the deterministic parser result instead of fake AI output.
 
 ## AI role
 
@@ -93,7 +94,7 @@ not belong in git or analytics.
 
 ## Siri and system integration
 
-Siri/App Intents may expose ORYN actions and entities, but Siri is not the state
-model. Natural-language system requests resolve to authenticated, policy-bound
-ORYN intents such as Capture, Show Today, list active Watches, or open a
-Situation. Consequential actions keep ORYN approval rules.
+Siri/App Intents may expose telltrack actions and entities, but Siri is not the
+state model. Natural-language system requests resolve to authenticated,
+policy-bound telltrack intents such as Capture, Show Today, list active Tracks,
+or open a Situation. Consequential actions keep telltrack approval rules.

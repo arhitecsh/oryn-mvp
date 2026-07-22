@@ -4,7 +4,7 @@ Last updated: 2026-07-18
 
 ## Experience direction
 
-ORYN is calm, premium, mobile-first, and system-like. It should feel like relief
+telltrack is calm, premium, mobile-first, and system-like. It should feel like relief
 and reliable delegation, not another productivity dashboard requiring care.
 
 Calm is expressed through behavior:
@@ -30,14 +30,14 @@ search, and history rather than forcing another high-priority tab.
 
 ## Today - State Delta
 
-Purpose: answer "What changed, what needs me, and what is ORYN watching?"
+Purpose: answer "What changed, what needs me, and what is telltrack watching?"
 
 Signal types:
 
 - **Know:** confirmed material change;
 - **Decide:** a bounded decision only the user can make;
 - **Do:** a prepared, useful next action;
-- **Watch:** responsibility ORYN is actively carrying.
+- **Watch:** responsibility telltrack is actively carrying.
 
 Rules:
 
@@ -90,11 +90,22 @@ Extension, and system intents as implemented.
 
 The peak moment is not "AI parsed a message." It is:
 
-1. ORYN shows what it understood;
+1. telltrack shows what it understood;
 2. the user corrects or confirms important uncertainty;
-3. ORYN creates/updates the Situation;
-4. ORYN proposes the next action;
-5. the user assigns a Watch and sees **"ORYN has it."**
+3. telltrack creates/updates the Situation;
+4. telltrack proposes the next action;
+5. the user assigns a Track and sees **"telltrack has it."**
+
+## First use and Work Context
+
+The first value must never be blocked by a profession questionnaire.
+
+- the primary entry is **Start with a message** -> Capture -> editable draft Situation;
+- Work Context is optional and defaults to neutral Creative & Talent Work;
+- a concrete profession may be selected later or suggested after enough evidence;
+- profession settings may tune language, fields, and parsing examples, but must
+  not create separate products, schemas, or navigation;
+- declining to choose a profession is a valid permanent state.
 
 ## People
 

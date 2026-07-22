@@ -1,6 +1,6 @@
 # Product Decisions
 
-Last updated: 2026-07-18
+Last updated: 2026-07-22
 
 ## Decision 001 - ORYN starts with professional continuity, not a generic life OS
 
@@ -116,3 +116,96 @@ them without forcing all three into the first release UI.
 Code, decisions, current state, roadmap, and handoffs must agree. Completion is
 determined by code and acceptance criteria, not by branch or PR names. Meaningful
 changes update documentation in the same PR.
+
+## Decision 015 - The public brand is telltrack
+
+Date: 2026-07-19. Owner: Valeriy.
+
+The public product name changes from ORYN to `telltrack`. The logo, branded
+product chrome, and intentional brand treatments use lowercase `telltrack`.
+Normal prose, contracts, store/legal references, and company references use
+`Telltrack`. Do not use `TellTrack`, `tellTrack`, or `TELLTRACK` without a
+specific legal requirement.
+
+The rebrand does not authorize a destructive mass rename. Legacy ORYN
+filenames, component identifiers, and storage keys may remain temporarily until
+an explicit migration preserves tester data and avoids unrelated regressions.
+
+## Decision 016 - Work Memory is public; State OS remains internal
+
+The public category hypothesis is `Work Memory`. `State OS` remains the internal
+product and architecture model. The user-facing system is organized around:
+
+`Tell -> Track -> Covered`
+
+The internal product loop remains:
+
+`Capture -> Understanding -> Situation -> Action -> Watch -> Memory`
+
+`Professional Continuity` remains useful research language, but is no longer
+the primary public category.
+
+## Decision 017 - telltrack is the assistant; Siri is an interface
+
+There is no separate Oryn character or persona in the current product
+direction. Users address telltrack directly. Siri, App Shortcuts, the Action
+Button, Share Extension, widgets, and other iOS surfaces are bounded entry and
+retrieval interfaces to telltrack's state.
+
+The preferred short invocation is `Telltrack it`, with localized phrases such
+as `Запиши в telltrack`. Native integrations must never imply that Siri owns the
+Situation, Track, or memory state.
+
+## Decision 018 - Captured, Tracking, and Covered are distinct promises
+
+Capture means telltrack received and interpreted an Artifact. Track means the
+system explicitly accepted a monitoring responsibility with a condition,
+timing, and trigger. Covered is a scoped emotional state, not a blanket claim.
+
+The product may say `Everything you've shared is covered` only when the scope
+is truthful. It must not claim active monitoring when no Track exists or the
+background system cannot reliably perform it.
+
+## Decision 019 - Profession context never blocks first value
+
+Date: 2026-07-22. Owner: Valeriy, delegated product decision to Codex.
+
+The initial profession-selection gate is removed. A new user starts with a real
+message and reaches Capture before being asked to configure a profession.
+
+Profession is an optional Work Context that improves vocabulary, defaults,
+missing-field rules, and suggested actions. It can be selected later or
+suggested from repeated Captures. The neutral state is valid and must not be
+silently treated as `model`.
+
+V1 evaluates one shared architecture across `Creative & Talent Work`: models,
+photographers, creators, stylists, and agents/managers. These are fixture and
+quality cohorts, not five separate products or five equal GTM segments.
+
+## Decision 020 - Profession Packs are configuration, not product forks
+
+Profession Packs may define terminology, Situation types, important fields,
+money structures, Track templates, confirmation rules, examples, and suggested
+actions. They share the canonical State OS contracts, navigation, and backend.
+
+V1 records optional profession context and quality metrics by profession and
+language. Full configurable packs are a V1.1 hypothesis.
+
+## Decision 021 - Freemium limits remain hypotheses until measured
+
+The principle is accepted: do not paywall the basic act of handing work context
+to telltrack. Paid value should come from intelligence, volume, maintained
+continuity, advanced Tracks, and deeper memory.
+
+Perpetual freemium and proposed limits such as 30 Smart Captures per month or
+three active Tracks are hypotheses, not launch commitments. They require cost,
+retention, abuse, and willingness-to-pay evidence before implementation.
+
+## Decision 022 - Pre-backend reconciliation is timeboxed
+
+Before Supabase, spend no more than one to two focused engineering days on the
+canonical V1 contracts, adapter from legacy `WorkItem`, API/Zod boundaries,
+mobile QA, and regression tests. This is a migration gate, not a redesign.
+
+Source-linked Assertions belong in the first production Capture vertical slice.
+Capture must not write untraceable AI fields directly into Situations.

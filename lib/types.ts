@@ -1,8 +1,10 @@
 export type ModeKey =
+  | "general"
   | "model"
   | "creator"
   | "photographer"
   | "stylist"
+  | "agent"
   | "freelancer"
   | "team";
 
