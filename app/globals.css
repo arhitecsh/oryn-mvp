@@ -6,8 +6,8 @@
   color-scheme: light;
   background: #e8e6e1;
   color: #101820;
-  --glass-surface: rgba(249, 248, 246, 0.52);
-  --glass-surface-strong: rgba(251, 250, 248, 0.62);
+  --glass-surface: rgba(253, 252, 251, 0.68);
+  --glass-surface-strong: rgba(254, 253, 252, 0.76);
   --glass-edge: rgba(255, 255, 255, 0.72);
   --glass-line: rgba(40, 48, 53, 0.06);
   --glass-shadow: 0 28px 58px rgba(42, 38, 40, 0.1), 0 6px 14px rgba(42, 38, 40, 0.04), 0 0 24px rgba(255, 255, 255, 0.58), inset 0 0 28px rgba(255, 255, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.86), inset 0 -1px 0 rgba(255, 255, 255, 0.3);
@@ -68,8 +68,8 @@ textarea:focus-visible {
     position: relative;
     border: 1px solid var(--glass-edge);
     background:
-      radial-gradient(circle at 78% 22%, rgba(255, 245, 240, 0.22), transparent 44%),
-      radial-gradient(circle at 22% 76%, rgba(235, 242, 255, 0.18), transparent 48%),
+      radial-gradient(circle at 80% 24%, rgba(255, 248, 245, 0.14), transparent 46%),
+      radial-gradient(circle at 20% 76%, rgba(242, 246, 255, 0.1), transparent 48%),
       var(--glass-surface);
     box-shadow: var(--glass-shadow);
     -webkit-backdrop-filter: blur(52px) saturate(1.35);
@@ -78,10 +78,10 @@ textarea:focus-visible {
 
   .glass-panel-strong {
     position: relative;
-    border: 1px solid rgba(255, 255, 255, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.72);
     background:
-      radial-gradient(circle at 74% 20%, rgba(255, 245, 240, 0.26), transparent 46%),
-      radial-gradient(circle at 26% 72%, rgba(235, 242, 255, 0.22), transparent 50%),
+      radial-gradient(circle at 76% 22%, rgba(255, 248, 245, 0.16), transparent 46%),
+      radial-gradient(circle at 24% 74%, rgba(242, 246, 255, 0.12), transparent 50%),
       var(--glass-surface-strong);
     box-shadow: 0 28px 60px rgba(42, 38, 40, 0.12), 0 6px 14px rgba(42, 38, 40, 0.045), 0 0 28px rgba(255, 255, 255, 0.6), inset 0 0 32px rgba(255, 255, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(255, 255, 255, 0.32);
     -webkit-backdrop-filter: blur(58px) saturate(1.35);
@@ -232,11 +232,11 @@ textarea:focus-visible {
     inset: -1px;
     z-index: 2;
     pointer-events: none;
-    border: 1.5px solid rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.62);
     border-radius: inherit;
-    box-shadow: 0 0 12px 3px rgba(255, 255, 255, 0.4), inset 0 0 10px rgba(255, 255, 255, 0.4);
-    filter: blur(3px);
-    opacity: 0.85;
+    box-shadow: 0 0 8px 1px rgba(255, 255, 255, 0.28), inset 0 0 6px rgba(255, 255, 255, 0.28);
+    filter: blur(1.8px);
+    opacity: 0.6;
   }
 
   .signal-icon-tile {
