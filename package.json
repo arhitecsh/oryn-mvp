@@ -15,7 +15,8 @@
     "test:people": "node scripts/people-link-smoke.mjs",
     "test:money": "node scripts/money-link-smoke.mjs",
     "test:state-contract": "node scripts/state-contract-smoke.mjs",
-    "test:prebackend": "pnpm test:parser && pnpm test:signals && pnpm test:people && pnpm test:money && pnpm test:state-contract"
+    "test:migration": "node scripts/apply-migration-test.mjs",
+    "test:prebackend": "pnpm test:parser && pnpm test:signals && pnpm test:people && pnpm test:money && pnpm test:state-contract && pnpm test:migration"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

@@ -50,6 +50,7 @@ only when the task explicitly concerns them.
 | Situation detail | `components/screens/SituationDetailScreen.tsx` | `lib/payment-sync.ts`, `lib/track-transitions.ts` | `pnpm test:money` |
 | People/Money | `components/screens.tsx` | `lib/people-utils.ts`, `lib/money-utils.ts`, `lib/payment-sync.ts` | `pnpm test:people`, `pnpm test:money` |
 | Canonical State OS contract | `lib/state-contracts.ts` | `lib/state-contract-schemas.ts`, `lib/work-item-state-adapter.ts` | `pnpm test:state-contract` |
+| Backend schema/RLS | `supabase/migrations/20260722000001_create_core_tables.sql` | `supabase/config.toml`, `docs/engineering/V1_DATA_CONTRACT.md` | `pnpm test:migration` |
 | Pre-backend design | `docs/engineering/V1_DATA_CONTRACT.md` | `docs/04_ARCHITECTURE.md`, `docs/05_DATA_MODEL.md`, `docs/engineering/PRE_BACKEND_AND_PHASE_2_PLAN.md` | `pnpm test:prebackend` |
 
 ## Current implementation truth
@@ -63,8 +64,11 @@ only when the task explicitly concerns them.
   second adapter or silently write a third shape.
 - Profession selection is not onboarding. Work Context is optional, neutral by
   default, and may tune parsing/configuration without forking schemas or UI.
-- Backend, auth, RLS, production sync, native packaging, notifications, widget,
-  and App Store delivery are not implemented yet.
+- B7A schema (profiles, artifacts, situations, situation_artifacts, assertions)
+  with owner-based RLS exists as the first migration. Supabase config is
+  initialized; local Docker runtime is required for live verification.
+- Auth, production sync, native packaging, notifications, widget, and App Store
+  delivery are not implemented yet.
 
 ## Product and engineering invariants
 

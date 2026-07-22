@@ -1,0 +1,37 @@
+[project]
+name = "telltrack"
+ref = "telltrack-v1"
+plan = "free"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public"]
+max_request_body_size = 2097152
+
+[db]
+port = 54322
+major_version = 15
+
+[db.pooler]
+enabled = false
+
+[auth]
+enabled = true
+enable_signup = true
+email_confirm_required = false
+
+[auth.session]
+timebox = 86400
+inactivity_timeout = 2592000
+
+[edge_runtime]
+enabled = false
+policy = "per_worker"
+
+[analytics]
+enabled = false
+
+[storage]
+enabled = false

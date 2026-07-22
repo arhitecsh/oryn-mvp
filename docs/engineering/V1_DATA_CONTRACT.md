@@ -77,6 +77,21 @@ Acceptance:
 6. Reload rebuilds the same Situation and source chain.
 7. Invalid data returns the canonical `ApiErrorSchema` shape.
 
+## B7A migration coverage
+
+| Table | Created in B7A | Remaining |
+|---|---|---|
+| `profiles` | yes | — |
+| `artifacts` | yes | — |
+| `situations` | yes | — |
+| `situation_artifacts` | yes (join table) | — |
+| `assertions` | yes | — |
+| `people` | no | planned in B? |
+| `situation_people` | no | planned in B? |
+| `money_records` | no | planned in B? |
+| `tracks` | no | before durable Track behavior |
+| `events` | no | after first vertical slice |
+
 ## Initial table direction
 
 `profiles`, `artifacts`, `situations`, `assertions`, `people`,
