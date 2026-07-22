@@ -57,7 +57,7 @@ function SignalRow({
   return (
     <button
       onClick={() => onOpenWork(signal.situationId)}
-      className="flex min-h-[58px] w-full items-center gap-3 border-b border-white/70 px-4 text-left last:border-b-0 active:bg-white/22"
+      className="flex min-h-[58px] w-full items-center gap-3 border-b border-white/30 px-4 text-left last:border-b-0 active:bg-white/22"
     >
       <span className={cn("glass-inset signal-icon-tile flex h-8 w-8 shrink-0 items-center justify-center rounded-[12px]", accent)}>
         {icon}
