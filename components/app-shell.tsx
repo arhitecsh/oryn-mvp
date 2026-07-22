@@ -157,7 +157,7 @@ function NavGroup({
             aria-current={active ? "page" : undefined}
           >
             <Icon size={19} strokeWidth={active ? 2 : 1.55} />
-            {active ? <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-[#7c63ed]" /> : null}
+            {active ? <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-[#5cae72]" /> : null}
           </button>
         );
       })}

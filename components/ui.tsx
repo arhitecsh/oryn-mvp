@@ -62,7 +62,7 @@ export function Card({
     <Element
       onClick={onClick}
       className={cn(
-        "glass-panel w-full rounded-[28px] p-4 text-left transition",
+        "w-full rounded-[26px] bg-white/72 p-4 text-left shadow-[0_18px_44px_rgba(42,38,40,0.09),0_0_18px_rgba(255,255,255,0.34),inset_0_1px_0_rgba(255,255,255,0.72)] backdrop-blur-[22px] transition",
         onClick && "active:scale-[0.99]",
         className
       )}
@@ -125,7 +125,7 @@ export function PrimaryButton({ children, className = "", icon, ...props }: Butt
   return (
     <button
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/15 bg-[#101419] px-5 text-sm font-medium text-paper shadow-[0_14px_28px_rgba(17,24,32,0.2),inset_0_1px_0_rgba(255,255,255,0.2)] transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-paper shadow-[0_12px_28px_rgba(33,26,23,0.18)] transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40",
         className
       )}
       {...props}
@@ -140,7 +140,7 @@ export function SecondaryButton({ children, className = "", icon, ...props }: Bu
   return (
     <button
       className={cn(
-        "glass-inset inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium text-ink transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-mist px-5 text-sm font-medium text-ink transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40",
         className
       )}
       {...props}
@@ -157,7 +157,7 @@ export function ProgressBar({ value, className = "" }: { value: number; classNam
   return (
     <div className={cn("h-2.5 w-full overflow-hidden rounded-full bg-soft", className)}>
       <div
-        className="h-full rounded-full bg-gradient-to-r from-mint via-sky to-lilac"
+        className=        "h-full rounded-full bg-gradient-to-r from-mint via-sky to-lilac"
         style={{ width: `${safeValue}%` }}
       />
     </div>
