@@ -91,18 +91,6 @@ interface StoredState {
   workItems: WorkItem[];
 }
 
-function createCleanMoney(): MoneySnapshot {
-  return {
-    currentBalance: 0,
-    monthlyTarget: 5000,
-    confirmed: 0,
-    expected: 0,
-    pending: 0,
-    paid: 0,
-    overdue: 0
-  };
-}
-
 const modeLabel: Record<ModeKey, string> = {
   general: "Work",
   model: "Model",
@@ -191,12 +179,12 @@ export function TelltrackPrototype() {
         setShowAgency(false);
         setSelectedWorkId(null);
         setSelectedPersonId(null);
-        setWorkItems([]);
-        setPeople([]);
-        setMoneyRecords([]);
-        setMoney(createCleanMoney());
-        setFollowUps([]);
-        setPortfolioItems([]);
+        setWorkItems(initialWorkItems);
+        setPeople(initialPeople);
+        setMoneyRecords(initialMoneyRecords);
+        setMoney(initialMoney);
+        setFollowUps(initialFollowUps);
+        setPortfolioItems(initialPortfolioItems);
         setMetrics(defaultMetrics);
         setArtifacts([]);
       }
@@ -206,6 +194,13 @@ export function TelltrackPrototype() {
         (!isCleanTesterMode ? window.localStorage.getItem(LEGACY_DEMO_STORAGE_KEY) : null);
       if (stored) {
         const parsed = JSON.parse(stored) as Partial<StoredState>;
+        const hasCleanTesterContent = !isCleanTesterMode || Boolean(parsed.workItems?.length);
+
+        if (!hasCleanTesterContent) {
+          window.localStorage.removeItem(storageKey);
+          return;
+        }
+
         if (parsed.workItems) {
           setWorkItems(parsed.workItems);
         }
@@ -673,14 +668,13 @@ export function TelltrackPrototype() {
   }
 
   function resetPrototypeData() {
-    const isCleanTesterMode = cleanTesterMode;
-    window.localStorage.removeItem(isCleanTesterMode ? CLEAN_TEST_STORAGE_KEY : DEMO_STORAGE_KEY);
-    setWorkItems(isCleanTesterMode ? [] : initialWorkItems);
-    setPeople(isCleanTesterMode ? [] : initialPeople);
-    setMoneyRecords(isCleanTesterMode ? [] : initialMoneyRecords);
-    setMoney(isCleanTesterMode ? createCleanMoney() : initialMoney);
-    setFollowUps(isCleanTesterMode ? [] : initialFollowUps);
-    setPortfolioItems(isCleanTesterMode ? [] : initialPortfolioItems);
+    window.localStorage.removeItem(cleanTesterMode ? CLEAN_TEST_STORAGE_KEY : DEMO_STORAGE_KEY);
+    setWorkItems(initialWorkItems);
+    setPeople(initialPeople);
+    setMoneyRecords(initialMoneyRecords);
+    setMoney(initialMoney);
+    setFollowUps(initialFollowUps);
+    setPortfolioItems(initialPortfolioItems);
     setMetrics(defaultMetrics);
     setArtifacts([]);
     setSelectedWorkId(null);
