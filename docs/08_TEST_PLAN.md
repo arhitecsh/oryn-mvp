@@ -1,6 +1,6 @@
-# ORYN Test Plan
+# telltrack Test Plan
 
-Last updated: 2026-07-18
+Last updated: 2026-07-22
 
 ## Automated baseline
 
@@ -10,6 +10,7 @@ Run the repository-supported checks:
 pnpm install
 pnpm build
 pnpm typecheck
+pnpm test:prebackend
 ```
 
 Run parser/AI scripts and relevant tests when those files change. Test data must
@@ -24,7 +25,7 @@ be synthetic or sanitized.
 5. Save or update a Situation without duplication.
 6. Open it from Work and Today.
 7. Approve a useful action or assign a Watch.
-8. Confirm "ORYN has it" responsibility is understandable.
+8. Confirm `Tracking it` responsibility is understandable and truthful.
 9. Trigger or resolve the Watch.
 10. Verify People and Money remain synchronized with the Situation.
 
@@ -43,7 +44,16 @@ be synthetic or sanitized.
 - Know explains what changed.
 - Decide requires a real user decision.
 - Do offers a concrete prepared action.
-- Watch shows what ORYN is carrying and why it returned.
+- Watch shows what telltrack is carrying and why it returned.
+
+## First-use and profession tests
+
+- first Capture is reachable without choosing a profession;
+- neutral context remains `unknown`, not `model`;
+- optional Work Context persists after selection;
+- legacy saved `freelancer` and `team` modes load without crashing;
+- profession context changes interpretation/configuration, not navigation or
+  database shape.
 - Total density remains bounded.
 - A no-change day can remain quiet.
 
@@ -89,5 +99,5 @@ sounds good. Useful measures include:
 - duplicate/false assertion rate;
 - useful action approval/adaptation rate;
 - Watch creation, trigger precision, and resolution;
-- cases where ORYN surfaced a material risk or recovered context;
+- cases where telltrack surfaced a material risk or recovered context;
 - return driven by maintained Situations rather than notification pressure.

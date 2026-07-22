@@ -188,10 +188,10 @@ export function TodayScreen({
       </section>
 
       {total === 0 ? (
-        <Card className="bg-aqua text-center shadow-none">
-          <p className="text-lg font-semibold text-ink">Capture your first work message</p>
-          <p className="mx-auto mt-2 max-w-[260px] text-sm leading-6 text-muted">
-            Paste a booking message and telltrack will turn it into Today signals and a work card.
+          <Card className="bg-aqua text-center shadow-none">
+            <p className="text-lg font-semibold text-ink">Capture your first work message</p>
+            <p className="mx-auto mt-2 max-w-[260px] text-sm leading-6 text-muted">
+              Paste a work message and telltrack will turn it into a Situation and Today signals.
           </p>
           <SecondaryButton onClick={onPasteMessage} className="mx-auto mt-4 min-h-9 px-3 text-xs">
             Paste message

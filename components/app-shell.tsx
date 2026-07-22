@@ -19,10 +19,12 @@ const navItems: { key: TabKey; label: string; icon: typeof CalendarDays }[] = [
 ];
 
 const modeLabel: Record<ModeKey, string> = {
+  general: "Work context",
   model: "Model",
   creator: "Creator",
   photographer: "Photo",
   stylist: "Stylist",
+  agent: "Agent",
   freelancer: "Freelance",
   team: "Team"
 };

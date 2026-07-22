@@ -75,6 +75,18 @@ expectWork("Option на 25 июля, 50 тысяч рублей", {
   currency: "RUB"
 });
 
+expectWork(
+  "Привет! Съемка для Luma Studio 26 июля в Стамбуле, гонорар 1200 евро. Подтверди доступность сегодня, договор пришлют завтра.",
+  {
+    client: "Luma Studio",
+    date: "26 July",
+    type: "Shoot",
+    gross: 1200,
+    currency: "EUR",
+    location: "Istanbul"
+  }
+);
+
 expectWork("Shoot for Nike on July 21, fee €2000", {
   client: "Nike",
   date: "21 July",

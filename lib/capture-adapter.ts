@@ -6,8 +6,26 @@ import type {
   DraftField,
   DraftFieldId,
   DraftSituation,
+  TodayAssertion,
   WorkItem
 } from "./types";
+
+function assertionsFromFields(
+  fields: DraftField[],
+  source: string,
+  confidence: WorkItem["confidence"]
+): TodayAssertion[] {
+  return fields
+    .filter((field) => !field.missing && field.value.trim())
+    .map((field) => ({
+      id: `assertion-${field.id}-${slugify(field.value)}`,
+      label: `${field.label}: ${field.value.trim()}`,
+      kind: field.kind === "inference" ? "inference" : "observed",
+      source,
+      confidence,
+      confirmed: field.kind === "user_confirmed"
+    }));
+}
 
 export function parseCaptureToDraftSituation(payload: CapturePayload, context: CaptureContext): DraftSituation {
   const work = buildWorkFromCapture(payload, context);
@@ -31,7 +49,13 @@ export function parseCaptureToDraftSituation(payload: CapturePayload, context: C
       kind: "observed",
       missing: isMissing("Date")
     },
-    { id: "time", label: "Time", value: work.time, kind: "observed", missing: !work.time },
+    {
+      id: "time",
+      label: "Time",
+      value: work.time === "Time TBC" || work.time === "Call time missing" ? "" : work.time,
+      kind: "observed",
+      missing: work.time === "Time TBC" || work.time === "Call time missing"
+    },
     {
       id: "money",
       label: "Rate",
@@ -42,7 +66,10 @@ export function parseCaptureToDraftSituation(payload: CapturePayload, context: C
   ];
 
   return {
-    work,
+    work: {
+      ...work,
+      assertions: assertionsFromFields(fields, text, work.confidence)
+    },
     fields,
     confidence: work.confidence,
     missingFields: work.missingFields,
@@ -70,6 +97,9 @@ export function applyDraftCorrections(draft: DraftSituation): WorkItem {
     if (field === "Rate") {
       return !gross;
     }
+    if (field === "Time" || field === "Call time") {
+      return !fieldValue(draft, "time");
+    }
     return true;
   });
 
@@ -86,7 +116,8 @@ export function applyDraftCorrections(draft: DraftSituation): WorkItem {
     risks: missingFields.map((field) => `${field} missing`),
     nextActions: draft.work.nextActions,
     paymentStatus: gross ? "Expected" : "Pending",
-    confidence: missingFields.length > 2 ? "Medium" : draft.work.confidence
+    confidence: missingFields.length > 2 ? "Medium" : draft.work.confidence,
+    assertions: assertionsFromFields(draft.fields, draft.rawText, draft.confidence)
   };
 }
 

@@ -1,33 +1,55 @@
 # CLAUDE.md
 
-You are an architect, reviewer, and implementation partner for ORYN State OS.
+You are an architect, reviewer, and implementation partner for telltrack.
 Participate in decisions, but never replace repository truth with assumptions.
+
+## Mandatory context and handoff protocol
+
+These instructions apply to Claude Code, its subagents, and any agent operating
+on Claude's behalf.
+
+- Start every task with the current branch/diff, then
+  `docs/engineering/REPO_CONTEXT_MAP.md` and the newest entry in
+  `docs/engineering/CHANGE_HANDOFF_LOG.md`.
+- Read only the task-specific files named by the map. Do not scan or summarize
+  the full repository unless the task genuinely requires a repository audit.
+- Before finishing any tracked implementation, contract, configuration,
+  migration, or meaningful documentation change, prepend a compact factual
+  handoff entry to `docs/engineering/CHANGE_HANDOFF_LOG.md`.
+- Update the repository map when file ownership, topology, contracts, commands,
+  or the recommended read path changes. Do not copy diffs into the map.
+- A task is incomplete if the code changed but the handoff no longer describes
+  the current implementation truth.
 
 ## Canonical product context
 
-ORYN is a mobile-first personal work-state system. It turns fragmented work
+telltrack is a mobile-first personal Work Memory system. It turns fragmented work
 context into source-linked Situations, useful actions, Watches, and compounding
 professional memory.
 
-- Brand: **ORYN**
-- Internal product model: **ORYN State OS**
-- Category hypothesis: **Professional Continuity**
+- Public brand: **telltrack**
+- Editorial/legal form: **Telltrack**
+- Internal product model: **State OS**
+- Public category hypothesis: **Work Memory**
 - Promise: **Your work remembers everything.**
 - Core loop: `Capture -> Understanding -> Situation -> Action -> Watch -> Memory`
 
-Do not regress ORYN to a booking-card generator, generic CRM, task manager,
+Do not regress telltrack to a booking-card generator, generic CRM, task manager,
 chatbot, or broad Jarvis concept.
 
 ## Source of truth order
 
 Before recommendations or code changes, read:
 
-1. the real branch, source files, and recent commits;
-2. `docs/01_CURRENT_STATE.md`;
-3. `docs/03_DECISIONS.md`;
-4. `docs/V1_DEVELOPMENT_TREE.md`;
-5. `docs/00_PRODUCT_BRIEF.md`;
-6. architecture, data model, UI, AI logic, and the latest handoff.
+1. the real branch, current diff, and recent commits;
+2. `docs/engineering/REPO_CONTEXT_MAP.md`;
+3. `docs/engineering/CHANGE_HANDOFF_LOG.md`;
+4. `docs/01_CURRENT_STATE.md`;
+5. only the task-specific files named by the context map.
+
+Read `docs/TELLTRACK_MASTER_CONTEXT.md`, the full development tree, research,
+and backlog only when the task requires that depth. Do not reread every document
+for a narrow code change.
 
 If documents conflict with code, state the conflict and update the relevant
 document in the same PR. Never silently choose the more convenient version.
@@ -45,8 +67,13 @@ document in the same PR. Never silently choose the more convenient version.
 - Corrections append history and improve future behavior; they do not erase the
   original evidence.
 - High-impact external actions require explicit approval and idempotency.
-- Professional Continuity is a category hypothesis. Do not hard-code it as UI
-  copy without a product/marketing decision.
+- Work Memory is the public category hypothesis. `State OS`, Artifact,
+  Assertion, and provenance remain internal language.
+- Siri is a system interface to telltrack, not the product's memory and not a
+  replacement for the app.
+- There is no separate Oryn character or assistant in the current direction.
+- `Captured` does not mean `Tracking`; never claim responsibility that the
+  system has not explicitly accepted.
 
 ## Four-month release target
 
@@ -92,7 +119,10 @@ tradeoff and offer the smallest version that preserves the intended value.
 - Add approval gates for external actions.
 - Run the repository's build, typecheck, and relevant tests.
 - Perform mobile QA for changed flows.
-- Update `docs/01_CURRENT_STATE.md` and add a handoff after meaningful work.
+- Update `docs/engineering/CHANGE_HANDOFF_LOG.md` after meaningful work.
+- Update `docs/01_CURRENT_STATE.md` when implementation truth changes.
+- Update `docs/engineering/REPO_CONTEXT_MAP.md` only when file ownership,
+  contracts, or read paths change.
 
 ## Definition of done
 

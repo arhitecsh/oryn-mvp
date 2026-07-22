@@ -50,10 +50,12 @@ import { computeMoneySnapshot, getMoneyBreakdown } from "@/lib/money-utils";
 
 const statusOrder: WorkStatus[] = ["New", "Waiting", "Option", "Confirmed", "Done", "Paid"];
 const shortModeLabel: Record<ModeKey, string> = {
+  general: "Creative work",
   model: "Model",
   creator: "Creator",
   photographer: "Photo",
   stylist: "Stylist",
+  agent: "Agent",
   freelancer: "Freelance",
   team: "Team"
 };
@@ -86,6 +88,11 @@ const modeCopy: Record<
     detailSegment: string;
   }
 > = {
+  general: {
+    scheduleType: "Work opportunity",
+    boardIntro: "Opportunities, people, money and open loops.",
+    detailSegment: "Creative & Talent Work"
+  },
   model: {
     scheduleType: "Casting",
     boardIntro: "Castings, options, bookings and usage loops.",
@@ -106,6 +113,11 @@ const modeCopy: Record<
     boardIntro: "Pulls, fittings, returns and editorial loops.",
     detailSegment: "Styling / Fashion"
   },
+  agent: {
+    scheduleType: "Talent request",
+    boardIntro: "Requests, options, negotiations, logistics and collections.",
+    detailSegment: "Talent Management"
+  },
   freelancer: {
     scheduleType: "Client review",
     boardIntro: "Projects, clients, invoices and deadlines.",
@@ -125,34 +137,35 @@ export function LandingScreen({
   onDemo: () => void;
   onOpen: () => void;
 }) {
-  const features = ["Capture", "Job cards", "Today risks", "Money owed", "Goal strip", "Digest"];
+  const features = ["Capture", "Situations", "Today risks", "Money owed", "People memory", "Quiet digest"];
 
   return (
     <main className="min-h-[100svh] bg-paper text-ink">
       <section className="relative min-h-[82svh] overflow-hidden px-5 py-6 md:px-10">
         <LandingProductScene />
         <div className="relative z-10 mx-auto flex min-h-[calc(82svh-48px)] max-w-5xl flex-col justify-between">
-          <nav className="flex items-center justify-between">
-            <p className="font-serif text-3xl leading-none">telltrack</p>
-            <p className="text-sm text-muted">AI booking assistant for work in messages.</p>
+            <nav className="flex items-center justify-between">
+              <p className="font-serif text-3xl leading-none">telltrack</p>
+              <p className="hidden text-sm text-muted sm:block">Your work remembers everything.</p>
           </nav>
 
           <div className="max-w-3xl pb-8 pt-20 md:pt-28">
             <h1 className="max-w-2xl font-serif text-5xl leading-[0.98] text-ink md:text-7xl">
               Never lose a booking, reply or payment.
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-ink md:text-lg">
-              telltrack turns unstructured work context into living Situations, proposes the next
-              useful action, watches important outcomes, and builds a private professional
-              memory over time.
+              </h1>
+              <p className="mt-6 max-w-xl text-base leading-7 text-ink md:text-lg">
+                Send one work message. telltrack keeps the source, builds the situation and
+                shows what needs you next.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <PrimaryButton onClick={onOpen} icon={<ArrowRight size={16} strokeWidth={1.75} />}>
-                Open prototype
+                Start with a message
               </PrimaryButton>
               <SecondaryButton onClick={onDemo}>View demo flow</SecondaryButton>
-            </div>
-
+              </div>
+              <p className="mt-6 text-sm text-muted sm:hidden">
+                Your work remembers everything.
+              </p>
           </div>
         </div>
       </section>
@@ -199,46 +212,6 @@ function LandingProductScene() {
   );
 }
 
-export function OnboardingScreen({
-  onContinue,
-  onSetPrimaryMode,
-  onToggleMode,
-  primaryMode,
-  selectedModes
-}: {
-  onContinue: () => void;
-  onSetPrimaryMode: (mode: ModeKey) => void;
-  onToggleMode: (mode: ModeKey) => void;
-  primaryMode: ModeKey;
-  selectedModes: ModeKey[];
-}) {
-  return (
-    <main className="min-h-[100svh] bg-paper px-4 py-5 text-ink md:flex md:items-center md:justify-center md:bg-mist">
-      <section className="mx-auto w-full max-w-[430px] bg-paper md:rounded-[40px] md:p-5 md:shadow-[0_24px_70px_rgba(70,48,28,0.10)]">
-        <div className="mb-5 flex items-center justify-between">
-          <p className="font-serif text-3xl leading-none">telltrack</p>
-          <StatusLabel>Setup</StatusLabel>
-        </div>
-        <h1 className="font-serif text-3xl leading-tight">What work do you receive?</h1>
-        <p className="mt-3 text-sm leading-6 text-muted">
-          Pick one or more modes. telltrack will keep cards and reminders focused.
-        </p>
-
-        <ModeTileGrid
-          onSetPrimaryMode={onSetPrimaryMode}
-          onToggleMode={onToggleMode}
-          primaryMode={primaryMode}
-          selectedModes={selectedModes}
-        />
-
-        <PrimaryButton onClick={onContinue} disabled={!selectedModes.length} className="mt-5 w-full">
-          Continue
-        </PrimaryButton>
-      </section>
-    </main>
-  );
-}
-
 export function ModeSwitcher({
   onClose,
   onSetPrimaryMode,
@@ -257,8 +230,9 @@ export function ModeSwitcher({
       <section className="w-full rounded-[30px] bg-paper p-4 shadow-[0_24px_70px_rgba(70,48,28,0.18)]">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase text-muted">Work modes</p>
-            <h2 className="mt-1 text-xl font-semibold text-ink">Tune your setup</h2>
+            <p className="text-xs font-semibold uppercase text-muted">Optional</p>
+            <h2 className="mt-1 text-xl font-semibold text-ink">Work context</h2>
+            <p className="mt-1 text-xs leading-5 text-muted">Helps telltrack understand your language and defaults.</p>
           </div>
           <button
             onClick={onClose}
@@ -276,7 +250,7 @@ export function ModeSwitcher({
           selectedModes={selectedModes}
         />
         <PrimaryButton onClick={onClose} disabled={!selectedModes.length} className="mt-4 w-full">
-          Done
+          Save context
         </PrimaryButton>
       </section>
     </div>
@@ -518,9 +492,9 @@ function TesterIntroCard({
 }) {
   return (
     <Card className="bg-aqua shadow-none">
-      <p className="text-lg font-semibold text-ink">Your booking inbox, turned into action cards.</p>
+      <p className="text-lg font-semibold text-ink">Your work messages, turned into living situations.</p>
       <p className="mt-2 text-sm leading-6 text-muted">
-        Paste a booking message to create a card, follow-up, and payment reminder.
+        Paste a real work message to create a Situation, follow-up, and payment reminder.
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <PrimaryButton onClick={onTrySample} className="min-h-9 px-3 text-xs">

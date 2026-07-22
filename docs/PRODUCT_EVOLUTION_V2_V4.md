@@ -1,7 +1,7 @@
 # Telltrack Product Evolution: V2–V4
 
-Version: 1.0  
-Date: 2026-07-21  
+Version: 1.0
+Date: 2026-07-21
 Status: product direction after V1; V4 is exploratory
 
 ## Product boundary

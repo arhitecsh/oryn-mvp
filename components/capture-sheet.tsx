@@ -40,6 +40,7 @@ export function CaptureSheet({
   const [aiProcessing, setAiProcessing] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const submittingRef = useRef(false);
+  const requestIdRef = useRef("");
 
   useEffect(() => {
     if (open) {
@@ -48,14 +49,8 @@ export function CaptureSheet({
       setResult(null);
       setDraft(null);
       submittingRef.current = false;
-      setInput(
-        initialText ||
-          (context === "money"
-          ? "Add 500 dollars cash and remind me Studio Loop owes 840."
-          : context === "work"
-            ? "Brand asks for one Reel next week. Budget around 500, usage and posting date not clear."
-            : "")
-      );
+      requestIdRef.current = globalThis.crypto?.randomUUID?.() || `capture-${Date.now()}`;
+      setInput(initialText || "");
     }
   }, [context, initialTab, initialText, open]);
 
@@ -68,8 +63,10 @@ export function CaptureSheet({
     (activeTab === "Speak"
       ? "Northline confirmed three days, 420 per day, call time still missing, remind me to ask usage tomorrow."
       : activeTab === "Screenshot"
-        ? "Screenshot from client. Oryn will create a draft card from the visible work details."
-        : "New work message captured.");
+        ? "Screenshot from client. telltrack will create a draft Situation from the visible work details."
+        : "");
+
+  const canPreview = activeTab === "Speak" || (activeTab === "Ask" ? input.trim().length >= 2 : input.trim().length >= 4);
 
   const previewLines =
     context === "money"
@@ -80,7 +77,7 @@ export function CaptureSheet({
         ]
       : [
           `Source: ${captureSourceLabel(activeTab)}.`,
-          "Create editable job card.",
+          "Create an editable Situation.",
           "Mark missing fields for manual check.",
           "Add next action and follow-up."
         ];
@@ -103,7 +100,8 @@ export function CaptureSheet({
           body: JSON.stringify({
             text: previewText,
             context,
-            tab: activeTab
+            tab: activeTab,
+            clientRequestId: requestIdRef.current
           })
         });
 
@@ -180,7 +178,7 @@ return (
         <div className="flex items-center justify-between px-4 py-4">
           <div>
             <p className="text-xs font-semibold uppercase text-muted">Capture</p>
-            <h2 className="mt-1 text-xl font-semibold text-ink">Turn one message into a job card.</h2>
+            <h2 className="mt-1 text-xl font-semibold text-ink">Turn one message into a clear situation.</h2>
           </div>
           <button
             onClick={onClose}
@@ -253,7 +251,7 @@ return (
                   <ImageUp size={24} strokeWidth={1.5} />
                   <p className="mt-3 text-sm font-medium text-ink">Fake upload area</p>
                   <p className="mt-1 text-xs leading-5 text-muted">
-                    Drop a screenshot from WhatsApp, Instagram, email or notes. Oryn will parse
+                    Drop a screenshot from WhatsApp, Instagram, email or notes. telltrack will parse
                     only the work details you choose to share.
                   </p>
                 </div>
@@ -268,10 +266,11 @@ return (
 
             {activeTab === "Ask" ? (
               <label className="block">
-                  <span className="text-xs font-medium text-muted">Ask telltrack</span>
+                <span className="text-xs font-medium text-muted">Ask telltrack</span>
                 <input
-                  value={input || "What is my main risk today?"}
+                  value={input}
                   onChange={(event) => setInput(event.target.value)}
+                  placeholder="What is my main risk today?"
                   className="mt-2 h-12 w-full rounded-full bg-mist px-4 text-sm text-ink outline-none focus:bg-white"
                 />
               </label>
@@ -293,9 +292,9 @@ return (
             )}
           </div>
 
-          {processed && draft ? (
-            <div className="mt-4 rounded-[24px] bg-lilac p-4">
-              <div className="flex items-center justify-between gap-2">
+            {processed && draft ? (
+              <div className="mt-4 rounded-[24px] bg-lilac p-4">
+                <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-ink">telltrack understood:</p>
                 <span
                   className={cn(
@@ -333,8 +332,8 @@ return (
             </div>
           ) : null}
 
-          {processed && !draft ? (
-            <div className="mt-4 rounded-[24px] bg-lilac p-4">
+            {processed && !draft ? (
+              <div className="mt-4 rounded-[24px] bg-lilac p-4">
                 <p className="text-sm font-semibold text-ink">telltrack understood:</p>
               <ol className="mt-3 space-y-2">
                 {previewLines.map((line, index) => (
@@ -380,8 +379,8 @@ return (
               </>
             ) : (
               <>
-                <PrimaryButton onClick={startPreview} className="col-span-2">
-                  Create job card
+                <PrimaryButton onClick={startPreview} disabled={!canPreview} className="col-span-2">
+                  Review details
                 </PrimaryButton>
                 <SecondaryButton onClick={onClose}>Close</SecondaryButton>
               </>

@@ -1,10 +1,15 @@
-# ORYN Master Context
+# ORYN Master Context (Historical)
 
 > **Note:** The separate file `TELLTRACK_MASTER_CONTEXT_ADDENDUM_2026-07-21.md` contains newer brand-context decisions. Where that addendum conflicts with this file, the addendum takes precedence.
 
 Version: 2.0
 Date: 2026-07-18
-Status: canonical shared product context for the team and AI assistants
+Status: superseded for naming and current product direction by
+`TELLTRACK_MASTER_CONTEXT.md`; retained for historical rationale
+
+Do not use this document to restore ORYN as the public brand. For current
+direction, read `03_DECISIONS.md`, `TELLTRACK_MASTER_CONTEXT.md`, and
+`TELLTRACK_TRANSITION_DEVELOPER_TREE.md` first.
 
 ## 1. How to use this context
 

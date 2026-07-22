@@ -9,7 +9,6 @@ import {
   LandingScreen,
   ModeSwitcher,
   MoneyScreen,
-  OnboardingScreen,
   PeopleScreen,
   PortfolioScreen,
   TodayScreen,
@@ -41,6 +40,7 @@ import {
   unpaidAmountForSituation
 } from "@/lib/payment-sync";
 import { linkedSituationId } from "@/lib/money-utils";
+import { findDuplicateSituation } from "@/lib/duplicate-detection";
 import type {
   Artifact,
   CapturePayload,
@@ -64,10 +64,11 @@ import type {
 } from "@/lib/types";
 import type { AddWatchInput } from "@/components/screens/SituationDetailScreen";
 
-type Stage = "landing" | "onboarding" | "app";
+type Stage = "landing" | "app";
 
 const DEMO_STORAGE_KEY = "telltrack-mvp-state-v4";
 const CLEAN_TEST_STORAGE_KEY = "telltrack-mvp-clean-test-state-v1";
+const LEGACY_DEMO_STORAGE_KEY = "oryn-mvp-state-v4";
 
 const defaultMetrics: MvpMetrics = {
   captures: 0,
@@ -102,40 +103,31 @@ function createCleanMoney(): MoneySnapshot {
   };
 }
 
-function normalizeDuplicateKey(value: string) {
-  return value.trim().toLowerCase().replace(/\s+/g, " ");
-}
-
-function duplicateKeyForWork(item: Pick<WorkItem, "client" | "gross" | "sourceSnippet" | "type">) {
-  return [
-    normalizeDuplicateKey(item.sourceSnippet),
-    normalizeDuplicateKey(item.client),
-    item.gross,
-    normalizeDuplicateKey(item.type)
-  ].join("|");
-}
-
 const modeLabel: Record<ModeKey, string> = {
+  general: "Work",
   model: "Model",
   creator: "Creator",
   photographer: "Photo",
   stylist: "Stylist",
+  agent: "Agent",
   freelancer: "Freelance",
   team: "Team"
 };
 
-const validModes: ModeKey[] = ["model", "creator", "photographer", "stylist", "freelancer", "team"];
+const validModes: ModeKey[] = ["general", "model", "creator", "photographer", "stylist", "agent", "freelancer", "team"];
 
 function normalizeStoredModes(value?: ModeKey[]): ModeKey[] {
-  const modes = (value || []).filter((item): item is ModeKey => validModes.includes(item));
-  return modes.length ? Array.from(new Set(modes)) : ["model"];
+  const modes = (value || [])
+    .filter((item): item is ModeKey => validModes.includes(item))
+    .map((item) => (item === "freelancer" || item === "team" ? "general" : item));
+  return modes.length ? Array.from(new Set(modes)) : ["general"];
 }
 
 function buildModeSummary(selectedModes: ModeKey[], primaryMode: ModeKey) {
   const modes = selectedModes.length ? selectedModes : [primaryMode];
   const ordered = [primaryMode, ...modes.filter((item) => item !== primaryMode)];
   if (ordered.length === 1) {
-    return "Work modes";
+    return modeLabel[ordered[0] || primaryMode];
   }
   const first = ordered[0] || primaryMode;
   const second = ordered[1];
@@ -146,8 +138,8 @@ function buildModeSummary(selectedModes: ModeKey[], primaryMode: ModeKey) {
 
 export function TelltrackPrototype() {
   const [stage, setStage] = useState<Stage>("landing");
-  const [mode, setMode] = useState<ModeKey>("model");
-  const [selectedModes, setSelectedModes] = useState<ModeKey[]>(["model"]);
+  const [mode, setMode] = useState<ModeKey>("general");
+  const [selectedModes, setSelectedModes] = useState<ModeKey[]>(["general"]);
   const [activeTab, setActiveTab] = useState<TabKey>("today");
   const [showAgency, setShowAgency] = useState(false);
   const [workItems, setWorkItems] = useState<WorkItem[]>(initialWorkItems);
@@ -188,10 +180,6 @@ export function TelltrackPrototype() {
   }, [workItems]);
 
   useEffect(() => {
-    setTodaySignals(getTodaySignals(workItems));
-  }, [workItems]);
-
-  useEffect(() => {
     try {
       const isCleanTesterMode = new URLSearchParams(window.location.search).get("test") === "clean";
       const storageKey = isCleanTesterMode ? CLEAN_TEST_STORAGE_KEY : DEMO_STORAGE_KEY;
@@ -213,7 +201,9 @@ export function TelltrackPrototype() {
         setArtifacts([]);
       }
 
-      const stored = window.localStorage.getItem(storageKey);
+      const stored =
+        window.localStorage.getItem(storageKey) ||
+        (!isCleanTesterMode ? window.localStorage.getItem(LEGACY_DEMO_STORAGE_KEY) : null);
       if (stored) {
         const parsed = JSON.parse(stored) as Partial<StoredState>;
         if (parsed.workItems) {
@@ -302,27 +292,29 @@ export function TelltrackPrototype() {
     setSelectedPersonId(null);
   }
 
-  function continueFromOnboarding() {
-    setStage("app");
-    setShowAgency(false);
-  }
-
   function toggleMode(nextMode: ModeKey) {
-    setSelectedModes((current) => {
-      if (current.includes(nextMode)) {
-        if (current.length === 1) {
-          return current;
-        }
+    if (nextMode === "general") {
+      setMode("general");
+      setSelectedModes(["general"]);
+      return;
+    }
 
-        const nextModes = current.filter((item) => item !== nextMode);
+    setSelectedModes((current) => {
+      const concreteModes = current.filter((item) => item !== "general");
+      if (concreteModes.includes(nextMode)) {
+        const nextModes = concreteModes.filter((item) => item !== nextMode);
+        if (!nextModes.length) {
+          setMode("general");
+          return ["general"];
+        }
         if (mode === nextMode) {
           setMode(nextModes[0]);
         }
         return nextModes;
       }
 
-      setMode((currentMode) => (current.length ? currentMode : nextMode));
-      return [...current, nextMode];
+      setMode((currentMode) => (currentMode === "general" ? nextMode : currentMode));
+      return [...concreteModes, nextMode];
     });
   }
 
@@ -383,14 +375,7 @@ export function TelltrackPrototype() {
 
     const parsedWork = draft ? applyDraftCorrections(draft) : buildWorkFromCapture(payload, context);
     const newWork: WorkItem = { ...parsedWork, artifactId: artifact.id };
-    const duplicate = workItems.find(
-      (item) =>
-        duplicateKeyForWork(item) === duplicateKeyForWork(newWork) ||
-        (item.client !== "New client" &&
-          item.client === newWork.client &&
-          item.date === newWork.date &&
-          item.date !== "Date missing")
-    );
+    const duplicate = findDuplicateSituation(workItems, newWork);
     if (duplicate) {
       setSelectedWorkId(duplicate.id);
       setActiveTab("board");
@@ -721,7 +706,8 @@ export function TelltrackPrototype() {
   }
 
   if (!storageReady) {
-    return <main className="min-h-[100svh] bg-paper" aria-label="Loading telltrack" />;  }
+    return <main className="min-h-[100svh] bg-paper" aria-label="Loading telltrack" />;
+  }
 
   if (stage === "landing") {
     return (
@@ -732,19 +718,12 @@ export function TelltrackPrototype() {
           setShowAgency(false);
           openCapture("general", "Speak");
         }}
-        onOpen={() => setStage("onboarding")}
-      />
-    );
-  }
-
-  if (stage === "onboarding") {
-    return (
-      <OnboardingScreen
-        onContinue={continueFromOnboarding}
-        onSetPrimaryMode={setPrimaryMode}
-        onToggleMode={toggleMode}
-        primaryMode={mode}
-        selectedModes={selectedModes}
+        onOpen={() => {
+          setStage("app");
+          setActiveTab("today");
+          setShowAgency(false);
+          openCapture("work", "Paste");
+        }}
       />
     );
   }

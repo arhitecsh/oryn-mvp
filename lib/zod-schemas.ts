@@ -1,5 +1,22 @@
 import { z } from 'zod';
 
+export {
+  ApiErrorSchema,
+  CaptureRequestSchema,
+  CaptureResponseSchema,
+  SituationUpsertRequestSchema,
+  TrackMutationRequestSchema,
+  UserExportSchema,
+  V1ArtifactSchema,
+  V1AssertionSchema,
+  V1EventSchema,
+  V1MoneyRecordSchema,
+  V1PersonSchema,
+  V1SituationSchema,
+  V1StateBundleSchema,
+  V1TrackSchema
+} from "./state-contract-schemas";
+
 // Define Zod schemas for AI output validation
 export const DraftFieldSchema = z.object({
   id: z.enum(['client', 'type', 'date', 'time', 'money']),
@@ -81,11 +98,11 @@ export const AIResponseSchema = z.object({
   edited: z.boolean()
 });
 
-export const validateAIResponse = (data: any) => {
+export const validateAIResponse = (data: unknown) => {
   try {
     const validated = AIResponseSchema.parse(data);
     return { success: true, data: validated };
-  } catch (error: any) {
-    return { success: false, error: error.message };
+  } catch (error: unknown) {
+    return { success: false, error: error instanceof Error ? error.message : "Invalid AI response" };
   }
 };

@@ -1,12 +1,17 @@
 # Data Model
 
-Last updated: 2026-07-18
+Last updated: 2026-07-22
 
 ## Current implementation truth
 
 `lib/types.ts` still uses `WorkItem` as a major runtime contract, with local
 assertion, watch, event, people, money, Artifact, and DraftSituation extensions.
 This is a transition model, not the final production schema.
+
+The reviewed schema-v1 contract and legacy adapter now live in
+`lib/state-contracts.ts`, `lib/state-contract-schemas.ts`, and
+`lib/work-item-state-adapter.ts`. See `engineering/V1_DATA_CONTRACT.md` before
+creating migrations.
 
 Do not design production migrations from branch names. Reconcile the actual
 types and B1 acceptance criteria before B7.
@@ -50,6 +55,8 @@ types and B1 acceptance criteria before B7.
 ### Situation
 
 - `id`, `userId`, title, type, outcome
+- optional neutral profession context / pack configuration; never a mandatory
+  first-run dependency
 - status: draft, active, needs-decision, waiting, resolved, archived
 - linked assertions, entities, people, money, Watches, actions
 - source Artifact references
@@ -121,6 +128,9 @@ without stable IDs and source links.
 - outcomes
 - events
 - learned_rules (later activation)
+
+For the first vertical slice, use the smaller reviewed table order in
+`engineering/V1_DATA_CONTRACT.md`; do not create every future table at once.
 
 ## Data invariants
 

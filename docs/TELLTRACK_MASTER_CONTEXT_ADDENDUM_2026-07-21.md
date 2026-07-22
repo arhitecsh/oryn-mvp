@@ -1,7 +1,7 @@
 # Telltrack Master Context Addendum
 
-Version: 1.0  
-Date: 2026-07-21  
+Version: 1.0
+Date: 2026-07-21
 Status: approved clarification to the Telltrack Master Context dated 2026-07-19
 
 This addendum clarifies local-first Capture, reduces unnecessary V1 terminology,
