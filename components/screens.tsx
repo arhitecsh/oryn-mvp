@@ -62,22 +62,22 @@ const shortModeLabel: Record<ModeKey, string> = {
 
 function statusChipClass(status: WorkStatus, active: boolean) {
   if (!active) {
-    return "bg-mist text-muted";
+    return "border border-white/55 bg-white/26 text-muted";
   }
 
   if (status === "Waiting") {
-    return "bg-sky text-ink shadow-[0_8px_20px_rgba(70,48,28,0.08)]";
+    return "border border-white/85 bg-white/62 text-ink glass-accent-know";
   }
   if (status === "Option") {
-    return "bg-lilac text-ink shadow-[0_8px_20px_rgba(70,48,28,0.08)]";
+    return "border border-white/85 bg-white/62 text-ink glass-accent-decide";
   }
   if (status === "Done" || status === "Paid") {
-    return "bg-mint text-ink shadow-[0_8px_20px_rgba(70,48,28,0.08)]";
+    return "border border-white/85 bg-white/62 text-ink glass-accent-do";
   }
   if (status === "Confirmed") {
-    return "bg-aqua text-ink shadow-[0_8px_20px_rgba(70,48,28,0.08)]";
+    return "border border-white/85 bg-white/62 text-ink glass-accent-know";
   }
-  return "bg-cream text-ink shadow-[0_8px_20px_rgba(70,48,28,0.08)]";
+  return "border border-white/85 bg-white/62 text-ink shadow-[0_8px_20px_rgba(17,24,32,0.07)]";
 }
 
 const modeCopy: Record<
@@ -140,13 +140,13 @@ export function LandingScreen({
   const features = ["Capture", "Situations", "Today risks", "Money owed", "People memory", "Quiet digest"];
 
   return (
-    <main className="min-h-[100svh] bg-paper text-ink">
+    <main className="glass-shell min-h-[100svh] text-ink">
       <section className="relative min-h-[82svh] overflow-hidden px-5 py-6 md:px-10">
         <LandingProductScene />
         <div className="relative z-10 mx-auto flex min-h-[calc(82svh-48px)] max-w-5xl flex-col justify-between">
-            <nav className="flex items-center justify-between">
-              <p className="font-serif text-3xl leading-none">telltrack</p>
-              <p className="hidden text-sm text-muted sm:block">Your work remembers everything.</p>
+          <nav className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="font-serif text-3xl leading-none">telltrack</p>
+            <p className="max-w-[260px] text-sm leading-5 text-muted sm:text-right">Your work remembers everything.</p>
           </nav>
 
           <div className="max-w-3xl pb-8 pt-20 md:pt-28">
@@ -172,7 +172,7 @@ export function LandingScreen({
 
       <section className="mx-auto grid max-w-5xl grid-cols-2 gap-3 px-5 py-6 md:grid-cols-6 md:px-10">
         {features.map((feature) => (
-          <div key={feature} className="rounded-[24px] bg-mist p-4">
+          <div key={feature} className="glass-inset rounded-[24px] p-4">
             <p className="text-sm font-medium text-ink">{feature}</p>
           </div>
         ))}
@@ -184,7 +184,7 @@ export function LandingScreen({
 function LandingProductScene() {
   return (
     <div aria-hidden className="absolute inset-0">
-      <div className="absolute right-[-120px] top-20 hidden h-[620px] w-[360px] rounded-[44px] bg-white/72 p-5 shadow-[0_24px_70px_rgba(70,48,28,0.10)] md:block">
+      <div className="glass-panel-strong absolute right-[-120px] top-20 hidden h-[620px] w-[360px] rounded-[44px] p-5 md:block">
         <div className="mb-5 flex items-center justify-between">
           <div>
             <div className="h-3 w-20 rounded-full bg-ink" />
@@ -227,7 +227,7 @@ export function ModeSwitcher({
 }) {
   return (
     <div className="absolute inset-0 z-40 flex items-start justify-center bg-ink/18 px-4 pt-[max(78px,env(safe-area-inset-top))] backdrop-blur-sm">
-      <section className="w-full rounded-[30px] bg-paper p-4 shadow-[0_24px_70px_rgba(70,48,28,0.18)]">
+      <section className="glass-panel-strong w-full rounded-[30px] p-4">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase text-muted">Optional</p>
@@ -236,7 +236,7 @@ export function ModeSwitcher({
           </div>
           <button
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-mist active:scale-[0.98]"
+            className="glass-inset flex h-9 w-9 items-center justify-center rounded-full active:scale-[0.98]"
             aria-label="Close mode switcher"
           >
             <X size={18} strokeWidth={1.75} />
@@ -281,8 +281,10 @@ function ModeTileGrid({
             key={option.id}
             onClick={() => onToggleMode(option.id)}
             className={cn(
-              "min-h-28 rounded-[22px] p-3 text-left transition active:scale-[0.99]",
-              selected ? "bg-cream shadow-[0_10px_24px_rgba(70,48,28,0.08)]" : "bg-mist"
+              "min-h-28 rounded-[22px] border p-3 text-left transition active:scale-[0.99]",
+              selected
+                ? "border-white/90 bg-white/62 shadow-[0_10px_24px_rgba(17,24,32,0.07)]"
+                : "border-white/50 bg-white/24"
             )}
           >
             <span className="flex items-start justify-between gap-2">
@@ -401,20 +403,20 @@ export function BoardScreen({
     <div className="space-y-6">
       <section>
         <p className="text-sm text-muted">Parsed from messages</p>
-        <h1 className="mt-2 font-serif text-4xl leading-tight">Work</h1>
+        <h1 className="mt-2 font-serif text-[28px] font-normal leading-tight">Work</h1>
         <p className="mt-3 text-sm leading-6 text-muted">
           {copy.boardIntro} Open one status at a time, or switch to calendar.
         </p>
       </section>
 
-      <div className="grid grid-cols-2 rounded-full bg-mist p-1">
+      <div className="glass-inset grid grid-cols-2 rounded-full p-1">
         {(["status", "calendar"] as const).map((view) => (
           <button
             key={view}
             onClick={() => setBoardView(view)}
             className={cn(
               "h-10 rounded-full text-sm font-medium capitalize transition active:scale-[0.98]",
-              boardView === view ? "bg-white text-ink shadow-[0_8px_20px_rgba(70,48,28,0.08)]" : "text-muted"
+              boardView === view ? "bg-white/72 text-ink shadow-[0_8px_20px_rgba(17,24,32,0.07)]" : "text-muted"
             )}
           >
             {view}
@@ -528,7 +530,7 @@ function CalendarCards({
       {dates.map((date) => {
         const dateItems = items.filter((item) => item.date === date);
         return (
-          <section key={date} className="rounded-[28px] bg-mist p-3">
+          <section key={date} className="glass-inset rounded-[28px] p-3">
             <div className="mb-3 flex items-center justify-between px-1">
               <p className="text-sm font-semibold text-ink">{date}</p>
               <span className="text-xs text-muted">{dateItems.length}</span>
@@ -538,7 +540,7 @@ function CalendarCards({
                 <button
                   key={item.id}
                   onClick={() => onOpenWork(item.id)}
-                  className="flex w-full items-center justify-between gap-3 rounded-[20px] bg-white/64 px-3 py-3 text-left active:scale-[0.99]"
+                  className="rounded-[20px] border border-white/70 bg-white/42 px-3 py-3 text-left transition active:scale-[0.99] flex w-full items-center justify-between gap-3"
                 >
                   <div>
                     <p className="text-sm font-semibold text-ink">{item.title}</p>
@@ -603,13 +605,13 @@ export function MoneyScreen({
     <div className="space-y-6">
       <section>
         <p className="text-sm text-muted">Money</p>
-        <h1 className="mt-2 font-serif text-4xl leading-tight">My current balance</h1>
+        <h1 className="mt-2 font-serif text-[28px] font-normal leading-tight">My current balance</h1>
       </section>
 
       <Card className="bg-mint shadow-none">
         <div>
           <p className="text-xs text-muted">Balance</p>
-          <p className="mt-3 text-5xl font-semibold tracking-normal text-ink">{formatCurrency(money.currentBalance)}</p>
+          <p className="mt-3 text-[42px] font-medium tracking-normal text-ink">{formatCurrency(money.currentBalance)}</p>
           <p className="mt-3 text-sm text-muted">
             {remainingToGoal > 0 ? `${formatCurrency(remainingToGoal)} until your goal` : "Goal reached"}
           </p>
@@ -692,7 +694,7 @@ function MoneyBucketSection({
     <section>
       <button
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-center justify-between gap-3 rounded-[22px] bg-white/62 px-4 py-3 text-left active:scale-[0.99]"
+        className="glass-inset flex w-full items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left active:scale-[0.99]"
       >
         <div className="flex items-center gap-2">
           <StatusLabel tone={bucket.tone}>{bucket.label}</StatusLabel>
@@ -703,7 +705,7 @@ function MoneyBucketSection({
         <p className="text-sm font-semibold text-ink">{formatCurrency(bucket.total)}</p>
       </button>
       {open ? (
-        <Card className="mt-2 bg-white/40 p-2 shadow-none">
+        <Card className="mt-2 p-2">
           {bucket.records.map((record) => (
             <MoneyRecordRow key={record.id} record={record} onMarkPaid={onMarkPaid} onOpenWork={onOpenWork} />
           ))}
@@ -729,7 +731,7 @@ function MoneyInput({
         inputMode="decimal"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-2 h-12 w-full rounded-full bg-white/62 px-4 text-sm text-ink outline-none focus:bg-white"
+        className="mt-2 h-12 w-full rounded-full border border-white/80 bg-white/42 px-4 text-sm text-ink outline-none focus:bg-white/76"
       />
     </label>
   );
@@ -759,7 +761,7 @@ export function PeopleScreen({
       <div className="space-y-5">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 rounded-[18px] bg-mist px-3 py-2 text-sm font-medium active:scale-[0.98]"
+          className="glass-inset inline-flex items-center gap-2 rounded-[18px] px-3 py-2 text-sm font-medium active:scale-[0.98]"
         >
           <ChevronLeft size={16} strokeWidth={1.75} />
           People
@@ -767,11 +769,11 @@ export function PeopleScreen({
 
         <section>
           <p className="text-sm text-muted">{selectedPerson.role}</p>
-          <h1 className="mt-2 font-serif text-4xl leading-tight">{selectedPerson.name}</h1>
+          <h1 className="mt-2 font-serif text-[28px] font-normal leading-tight">{selectedPerson.name}</h1>
           <p className="mt-3 text-sm text-muted">{selectedPerson.company}</p>
         </section>
 
-        <Card className="bg-white/62 p-1 shadow-none">
+        <Card className="p-1">
           <StatLine label="Contact summary" value={selectedPerson.status} />
           <StatLine label="Situations" value={String(personSituations.length)} />
           <StatLine label="Expected" value={formatCurrency(expected)} />
@@ -809,13 +811,13 @@ export function PeopleScreen({
     <div className="space-y-6">
       <section>
         <p className="text-sm text-muted">People</p>
-        <h1 className="mt-2 font-serif text-4xl leading-tight">Contacts</h1>
+        <h1 className="mt-2 font-serif text-[28px] font-normal leading-tight">Contacts</h1>
         <p className="mt-3 text-sm leading-6 text-muted">
           People connected to work and replies.
         </p>
       </section>
 
-      <div className="rounded-[30px] bg-white/50 p-2">
+      <div className="glass-panel rounded-[30px] p-2">
         {people.map((person) => (
           <PersonCard
             key={person.id}
@@ -842,18 +844,18 @@ export function PortfolioScreen({
     <div className="space-y-6">
       <section>
         <p className="text-sm text-muted">Archive</p>
-        <h1 className="mt-2 font-serif text-4xl leading-tight">Work history</h1>
+        <h1 className="mt-2 font-serif text-[28px] font-normal leading-tight">Work history</h1>
         <p className="mt-3 text-sm leading-6 text-muted">
           A quiet record of completed work. Not the core loop.
         </p>
       </section>
 
-      <div className="grid grid-cols-2 rounded-full bg-mist p-1">
+      <div className="glass-inset grid grid-cols-2 rounded-full p-1">
         <button
           onClick={() => setView("private")}
           className={cn(
             "h-10 rounded-full text-sm font-medium transition active:scale-[0.98]",
-            view === "private" ? "bg-white text-ink shadow-[0_8px_20px_rgba(70,48,28,0.08)]" : "text-muted"
+            view === "private" ? "bg-white/72 text-ink shadow-[0_8px_20px_rgba(17,24,32,0.07)]" : "text-muted"
           )}
         >
           Private view
@@ -862,7 +864,7 @@ export function PortfolioScreen({
           onClick={() => setView("public")}
           className={cn(
             "h-10 rounded-full text-sm font-medium transition active:scale-[0.98]",
-            view === "public" ? "bg-white text-ink shadow-[0_8px_20px_rgba(70,48,28,0.08)]" : "text-muted"
+            view === "public" ? "bg-white/72 text-ink shadow-[0_8px_20px_rgba(17,24,32,0.07)]" : "text-muted"
           )}
         >
           Public preview
@@ -968,7 +970,7 @@ export function AgencyPreviewScreen({ onBack }: { onBack: () => void }) {
     <div className="space-y-6">
       <button
         onClick={onBack}
-        className="inline-flex items-center gap-2 rounded-[18px] bg-mist px-3 py-2 text-sm font-medium active:scale-[0.98]"
+        className="glass-inset inline-flex items-center gap-2 rounded-[18px] px-3 py-2 text-sm font-medium active:scale-[0.98]"
       >
         <ChevronLeft size={16} strokeWidth={1.75} />
         App
@@ -976,7 +978,7 @@ export function AgencyPreviewScreen({ onBack }: { onBack: () => void }) {
 
       <section>
         <p className="text-sm text-muted">B2B preview</p>
-        <h1 className="mt-2 font-serif text-4xl leading-tight">Agency Preview</h1>
+        <h1 className="mt-2 font-serif text-[28px] font-normal leading-tight">Agency Preview</h1>
         <p className="mt-3 text-sm leading-6 text-muted">Minimal booking board for teams and agencies.</p>
       </section>
 

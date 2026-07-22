@@ -172,9 +172,9 @@ export function CaptureSheet({
   }
 
 return (
-    <div className="absolute inset-0 z-50 flex items-end bg-ink/20 backdrop-blur-sm">
+    <div className="absolute inset-0 z-50 flex items-end bg-ink/14 backdrop-blur-md">
       <button className="absolute inset-0 cursor-default" onClick={onClose} aria-label="Close capture" />
-      <section className="relative max-h-full w-full overflow-hidden rounded-t-[36px] bg-paper shadow-[0_-24px_70px_rgba(70,48,28,0.16)]">
+      <section className="glass-panel-strong relative max-h-full w-full overflow-hidden rounded-t-[38px] border-b-0 shadow-[0_-28px_80px_rgba(17,24,32,0.16)]">
         <div className="flex items-center justify-between px-4 py-4">
           <div>
             <p className="text-xs font-semibold uppercase text-muted">Capture</p>
@@ -182,7 +182,7 @@ return (
           </div>
           <button
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-mist active:scale-[0.98]"
+            className="glass-inset flex h-9 w-9 items-center justify-center rounded-full active:scale-[0.98]"
             aria-label="Close"
           >
             <X size={18} strokeWidth={1.75} />
@@ -205,8 +205,10 @@ return (
                     setDraft(null);
                   }}
                   className={cn(
-                    "flex min-h-16 flex-col items-center justify-center gap-1 rounded-[22px] text-xs font-medium transition active:scale-[0.98]",
-                    active ? "bg-cream text-ink shadow-[0_8px_18px_rgba(70,48,28,0.07)]" : "bg-mist text-muted"
+                    "flex min-h-16 flex-col items-center justify-center gap-1 rounded-[22px] border text-xs font-medium transition active:scale-[0.98]",
+                    active
+                      ? "border-white/90 bg-white/68 text-ink shadow-[0_10px_24px_rgba(17,24,32,0.08),inset_0_1px_0_rgba(255,255,255,0.95)]"
+                      : "border-white/50 bg-white/28 text-muted"
                   )}
                 >
                   <Icon size={18} strokeWidth={1.75} />
@@ -216,10 +218,10 @@ return (
             })}
           </div>
 
-          <div className="mt-4 rounded-[26px] bg-white/68 p-4">
+          <div className="glass-inset mt-4 rounded-[26px] p-4">
             {activeTab === "Speak" ? (
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full bg-mist px-3 py-1.5 text-xs font-medium uppercase text-ink">
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/44 px-3 py-1.5 text-xs font-medium uppercase text-ink">
                   <span className="h-2 w-2 rounded-full bg-ink" />
                   Recording simulated
                 </div>
@@ -227,7 +229,7 @@ return (
                   “Northline confirmed three days, 420 per day, call time still missing, remind me to
                   ask usage tomorrow.”
                 </p>
-                <p className="mt-4 rounded-[20px] bg-aqua p-3 text-xs leading-5 text-muted">
+                <p className="mt-4 rounded-[20px] border border-white/70 bg-aqua p-3 text-xs leading-5 text-muted">
                   telltrack does not need full inbox access. Start with one work-only message.
                 </p>
               </div>
@@ -240,13 +242,13 @@ return (
                   value={input}
                   onChange={(event) => setInput(event.target.value)}
                   placeholder="Paste or type a work message"
-                  className="mt-2 min-h-32 w-full resize-none rounded-[22px] bg-mist p-3 text-sm leading-6 text-ink outline-none focus:bg-white"
+                  className="mt-2 min-h-32 w-full resize-none rounded-[22px] border border-white/80 bg-white/38 p-3 text-sm leading-6 text-ink outline-none transition focus:bg-white/72"
                 />
               </label>
             ) : null}
 
             {activeTab === "Screenshot" ? (
-              <div className="rounded-[24px] bg-sky p-4">
+              <div className="rounded-[24px] border border-white/70 bg-sky p-4">
                 <div className="flex min-h-32 flex-col items-center justify-center text-center">
                   <ImageUp size={24} strokeWidth={1.5} />
                   <p className="mt-3 text-sm font-medium text-ink">Fake upload area</p>
@@ -259,7 +261,7 @@ return (
                   value={input}
                   onChange={(event) => setInput(event.target.value)}
                   placeholder="Describe what is visible in the screenshot for this MVP."
-                  className="mt-3 min-h-24 w-full resize-none rounded-[22px] bg-white/68 p-3 text-sm leading-6 text-ink outline-none focus:bg-white"
+                  className="mt-3 min-h-24 w-full resize-none rounded-[22px] border border-white/80 bg-white/48 p-3 text-sm leading-6 text-ink outline-none focus:bg-white/76"
                 />
               </div>
             ) : null}
@@ -271,20 +273,20 @@ return (
                   value={input}
                   onChange={(event) => setInput(event.target.value)}
                   placeholder="What is my main risk today?"
-                  className="mt-2 h-12 w-full rounded-full bg-mist px-4 text-sm text-ink outline-none focus:bg-white"
+                  className="mt-2 h-12 w-full rounded-full border border-white/80 bg-white/38 px-4 text-sm text-ink outline-none focus:bg-white/76"
                 />
               </label>
             ) : null}
 
             {aiProcessing && (
-              <div className="mt-4 rounded-[24px] bg-lilac p-4">
+              <div className="glass-inset mt-4 rounded-[24px] p-4">
                 <p className="text-sm font-semibold text-ink">AI Processing...</p>
                 <p className="mt-2 text-sm text-muted">Analyzing your message with AI...</p>
               </div>
             )}
 
             {aiError && (
-              <div className="mt-4 rounded-[24px] bg-peach p-4">
+              <div className="glass-inset mt-4 rounded-[24px] bg-peach p-4">
                 <p className="text-sm font-semibold text-ink">AI Error</p>
                 <p className="mt-2 text-sm text-muted">{aiError}</p>
                 <p className="mt-1 text-xs text-muted">Using fallback parser instead.</p>
@@ -292,9 +294,9 @@ return (
             )}
           </div>
 
-            {processed && draft ? (
-              <div className="mt-4 rounded-[24px] bg-lilac p-4">
-                <div className="flex items-center justify-between gap-2">
+          {processed && draft ? (
+            <div className="glass-panel mt-4 rounded-[24px] p-4">
+              <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-ink">telltrack understood:</p>
                 <span
                   className={cn(
@@ -316,7 +318,9 @@ return (
                       placeholder={field.missing ? `${field.label} missing` : field.label}
                       className={cn(
                         "h-9 w-full rounded-full px-3 text-sm text-ink outline-none focus:bg-white",
-                        field.missing ? "bg-peach/60 placeholder:text-ink/50" : "bg-white/68"
+                        field.missing
+                          ? "border border-[#e9ad8d]/50 bg-peach/60 placeholder:text-ink/50"
+                          : "border border-white/80 bg-white/48"
                       )}
                     />
                     <span className="w-20 shrink-0 text-right text-[10px] font-medium uppercase text-muted">
@@ -326,14 +330,14 @@ return (
                 ))}
               </div>
 
-              <p className="mt-3 rounded-[18px] bg-white/55 p-3 text-xs leading-5 text-muted">
+              <p className="mt-3 rounded-[18px] border border-white/70 bg-white/36 p-3 text-xs leading-5 text-muted">
                 Source ({captureSourceLabel(draft.sourceTab)}): “{draft.rawText.length > 140 ? `${draft.rawText.slice(0, 140)}…` : draft.rawText}”
               </p>
             </div>
           ) : null}
 
-            {processed && !draft ? (
-              <div className="mt-4 rounded-[24px] bg-lilac p-4">
+          {processed && !draft ? (
+            <div className="glass-panel mt-4 rounded-[24px] p-4">
                 <p className="text-sm font-semibold text-ink">telltrack understood:</p>
               <ol className="mt-3 space-y-2">
                 {previewLines.map((line, index) => (
@@ -347,7 +351,7 @@ return (
           ) : null}
 
           {result ? (
-            <div className={cn("mt-4 flex items-start gap-3 rounded-[24px] p-4", result.tone === "error" ? "bg-peach" : "bg-mint")}>
+            <div className={cn("glass-inset mt-4 flex items-start gap-3 rounded-[24px] p-4", result.tone === "error" ? "bg-peach" : "bg-mint")}>
               <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/72">
                 <Check size={14} strokeWidth={1.75} />
               </div>

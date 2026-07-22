@@ -745,6 +745,7 @@ export function TelltrackPrototype() {
           {activeTab === "today" ? (
             <TodayScreen
               todaySignals={todaySignals}
+              workItems={workItems}
               onPasteMessage={pasteTesterMessage}
               onOpenWork={(workId) => {
                 setSelectedWorkId(workId);

@@ -30,21 +30,21 @@ function getInitials(value: string) {
 
 function workCardTone(item: WorkItem) {
   if (item.paymentStatus === "Overdue") {
-    return "bg-peach";
+    return "glass-accent-watch";
   }
   if (item.paymentStatus === "Paid" || item.status === "Paid" || item.status === "Done") {
-    return "bg-mint";
+    return "glass-accent-do";
   }
   if (item.status === "Waiting") {
-    return "bg-sky";
+    return "glass-accent-know";
   }
   if (item.status === "Option") {
-    return "bg-lilac";
+    return "glass-accent-decide";
   }
   if (item.risks.length > 0 || item.missingFields.length > 0) {
-    return "bg-peach";
+    return "glass-accent-watch";
   }
-  return "bg-cream";
+  return "";
 }
 
 export function Card({
@@ -62,7 +62,7 @@ export function Card({
     <Element
       onClick={onClick}
       className={cn(
-        "w-full rounded-[26px] bg-white/72 p-4 text-left shadow-[0_14px_40px_rgba(70,48,28,0.07)] backdrop-blur transition",
+        "glass-panel w-full rounded-[28px] p-4 text-left transition",
         onClick && "active:scale-[0.99]",
         className
       )}
@@ -84,11 +84,11 @@ export function StatusLabel({
   return (
     <span
       className={cn(
-        "inline-flex min-h-6 items-center rounded-full px-3 text-[10px] font-semibold uppercase leading-none",
-        tone === "neutral" && "bg-cream text-ink",
-        tone === "risk" && "bg-peach text-ink",
-        tone === "paid" && "bg-mint text-ink",
-        tone === "open" && "bg-sky text-ink",
+        "inline-flex min-h-6 items-center rounded-full border border-white/80 bg-white/42 px-3 text-[10px] font-semibold uppercase leading-none shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl",
+        tone === "neutral" && "text-[#53606a]",
+        tone === "risk" && "text-[#c56c3d]",
+        tone === "paid" && "text-[#258e70]",
+        tone === "open" && "text-[#6d56d8]",
         className
       )}
     >
@@ -125,7 +125,7 @@ export function PrimaryButton({ children, className = "", icon, ...props }: Butt
   return (
     <button
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-paper shadow-[0_12px_28px_rgba(33,26,23,0.18)] transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/15 bg-[#101419] px-5 text-sm font-medium text-paper shadow-[0_14px_28px_rgba(17,24,32,0.2),inset_0_1px_0_rgba(255,255,255,0.2)] transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40",
         className
       )}
       {...props}
@@ -140,7 +140,7 @@ export function SecondaryButton({ children, className = "", icon, ...props }: Bu
   return (
     <button
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-mist px-5 text-sm font-medium text-ink transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40",
+        "glass-inset inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium text-ink transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40",
         className
       )}
       {...props}
@@ -166,9 +166,9 @@ export function ProgressBar({ value, className = "" }: { value: number; classNam
 
 export function AIInsight({ children, title = "telltrack insight" }: { children: ReactNode; title?: string }) {
   return (
-    <Card className="bg-lilac shadow-none">
+    <Card className="glass-accent-decide">
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/70">
+        <div className="glass-inset mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#765de0]">
           <Check size={15} strokeWidth={1.75} />
         </div>
         <div>
@@ -190,7 +190,7 @@ export function MoneyStat({
   detail?: string;
 }) {
   return (
-    <Card className="bg-white/62 p-3 shadow-none">
+    <Card className="p-3">
       <p className="text-[11px] text-muted">{label}</p>
       <p className="mt-2 text-xl font-semibold text-ink">{value}</p>
       {detail ? <p className="mt-1 text-xs text-muted">{detail}</p> : null}
@@ -203,7 +203,7 @@ export function WorkCard({ item, onClick }: { item: WorkItem; onClick?: () => vo
   const hasMissing = item.missingFields.length > 0;
 
   return (
-    <Card onClick={onClick} className={cn("p-4 shadow-none", workCardTone(item))}>
+    <Card onClick={onClick} className={cn("p-4", workCardTone(item))}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[15px] font-semibold text-ink">{item.title}</p>
@@ -258,9 +258,9 @@ export function PersonCard({
   return (
     <button
       onClick={onClick}
-      className="flex w-full items-center gap-3 rounded-[26px] bg-transparent p-2 text-left transition active:bg-mist"
+      className="flex w-full items-center gap-3 border-b border-line px-3 py-4 text-left transition last:border-b-0 active:bg-white/28"
     >
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-peach via-rose to-lilac text-sm font-semibold text-ink">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/80 bg-lilac text-sm font-semibold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
         {getInitials(person.name) || <UserRound size={18} strokeWidth={1.75} />}
       </div>
       <div className="min-w-0 flex-1">
@@ -285,7 +285,7 @@ export function PersonCard({
 
 export function PortfolioCard({ item }: { item: PortfolioItem }) {
   return (
-    <Card className="bg-mist p-4 shadow-none">
+    <Card className="p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[15px] font-semibold text-ink">{item.title}</p>
@@ -320,7 +320,7 @@ export function MoneyRecordRow({
           onOpenWork?.(targetId);
         }
       }}
-      className="mb-2 flex w-full items-center justify-between gap-3 rounded-[20px] bg-white/58 px-4 py-3 text-left last:mb-0 active:scale-[0.99]"
+      className="glass-inset mb-2 flex w-full items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left transition last:mb-0 active:scale-[0.99]"
     >
       <div>
         <p className="text-sm font-medium text-ink">{record.label}</p>
@@ -335,7 +335,7 @@ export function MoneyRecordRow({
               event.stopPropagation();
               onMarkPaid(record);
             }}
-            className="mt-2 rounded-full bg-mint px-2 py-1 text-[11px] font-medium text-ink active:scale-[0.98]"
+            className="mt-2 rounded-full border border-white/80 bg-mint px-2 py-1 text-[11px] font-medium text-[#258e70] active:scale-[0.98]"
           >
             Mark paid
           </button>
@@ -347,7 +347,7 @@ export function MoneyRecordRow({
 
 export function StatLine({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-[18px] px-3 py-3 odd:bg-white/48">
+    <div className="flex items-center justify-between gap-3 rounded-[18px] px-3 py-3 odd:bg-white/36">
       <span className="text-sm text-muted">{label}</span>
       <span className="text-right text-sm font-medium text-ink">{value}</span>
     </div>
@@ -356,8 +356,8 @@ export function StatLine({ label, value }: { label: string; value: string }) {
 
 export function ActionRow({ label, detail }: { label: string; detail: string }) {
   return (
-    <div className="mb-2 flex items-start gap-3 rounded-[20px] bg-white/58 px-3 py-3 last:mb-0">
-      <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky">
+    <div className="glass-inset mb-2 flex items-start gap-3 rounded-[20px] px-3 py-3 last:mb-0">
+      <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky text-[#456b82]">
         <Clock size={13} strokeWidth={1.75} />
       </div>
       <div>
@@ -380,7 +380,7 @@ export function MiniCommand({
   const Icon = icon === "copy" ? Copy : icon === "money" ? DollarSign : ArrowRight;
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-[20px] bg-white/58 px-3 py-3">
+    <div className="glass-inset flex items-center justify-between gap-3 rounded-[20px] px-3 py-3">
       <div>
         <p className="text-xs text-muted">{label}</p>
         <p className="mt-1 text-sm font-medium text-ink">{value}</p>

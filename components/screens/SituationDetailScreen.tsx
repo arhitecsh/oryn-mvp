@@ -203,7 +203,7 @@ export function SituationDetailScreen({
     <div className="space-y-5">
       <button
         onClick={onBack}
-        className="inline-flex items-center gap-2 rounded-[18px] bg-mist px-3 py-2 text-sm font-medium active:scale-[0.98]"
+        className="glass-inset inline-flex items-center gap-2 rounded-[18px] px-3 py-2 text-sm font-medium active:scale-[0.98]"
       >
         <ChevronLeft size={16} strokeWidth={1.75} />
         Situations
@@ -215,16 +215,16 @@ export function SituationDetailScreen({
             <p className="text-sm text-muted">
               {work.sourceChannel} · {work.segment}
             </p>
-            <h1 className="mt-2 font-serif text-4xl leading-tight">{work.title}</h1>
+            <h1 className="mt-2 font-serif text-[28px] font-normal leading-tight">{work.title}</h1>
             {work.outcome ? <p className="mt-2 text-sm leading-6 text-muted">{work.outcome}</p> : null}
           </div>
           <StatusLabel>{work.status}</StatusLabel>
         </div>
       </section>
 
-      {notice ? <div className="rounded-[22px] bg-mint p-3 text-sm font-medium text-ink">{notice}</div> : null}
+      {notice ? <div className="glass-inset rounded-[22px] bg-mint p-3 text-sm font-medium text-ink">{notice}</div> : null}
 
-      <Card className="bg-aqua shadow-none">
+      <Card className="glass-accent-know">
         <div className="flex flex-wrap gap-2">
           <StatusLabel>{work.confidence} confidence</StatusLabel>
           <StatusLabel tone={work.missingFields.length ? "risk" : "paid"}>
@@ -267,7 +267,7 @@ export function SituationDetailScreen({
         {person ? (
           <button
             onClick={() => onOpenPerson(person.id)}
-            className="flex w-full items-center justify-between gap-3 rounded-[22px] bg-white/62 px-4 py-3 text-left active:scale-[0.99]"
+            className="glass-inset flex w-full items-center justify-between gap-3 rounded-[22px] px-4 py-3 text-left active:scale-[0.99]"
           >
             <div>
               <p className="text-sm font-semibold text-ink">{person.name}</p>
@@ -295,7 +295,7 @@ export function SituationDetailScreen({
               const total = bucket.records.reduce((sum, record) => sum + record.amount, 0);
               const currency = bucket.records[0]?.currency || work.currency;
               return (
-                <Card key={bucket.key} className="bg-white/62 shadow-none">
+                <Card key={bucket.key}>
                   <div className="flex items-center justify-between">
                     <StatusLabel tone={bucket.tone}>{bucket.label}</StatusLabel>
                     <p className="text-sm font-semibold text-ink">{formatCurrency(total, currency)}</p>
@@ -312,7 +312,7 @@ export function SituationDetailScreen({
             })}
           </div>
         ) : (
-          <Card className="bg-white/62 p-0 shadow-none">
+          <Card className="overflow-hidden p-0">
             <StatLine label="Gross" value={formatCurrency(work.gross, work.currency)} />
             <StatLine label="Net estimate" value={formatCurrency(work.net, work.currency)} />
             <StatLine label="Payment status" value={work.paymentStatus} />
@@ -357,7 +357,7 @@ export function SituationDetailScreen({
         ) : null}
         <div className="mt-2 space-y-2">
           {activeWatches.map((watch) => (
-            <Card key={watch.id} className="bg-white/62 shadow-none">
+            <Card key={watch.id}>
               <div className="flex items-center justify-between gap-3">
                 <p className="text-sm font-semibold text-ink">{watch.label}</p>
                 <StatusLabel tone="open">{dueLabel(watch.dueAt)}</StatusLabel>
@@ -376,7 +376,7 @@ export function SituationDetailScreen({
       <section>
         <SectionHeader title="Actions" />
         {proposedAction ? (
-          <Card className="bg-lilac shadow-none">
+          <Card className="glass-accent-decide">
             <p className="text-sm font-semibold text-ink">{proposedAction.label}</p>
             {proposedAction.message ? <p className="mt-1 text-xs text-muted">{proposedAction.message}</p> : null}
             <PrimaryButton
@@ -430,7 +430,7 @@ export function SituationDetailScreen({
 
       <section>
         <SectionHeader title="History" />
-        <Card className="bg-white/62 shadow-none">
+        <Card>
           <ol className="space-y-3">
             {timeline.map((event) => (
               <li key={event.id} className="flex items-start gap-3">
@@ -488,7 +488,7 @@ function AssertionRow({
   const confidence = assertion.confidence || fallbackConfidence;
 
   return (
-    <Card className="bg-white/62 shadow-none">
+    <Card>
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2">
           <KindIcon size={16} strokeWidth={1.75} className="mt-0.5 text-muted" />
@@ -544,14 +544,14 @@ function AddWatchForm({
   }
 
   return (
-    <Card className="bg-lilac shadow-none">
+    <Card className="glass-accent-decide">
       <div className="space-y-3">
         <label className="block">
           <span className="text-xs text-muted">Watch</span>
           <input
             value={label}
             onChange={(event) => setLabel(event.target.value)}
-            className="mt-2 h-11 w-full rounded-[18px] bg-white/62 px-3 text-sm text-ink outline-none focus:bg-white"
+            className="mt-2 h-11 w-full rounded-[18px] border border-white/80 bg-white/42 px-3 text-sm text-ink outline-none focus:bg-white/76"
           />
         </label>
         <label className="block">
@@ -560,7 +560,7 @@ function AddWatchForm({
             value={condition}
             onChange={(event) => setCondition(event.target.value)}
             placeholder="If no reply before the due date"
-            className="mt-2 h-11 w-full rounded-[18px] bg-white/62 px-3 text-sm text-ink outline-none focus:bg-white"
+            className="mt-2 h-11 w-full rounded-[18px] border border-white/80 bg-white/42 px-3 text-sm text-ink outline-none focus:bg-white/76"
           />
         </label>
         <label className="block">
@@ -569,7 +569,7 @@ function AddWatchForm({
             inputMode="numeric"
             value={dueInDays}
             onChange={(event) => setDueInDays(event.target.value)}
-            className="mt-2 h-11 w-full rounded-[18px] bg-white/62 px-3 text-sm text-ink outline-none focus:bg-white"
+            className="mt-2 h-11 w-full rounded-[18px] border border-white/80 bg-white/42 px-3 text-sm text-ink outline-none focus:bg-white/76"
           />
         </label>
       </div>
@@ -677,7 +677,7 @@ function WorkEditPanel({
   }
 
   return (
-    <Card className="bg-lilac shadow-none">
+    <Card className="glass-accent-decide">
       <SectionHeader title="Correct situation" subtitle="Fix AI fields before you trust the reminder." />
       <div className="grid grid-cols-2 gap-3">
         <EditInput label="Title" value={draft.title} onChange={(value) => updateDraft("title", value)} />
@@ -756,7 +756,7 @@ function EditInput({
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-2 h-11 w-full rounded-[18px] bg-white/62 px-3 text-sm text-ink outline-none focus:bg-white"
+        className="mt-2 h-11 w-full rounded-[18px] border border-white/80 bg-white/42 px-3 text-sm text-ink outline-none focus:bg-white/76"
       />
     </label>
   );
@@ -779,7 +779,7 @@ function EditSelect({
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-2 h-11 w-full rounded-[18px] bg-white/62 px-3 text-sm text-ink outline-none focus:bg-white"
+        className="mt-2 h-11 w-full rounded-[18px] border border-white/80 bg-white/42 px-3 text-sm text-ink outline-none focus:bg-white/76"
       >
         {options.map((option) => (
           <option key={option} value={option}>
@@ -806,7 +806,7 @@ function EditTextarea({
       <textarea
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-2 min-h-20 w-full resize-none rounded-[18px] bg-white/62 px-3 py-3 text-sm leading-6 text-ink outline-none focus:bg-white"
+        className="mt-2 min-h-20 w-full resize-none rounded-[18px] border border-white/80 bg-white/42 px-3 py-3 text-sm leading-6 text-ink outline-none focus:bg-white/76"
       />
     </label>
   );
