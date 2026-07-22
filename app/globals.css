@@ -110,7 +110,7 @@ textarea:focus-visible {
   .screen-edge-blur {
     position: absolute;
     inset: 0;
-    z-index: 25;
+    z-index: 1;
     pointer-events: none;
     border-radius: inherit;
     box-shadow:

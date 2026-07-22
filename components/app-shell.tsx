@@ -50,7 +50,7 @@ export function AppShell({
 }) {
   return (
     <div className="min-h-[100svh] bg-[#dfe1df] text-ink md:flex md:items-center md:justify-center md:p-4">
-      <div className="glass-shell relative flex h-[100svh] w-full flex-col overflow-hidden md:h-[860px] md:max-h-[calc(100vh-32px)] md:max-w-[430px] md:rounded-[46px] md:border md:border-white/80 md:shadow-[0_34px_100px_rgba(27,34,38,0.18)]">
+      <div className="glass-shell relative isolate flex h-[100svh] w-full flex-col overflow-hidden md:h-[860px] md:max-h-[calc(100vh-32px)] md:max-w-[430px] md:rounded-[46px] md:border md:border-white/80 md:shadow-[0_34px_100px_rgba(27,34,38,0.18)]">
         <div className="top-header-backdrop" aria-hidden />
         <header className="relative z-20 shrink-0 px-6 pb-5 pt-[max(36px,env(safe-area-inset-top))]">
           <div className="flex items-center justify-between gap-3">
@@ -77,7 +77,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="hide-scrollbar min-h-0 flex-1 overflow-y-auto px-6 pb-40 pt-1">{children}</main>
+        <main className="hide-scrollbar relative z-10 min-h-0 flex-1 overflow-y-auto px-6 pb-40 pt-1">{children}</main>
 
         {!isAgency ? <div className="bottom-dock-backdrop" aria-hidden /> : null}
         {!isAgency ? <BottomNav activeTab={activeTab} onCapture={onCapture} onTabChange={onTabChange} /> : null}
