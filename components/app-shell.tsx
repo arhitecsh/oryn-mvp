@@ -7,7 +7,7 @@ import {
   CircleDollarSign,
   UsersRound
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { ModeKey, TabKey } from "@/lib/types";
 import { cn } from "./ui";
 
@@ -50,11 +50,16 @@ export function AppShell({
   onMode: () => void;
   onTabChange: (tab: TabKey) => void;
 }) {
+  const [headerScrolled, setHeaderScrolled] = useState(false);
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    setHeaderScrolled(e.currentTarget.scrollTop > 8);
+  };
+
   return (
     <div className="min-h-[100svh] bg-[#dfe1df] text-ink md:flex md:items-center md:justify-center md:p-4">
       <div className="glass-shell relative isolate flex h-[100svh] w-full flex-col overflow-hidden md:h-[860px] md:max-h-[calc(100vh-32px)] md:max-w-[430px] md:rounded-[46px] md:border md:border-white/80 md:shadow-[0_34px_100px_rgba(27,34,38,0.18)]">
-        <div className="top-header-backdrop" aria-hidden />
-        <header className="relative z-20 shrink-0 px-6 pb-5 pt-[max(36px,env(safe-area-inset-top))]">
+        <div className={cn("top-header-backdrop", headerScrolled && "top-header-backdrop--scrolled")} aria-hidden />
+        <header className="sticky top-0 z-20 shrink-0 px-6 pb-5 pt-[max(36px,env(safe-area-inset-top))]">
           <div className="flex items-center justify-between gap-3">
             <button
               onClick={() => onTabChange("today")}
@@ -79,7 +84,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="hide-scrollbar relative z-10 min-h-0 flex-1 overflow-y-auto px-6 pb-40 pt-1">{children}</main>
+        <main onScroll={handleScroll} className="hide-scrollbar relative z-10 min-h-0 flex-1 overflow-y-auto px-6 pb-40 pt-1">{children}</main>
 
         {!isAgency && !hideNav ? <div className="bottom-dock-backdrop" aria-hidden /> : null}
         {!isAgency && !hideNav ? <BottomNav activeTab={activeTab} onCapture={onCapture} onTabChange={onTabChange} /> : null}
@@ -153,7 +158,7 @@ function NavGroup({
             onClick={() => onTabChange(item.key)}
             className={cn(
               "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition focus-visible:outline-none active:scale-[0.94]",
-              active ? "text-ink" : "text-muted"
+              active ? "bg-white/72 shadow-[0_2px_8px_rgba(17,24,32,0.06)] text-ink" : "text-muted"
             )}
             aria-label={item.label}
             aria-current={active ? "page" : undefined}

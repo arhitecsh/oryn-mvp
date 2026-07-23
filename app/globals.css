@@ -157,6 +157,18 @@ textarea:focus-visible {
     backdrop-filter: blur(46px) saturate(0.98);
   }
 
+  .top-header-backdrop--scrolled {
+    box-shadow: 0 16px 36px rgba(234, 232, 228, 0.52), 0 4px 12px rgba(17, 24, 32, 0.06);
+    background: linear-gradient(
+      to bottom,
+      #eae8e4 0%,
+      rgba(234, 232, 228, 0.98) 62%,
+      rgba(234, 232, 228, 0.88) 78%,
+      rgba(234, 232, 228, 0.4) 90%,
+      rgba(234, 232, 228, 0) 100%
+    );
+  }
+
   .bottom-dock-backdrop {
     position: absolute;
     inset: auto 0 0;
