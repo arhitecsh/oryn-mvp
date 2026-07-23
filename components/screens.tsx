@@ -63,22 +63,22 @@ const shortModeLabel: Record<ModeKey, string> = {
 
 function statusChipClass(status: WorkStatus, active: boolean) {
   if (!active) {
-    return "border border-white/40 bg-white/15 text-muted/50";
+    return "border border-white/55 bg-white/26 text-muted";
   }
 
   if (status === "Waiting") {
-    return "border border-[#59cda4]/40 bg-[#59cda4]/12 text-[#2d8a6a]";
+    return "border border-white/85 bg-white/62 text-ink glass-accent-know";
   }
   if (status === "Option") {
-    return "border border-[#8262f6]/35 bg-[#8262f6]/12 text-[#5b3fc9]";
+    return "border border-white/85 bg-white/62 text-ink glass-accent-decide";
   }
   if (status === "Done" || status === "Paid") {
-    return "border border-[#47bf98]/35 bg-[#47bf98]/12 text-[#1f7a5c]";
+    return "border border-white/85 bg-white/62 text-ink glass-accent-do";
   }
   if (status === "Confirmed") {
-    return "border border-[#59cda4]/35 bg-[#59cda4]/12 text-[#2d8a6a]";
+    return "border border-white/85 bg-white/62 text-ink glass-accent-know";
   }
-  return "border border-white/85 bg-white/62 text-ink";
+  return "border border-white/85 bg-white/62 text-ink shadow-[0_8px_20px_rgba(17,24,32,0.07)]";
 }
 
 const modeCopy: Record<
