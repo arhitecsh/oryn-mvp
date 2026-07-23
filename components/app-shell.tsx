@@ -70,7 +70,7 @@ export function AppShell({
             </button>
             <button
               onClick={onMode}
-              className="relative flex h-10 w-10 items-center justify-center rounded-full text-ink transition active:scale-[0.94]"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full text-ink transition hover:animate-wobble active:scale-[0.94]"
               aria-label={`Open work modes: ${modeSummary || modeLabel[mode]}`}
             >
               <Bell size={19} strokeWidth={1.55} />

@@ -325,6 +325,18 @@ textarea:focus-visible {
   animation: fadeIn 0.2s ease-out both;
 }
 
+@keyframes wobble {
+  0%, 100% { transform: rotate(0deg); }
+  20%      { transform: rotate(-8deg); }
+  40%      { transform: rotate(6deg); }
+  60%      { transform: rotate(-4deg); }
+  80%      { transform: rotate(2deg); }
+}
+
+.animate-wobble {
+  animation: wobble 0.5s ease-in-out;
+}
+
 .stagger-fade > *:nth-child(1)  { animation-delay: 0ms; }
 .stagger-fade > *:nth-child(2)  { animation-delay: 40ms; }
 .stagger-fade > *:nth-child(3)  { animation-delay: 80ms; }
