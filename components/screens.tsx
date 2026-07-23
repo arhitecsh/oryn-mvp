@@ -400,7 +400,7 @@ export function BoardScreen({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="animate-fade-in space-y-6">
       <section>
         <p className="text-sm text-muted">Parsed from messages</p>
         <h1 className="mt-2 font-serif text-[28px] font-normal leading-tight">Work</h1>
@@ -462,7 +462,7 @@ export function BoardScreen({
               })}
             </div>
 
-            <div className="space-y-3">
+            <div className="stagger-fade space-y-3">
               {workItems
                 .filter((item) => item.status === activeStatus)
                 .map((item) => (
@@ -602,7 +602,7 @@ export function MoneyScreen({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="animate-fade-in space-y-6">
       <section>
         <p className="text-sm text-muted">Money</p>
         <h1 className="mt-2 font-serif text-[28px] font-normal leading-tight">My current balance</h1>
@@ -758,7 +758,7 @@ export function PeopleScreen({
     const received = selectedPerson.totalMoneyReceived || 0;
 
     return (
-      <div className="space-y-5">
+      <div className="animate-fade-in space-y-5">
         <button
           onClick={onBack}
           className="glass-inset inline-flex items-center gap-2 rounded-[18px] px-3 py-2 text-sm font-medium active:scale-[0.98]"
@@ -808,7 +808,7 @@ export function PeopleScreen({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="animate-fade-in space-y-6">
       <section>
         <p className="text-sm text-muted">People</p>
         <h1 className="mt-2 font-serif text-[28px] font-normal leading-tight">Contacts</h1>
@@ -841,7 +841,7 @@ export function PortfolioScreen({
   const [view, setView] = useState<"private" | "public">("private");
 
   return (
-    <div className="space-y-6">
+    <div className="animate-fade-in space-y-6">
       <section>
         <p className="text-sm text-muted">Archive</p>
         <h1 className="mt-2 font-serif text-[28px] font-normal leading-tight">Work history</h1>
@@ -967,11 +967,10 @@ function PublicPortfolio({ items }: { items: PortfolioItem[] }) {
 
 export function AgencyPreviewScreen({ onBack }: { onBack: () => void }) {
   return (
-    <div className="space-y-6">
+    <div className="animate-fade-in space-y-6">
       <button
         onClick={onBack}
-        className="glass-inset inline-flex items-center gap-2 rounded-[18px] px-3 py-2 text-sm font-medium active:scale-[0.98]"
-      >
+        className="glass-inset inline-flex items-center gap-2 rounded-[18px] px-3 py-2 text-sm font-medium active:scale-[0.98]">
         <ChevronLeft size={16} strokeWidth={1.75} />
         App
       </button>

@@ -200,13 +200,13 @@ export function SituationDetailScreen({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="animate-fade-in space-y-5">
       <button
         onClick={onBack}
         className="glass-inset inline-flex items-center gap-2 rounded-[18px] px-3 py-2 text-sm font-medium active:scale-[0.98]"
       >
         <ChevronLeft size={16} strokeWidth={1.75} />
-        Situations
+        Work
       </button>
 
       <section>

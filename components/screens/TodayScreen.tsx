@@ -230,7 +230,7 @@ export function TodayScreen({
   const changes = todaySignals.know.length || total;
 
   return (
-    <div className="space-y-4">
+    <div className="animate-fade-in space-y-4">
       <section className="pb-1">
         <h1 className="text-[22px] font-normal leading-none text-ink">Today</h1>
         <p className="mt-2 flex items-center gap-2 text-[13px] font-normal text-muted">
