@@ -159,7 +159,7 @@ function SituationCard({
                 className={cn(
                   "relative z-10 flex h-6 w-6 items-center justify-center rounded-full border text-ink",
                   complete && "border-white bg-white/84 shadow-[0_4px_12px_rgba(45,45,47,0.08)]",
-                  active && "border-[#9fd8aa] bg-white/44 shadow-[0_0_0_5px_rgba(127,203,143,0.18),0_0_17px_rgba(92,174,114,0.24)]",
+                  active && "border-[#9fd8aa] bg-white/44 animate-pulse-ring",
                   !complete && !active && "border-white/90 bg-white/18"
                 )}
               >

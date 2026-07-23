@@ -96,7 +96,7 @@ function CaptureNavButton({ onClick }: { onClick: () => void }) {
       className="relative z-10 mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full transition active:translate-y-px active:scale-[0.96]"
       aria-label="Open Capture"
     >
-      <span className="pointer-events-none absolute inset-[-15px] rounded-full shadow-[-19px_2px_38px_rgba(255,144,105,0.15),20px_7px_42px_rgba(105,84,225,0.17)] blur-[9px]" />
+      <span className="pointer-events-none absolute inset-[-15px] animate-pulse-btn rounded-full blur-[9px]" />
       <span className="relative flex h-[70px] w-[70px] items-center justify-center overflow-hidden rounded-full border border-white/45 bg-[radial-gradient(circle_at_45%_34%,#34363c_0%,#111217_27%,#030306_68%,#000_100%)] shadow-[0_14px_28px_rgba(17,19,24,0.3),inset_0_2px_8px_rgba(255,255,255,0.15),inset_0_-14px_22px_rgba(0,0,0,0.82)]">
         <span className="absolute left-[20%] top-[12%] h-[20%] w-[42%] rotate-[-20deg] rounded-full bg-white/14 blur-md" />
         <span className="relative h-2.5 w-2.5 rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,1),0_0_24px_rgba(255,255,255,0.72)]" />
