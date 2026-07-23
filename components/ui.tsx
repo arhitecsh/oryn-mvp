@@ -1,6 +1,6 @@
 "use client";
 
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { AlertCircle, ArrowRight, Check, Clock, Copy, DollarSign, UserRound } from "lucide-react";
 import type { MoneyRecord, Person, PortfolioItem, WorkItem } from "@/lib/types";
 import { linkedSituationId } from "@/lib/money-utils";
@@ -157,8 +157,27 @@ export function ProgressBar({ value, className = "" }: { value: number; classNam
   return (
     <div className={cn("h-2.5 w-full overflow-hidden rounded-full bg-soft", className)}>
       <div
-        className=        "h-full rounded-full bg-gradient-to-r from-mint via-sky to-lilac"
+        className="h-full rounded-full bg-gradient-to-r from-mint via-sky to-lilac"
         style={{ width: `${safeValue}%` }}
+      />
+    </div>
+  );
+}
+
+export function AnimatedProgressBar({ value, className = "" }: { value: number; className?: string }) {
+  const [displayValue, setDisplayValue] = useState(0);
+  const safeValue = Math.max(0, Math.min(100, value));
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setDisplayValue(safeValue));
+    return () => cancelAnimationFrame(frame);
+  }, [safeValue]);
+
+  return (
+    <div className={cn("h-2.5 w-full overflow-hidden rounded-full bg-soft", className)}>
+      <div
+        className="h-full rounded-full bg-gradient-to-r from-mint via-sky to-lilac transition-all duration-700 ease-out"
+        style={{ width: `${displayValue}%` }}
       />
     </div>
   );

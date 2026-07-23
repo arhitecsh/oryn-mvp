@@ -35,6 +35,7 @@ import {
   PersonCard,
   PortfolioCard,
   PrimaryButton,
+  AnimatedProgressBar,
   ProgressBar,
   SecondaryButton,
   SectionHeader,
@@ -616,7 +617,7 @@ export function MoneyScreen({
             {remainingToGoal > 0 ? `${formatCurrency(remainingToGoal)} until your goal` : "Goal reached"}
           </p>
         </div>
-        <ProgressBar value={goalProgress} className="mt-6" />
+        <AnimatedProgressBar value={goalProgress} className="mt-6" />
         <div className="mt-3 flex items-center justify-between text-xs text-muted">
           <span>{formatCurrency(money.currentBalance)}</span>
           <span>{formatCurrency(money.monthlyTarget)}</span>
