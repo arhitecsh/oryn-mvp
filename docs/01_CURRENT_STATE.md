@@ -104,18 +104,44 @@ Avoid:
 - `docs/engineering/CHANGE_HANDOFF_LOG.md` - compact rolling implementation log
 - `docs/V1_DEVELOPMENT_TREE.md` - planned engineering sequence
 
+## Changes in this branch (B9A backend vertical slice)
+
+- Supabase client with auth (email/password login and registration)
+- Session persisted across refresh via Supabase cookies
+- Auth screen (login/register) gating the app when Supabase is configured
+- Capture → Artifact → Assertions → Situation persisted to Supabase
+- Situations reloaded from Supabase after page refresh
+- Idempotency via `ON CONFLICT DO NOTHING` on artifacts(owner_id, client_request_id) and situations(owner_id, client_request_id)
+- Profiles auto-created on user signup via database trigger
+- Reverse adapter `adaptV1StateToWorkItem` for loading Supabase data back into the WorkItem-based runtime
+- Environment-configurable: app falls back to local-only mode if NEXT_PUBLIC_SUPABASE_URL/ANON_KEY are not set
+
+### New files
+- `lib/supabase-client.ts` - Supabase client singleton
+- `lib/supabase-types.ts` - DB row TypeScript interfaces  
+- `lib/supabase-persistence.ts` - save/load V1 bundles from Supabase
+- `lib/auth-context.tsx` - React auth context provider
+- `components/auth-screen.tsx` - login/register UI
+- `supabase/migrations/20260723000001_add_profiles_trigger_and_client_request_id.sql` - profiles trigger + situations client_request_id
+
+### Modified files
+- `app/layout.tsx` - wrapped in AuthProvider
+- `components/oryn-prototype.tsx` - Supabase persistence integration, auth gate
+- `lib/work-item-state-adapter.ts` - added `adaptV1StateToWorkItem` reverse adapter
+
+### Not implemented (out of scope for this slice)
+- People/Money/Tracks/Events tables and persistence
+- AI provider integration
+- Image/voice/file ingestion
+- Push notifications
+- Full deletion of legacy WorkItem runtime
+- Universal localStorage sync
+- Complex event-sourcing architecture
+
 ## Immediate next step
 
-Begin the first backend vertical slice described in
-`docs/engineering/PRE_BACKEND_AND_PHASE_2_PLAN.md`:
-
-1. create Supabase migrations for profiles, artifacts, situations, assertions,
-   people/relations, money records, events, and Tracks;
-2. add auth/session handling and RLS for every owned record;
-3. persist `Capture -> Artifact -> Assertions -> Situation -> reload` using the
-   canonical contracts;
-4. prove two-user isolation, idempotent Capture requests, source preservation,
-   export, and deletion before expanding integrations.
+Continue with B10A: People & Money persistence, or B11A: Track & Events persistence.
+Verify the full capture→reload flow against a live Supabase project.
 
 ## Product direction
 

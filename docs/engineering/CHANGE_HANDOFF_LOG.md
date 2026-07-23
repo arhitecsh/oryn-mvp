@@ -8,6 +8,14 @@ Every agent must prepend an entry after tracked implementation, contract,
 configuration, migration, or meaningful documentation changes. A final answer
 or PR description is not a substitute for this repository-local handoff.
 
+## 2026-07-23 - B9A backend vertical slice (auth + capture persistence)
+
+- Outcome: Supabase auth (email/password), Capture → Artifact → Assertions → Situation persistence, idempotency, reload after refresh. Auth screen gates the app when Supabase is configured; local-only fallback without env vars.
+- Runtime/data changes: `@supabase/supabase-js` added; Supabase client, auth context, persistence layer, auth screen. New migration adds profiles auto-create trigger and situations.client_request_id dedup constraint. `adaptV1StateToWorkItem` reverse adapter added. oryn-prototype.tsx saves captures to Supabase after local state update; loads situations on mount when authenticated.
+- Verification: `pnpm typecheck`, `pnpm build`, `pnpm test:prebackend` all pass. Live DB verification requires a Supabase project with env vars — skipped locally.
+- Remaining risk: not tested against live Supabase (no project URL/anon key). money captures not saved to Supabase. People/Money/Tracks/Events persistence not implemented. Legacy WorkItem runtime partially remains.
+- Next: apply migration to a Supabase project, set env vars, verify capture→reload flow. Then B10A: People & Money persistence.
+
 ## 2026-07-22 - B7A Supabase core schema and RLS
 
 - Outcome: first Supabase migration with profiles, artifacts, situations,

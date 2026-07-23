@@ -50,7 +50,9 @@ only when the task explicitly concerns them.
 | Situation detail | `components/screens/SituationDetailScreen.tsx` | `lib/payment-sync.ts`, `lib/track-transitions.ts` | `pnpm test:money` |
 | People/Money | `components/screens.tsx` | `lib/people-utils.ts`, `lib/money-utils.ts`, `lib/payment-sync.ts` | `pnpm test:people`, `pnpm test:money` |
 | Canonical State OS contract | `lib/state-contracts.ts` | `lib/state-contract-schemas.ts`, `lib/work-item-state-adapter.ts` | `pnpm test:state-contract` |
-| Backend schema/RLS | `supabase/migrations/20260722000001_create_core_tables.sql` | `supabase/config.toml`, `docs/engineering/V1_DATA_CONTRACT.md` | `pnpm test:migration` |
+| Auth/Session | `lib/auth-context.tsx`, `components/auth-screen.tsx` | `lib/supabase-client.ts` | `pnpm typecheck` |
+| Supabase persistence | `lib/supabase-persistence.ts`, `lib/supabase-types.ts` | `lib/work-item-state-adapter.ts`, `lib/state-contracts.ts` | `pnpm typecheck` |
+| Backend schema/RLS | `supabase/migrations/20260722000001_create_core_tables.sql`, `supabase/migrations/20260723000001_add_profiles_trigger_and_client_request_id.sql` | `supabase/config.toml`, `docs/engineering/V1_DATA_CONTRACT.md` | `pnpm test:migration` |
 | Pre-backend design | `docs/engineering/V1_DATA_CONTRACT.md` | `docs/04_ARCHITECTURE.md`, `docs/05_DATA_MODEL.md`, `docs/engineering/PRE_BACKEND_AND_PHASE_2_PLAN.md` | `pnpm test:prebackend` |
 
 ## Current implementation truth
@@ -61,14 +63,21 @@ only when the task explicitly concerns them.
 - Canonical Artifact / Assertion / Situation / Person / MoneyRecord / Track /
   Event contracts exist as the backend boundary.
 - `workItemToStateBundle` is the temporary compatibility adapter. Do not add a
-  second adapter or silently write a third shape.
+  second adapter or silently write a third shape. Reverse adapter
+  `adaptV1StateToWorkItem` added for loading Supabase data back into WorkItem.
 - Profession selection is not onboarding. Work Context is optional, neutral by
   default, and may tune parsing/configuration without forking schemas or UI.
-- B7A schema (profiles, artifacts, situations, situation_artifacts, assertions)
-  with owner-based RLS exists as the first migration. Supabase config is
-  initialized; local Docker runtime is required for live verification.
-- Auth, production sync, native packaging, notifications, widget, and App Store
-  delivery are not implemented yet.
+- B7A+B9A migrations (profiles, artifacts, situations, situation_artifacts,
+  assertions) with owner-based RLS, profiles auto-create trigger, and
+  client_request_id dedup on artifacts and situations. Supabase config is
+  initialized; Docker required for supabase start.
+- Auth (email/password login/registration) implemented with Supabase client,
+  persisted sessions, and auth screen gating the app. Falls back to local-only
+  mode when env vars are not set.
+- Capture → Artifact → Assertions → Situation saved to Supabase after local
+  state update. Situations loaded from Supabase on page refresh.
+- People, Money, Tracks, Events persistence, native packaging, notifications,
+  widget, and App Store delivery are not implemented yet.
 
 ## Product and engineering invariants
 

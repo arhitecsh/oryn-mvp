@@ -1,8 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { CaptureSheet } from "@/components/capture-sheet";
+import { AuthScreen } from "@/components/auth-screen";
+import { useAuth } from "@/lib/auth-context";
+import { isSupabaseConfigured } from "@/lib/supabase-client";
+import { saveCaptureBundle, loadUserWorkItems } from "@/lib/supabase-persistence";
+import { adaptWorkItemToV1State, adaptV1StateToWorkItem } from "@/lib/work-item-state-adapter";
 import {
   AgencyPreviewScreen,
   BoardScreen,
@@ -70,6 +75,13 @@ const DEMO_STORAGE_KEY = "telltrack-mvp-state-v4";
 const CLEAN_TEST_STORAGE_KEY = "telltrack-mvp-clean-test-state-v1";
 const LEGACY_DEMO_STORAGE_KEY = "oryn-mvp-state-v4";
 
+let clientRequestCounter = 0;
+
+function nextClientRequestId(): string {
+  clientRequestCounter += 1;
+  return `capture-${Date.now()}-${clientRequestCounter}`;
+}
+
 const defaultMetrics: MvpMetrics = {
   captures: 0,
   cardsCreated: 0,
@@ -125,6 +137,8 @@ function buildModeSummary(selectedModes: ModeKey[], primaryMode: ModeKey) {
 }
 
 export function TelltrackPrototype() {
+  const { user } = useAuth();
+  const supabaseAvailable = isSupabaseConfigured();
   const [stage, setStage] = useState<Stage>("landing");
   const [mode, setMode] = useState<ModeKey>("general");
   const [selectedModes, setSelectedModes] = useState<ModeKey[]>(["general"]);
@@ -239,6 +253,22 @@ export function TelltrackPrototype() {
       setStorageReady(true);
     }
   }, []);
+
+  useEffect(() => {
+    if (!storageReady || !user || !supabaseAvailable) return;
+
+    let cancelled = false;
+
+    loadUserWorkItems(user.id).then((result) => {
+      if (cancelled) return;
+      if (result.data && result.data.length > 0) {
+        setWorkItems(result.data);
+        setStage("app");
+      }
+    });
+
+    return () => { cancelled = true; };
+  }, [storageReady, user, supabaseAvailable]);
 
   useEffect(() => {
     if (!storageReady) {
@@ -411,6 +441,17 @@ export function TelltrackPrototype() {
       target: newWork.client,
       due: newWork.followUpDate
     });
+
+    if (user && supabaseAvailable) {
+      const clientRequestId = nextClientRequestId();
+      const bundle = adaptWorkItemToV1State(newWork, { artifact, mode });
+      saveCaptureBundle(user.id, bundle, clientRequestId).then((result) => {
+        if (result.error) {
+          console.warn("Supabase save failed:", result.error);
+        }
+      });
+    }
+
     return {
       close: true,
       message: `Created ${newWork.title} and added a follow-up.`
@@ -701,6 +742,10 @@ export function TelltrackPrototype() {
 
   if (!storageReady) {
     return <main className="min-h-[100svh] bg-paper" aria-label="Loading telltrack" />;
+  }
+
+  if (supabaseAvailable && !user) {
+    return <AuthScreen />;
   }
 
   if (stage === "landing") {

@@ -1,4 +1,4 @@
-import type { Artifact, ModeKey, MoneyRecord, TodayAssertion, WorkItem } from "./types";
+import type { Artifact, ModeKey, MoneyRecord, SituationEvent, SituationEventKind, TodayAssertion, TodayWatch, WorkItem, WorkStatus } from "./types";
 import {
   LOCAL_OWNER_ID,
   STATE_SCHEMA_VERSION,
@@ -104,6 +104,81 @@ function adaptAssertions(work: WorkItem, ownerId: string, now: string): V1Assert
     createdAt: assertion.confirmedAt || now,
     confirmedAt: assertion.confirmedAt
   }));
+}
+
+function v1StatusToWorkStatus(status: SituationStatus): WorkStatus {
+  const map: Record<string, WorkStatus> = {
+    new: "New",
+    waiting: "Waiting",
+    option: "Option",
+    confirmed: "Confirmed",
+    done: "Done",
+    paid: "Paid",
+    archived: "Done"
+  };
+  return map[status] || "New";
+}
+
+export function adaptV1StateToWorkItem(bundle: V1StateBundle): WorkItem {
+  const s = bundle.situation;
+  const a = bundle.artifact;
+
+  const grossVal = bundle.assertions.find((as) => as.field === "gross")?.value;
+  const gross = typeof grossVal === "number" ? grossVal : 0;
+  const currencyVal = bundle.assertions.find((as) => as.field === "currency")?.value;
+  const currency = typeof currencyVal === "string" && currencyVal ? currencyVal : "USD";
+
+  return {
+    id: s.id,
+    title: s.title,
+    type: s.kind,
+    segment: "",
+    client: s.clientName,
+    personId: s.primaryPersonId || "",
+    status: v1StatusToWorkStatus(s.status),
+    date: s.scheduleLabel,
+    time: s.timeLabel,
+    rate: "",
+    gross,
+    net: gross ? Math.round(gross * 0.8) : 0,
+    currency,
+    location: s.location,
+    usage: s.usage,
+    risks: [...s.riskLabels],
+    missingFields: [...s.missingFields],
+    nextActions: [...s.nextActions],
+    paymentStatus: gross ? "Expected" : "Pending",
+    followUpDate: "",
+    confidence: "Medium",
+    sourceChannel: a?.sourceChannel || "Paste",
+    sourceSnippet: a?.rawContent || "",
+    notes: "",
+    artifactId: a?.id,
+    assertions: bundle.assertions.map((as): TodayAssertion => ({
+      id: as.id,
+      label: `${as.field}: ${as.value ?? ""}`,
+      kind: as.epistemicStatus === "observed" ? "observed" : "inference",
+      source: as.sources?.[0]?.quote || "",
+      confidence: as.confidence,
+      confirmed: as.epistemicStatus === "user_confirmed",
+      confirmedAt: as.confirmedAt,
+      retracted: as.lifecycleStatus === "retracted"
+    })),
+    watches: bundle.tracks.map((t): TodayWatch => ({
+      id: t.id,
+      label: t.label,
+      condition: t.condition,
+      dueAt: t.dueAt,
+      active: t.status !== "resolved",
+      status: t.status === "resolved" ? "done" : "active"
+    })),
+    history: bundle.events.map((e): SituationEvent => ({
+      id: e.id,
+      kind: e.kind as SituationEventKind,
+      label: e.label,
+      at: e.occurredAt
+    }))
+  };
 }
 
 function adaptArtifact(artifact: Artifact | undefined, ownerId: string): V1Artifact | undefined {
