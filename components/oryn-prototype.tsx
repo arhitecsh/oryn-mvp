@@ -725,6 +725,7 @@ export function TelltrackPrototype() {
   return (
     <AppShell
       activeTab={activeTab}
+      hideNav={captureOpen}
       isAgency={showAgency}
       mode={mode}
       modeSummary={buildModeSummary(selectedModes, mode)}

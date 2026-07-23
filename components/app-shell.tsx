@@ -32,6 +32,7 @@ const modeLabel: Record<ModeKey, string> = {
 export function AppShell({
   activeTab,
   children,
+  hideNav,
   isAgency,
   mode,
   modeSummary,
@@ -41,6 +42,7 @@ export function AppShell({
 }: {
   activeTab: TabKey;
   children: ReactNode;
+  hideNav?: boolean;
   isAgency?: boolean;
   mode: ModeKey;
   modeSummary: string;
@@ -79,8 +81,8 @@ export function AppShell({
 
         <main className="hide-scrollbar relative z-10 min-h-0 flex-1 overflow-y-auto px-6 pb-40 pt-1">{children}</main>
 
-        {!isAgency ? <div className="bottom-dock-backdrop" aria-hidden /> : null}
-        {!isAgency ? <BottomNav activeTab={activeTab} onCapture={onCapture} onTabChange={onTabChange} /> : null}
+        {!isAgency && !hideNav ? <div className="bottom-dock-backdrop" aria-hidden /> : null}
+        {!isAgency && !hideNav ? <BottomNav activeTab={activeTab} onCapture={onCapture} onTabChange={onTabChange} /> : null}
         <div className="screen-edge-blur" aria-hidden />
       </div>
     </div>
